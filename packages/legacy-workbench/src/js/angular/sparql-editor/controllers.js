@@ -34,6 +34,9 @@ import {
     REPOSITORY_ID_PARAM,
     GuidesService,
     WindowService,
+    notify,
+    Notification,
+    SavedQueriesCodes,
 } from '@ontotext/workbench-api';
 import {YASGUI_OPERATION, YASGUI_OPERATION_TYPE, URL_PLUGIN_NAME_TO_PLUGIN_NAME_MAPPING} from './constants';
 import {GeoPluginConfiguration} from '../models/ontotext-yasgui/plugin-configuration';
@@ -59,7 +62,6 @@ SparqlEditorCtrl.$inject = [
     '$languageService',
     '$repositories',
     '$uibModal',
-    'toastr',
     '$translate',
     'SparqlRestService',
     'ConnectorsRestService',
@@ -72,7 +74,6 @@ function SparqlEditorCtrl($scope,
     $languageService,
     $repositories,
     $uibModal,
-    toastr,
     $translate,
     SparqlRestService,
     ConnectorsRestService,
@@ -267,10 +268,7 @@ function SparqlEditorCtrl($scope,
                 .then(clearUrlParameters)
                 .then(() => autoExecuteQueryIfRequested(isExecuteRequested));
         }).catch((err) => {
-            toastr.error($translate.instant('query.editor.missing.saved.query.data.error', {
-                savedQueryName: savedQueryName,
-                error: getError(err),
-            }));
+            notify(Notification.error(SavedQueriesCodes.LOAD_FAILED).withParameters({name: savedQueryName}).withDetails({error: getError(err)}));
         });
     };
 

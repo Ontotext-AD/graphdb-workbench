@@ -18,7 +18,7 @@
     display: flex;
     align-items: center;
     border-radius: 0;
-    box-shadow: 0 0 12px rgba(0,0,0,30%);
+    box-shadow: 0 0 12px rgb(0 0 0 / 30%);
     position: relative;
     width: 400px;
     padding: 25px 0;
@@ -66,10 +66,19 @@
       }
     }
 
-    & .toast-message {
+    & .toast-message,
+    & .toast-details {
       font-size: 1.2rem;
       opacity: 1;
       max-width: 370px;
+    }
+
+    & .toast-details {
+      white-space: pre-line;
+    }
+
+    &.toast-link .toast-message {
+      text-decoration: underline;
     }
   }
 }

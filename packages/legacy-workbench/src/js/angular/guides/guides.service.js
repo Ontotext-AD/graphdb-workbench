@@ -10,6 +10,7 @@ import {
     service,
     UriUtil,
     GuideApi,
+    GuidesService as NewGuidesService,
     ProductInfoContextService,
     LanguageContextService,
 } from '@ontotext/workbench-api';
@@ -31,7 +32,6 @@ GuidesService.$inject = [
     '$interpolate',
     'ShepherdService',
     '$repositories',
-    'toastr',
     '$route',
     '$timeout',
     'EventEmitterService',
@@ -169,7 +169,6 @@ GuidesService.$inject = [
  * @param {*} $interpolate - the interpolation service.
  * @param {*} ShepherdService - service (wrapper) of library  <a href="https://shepherdjs.dev/docs/">shepherd</a>.
  * @param {*} $repositories - the repositories service.
- * @param {*} toastr
  * @param {*} $route
  * @param {*} $timeout
  * @package {EventEmitterService} EventEmitterService
@@ -182,7 +181,6 @@ function GuidesService(
     $interpolate,
     ShepherdService,
     $repositories,
-    toastr,
     $route,
     $timeout,
     EventEmitterService,
@@ -301,7 +299,7 @@ function GuidesService(
      */
     this.startGuide = (guide, startStepId, isAutoStarted = false) => {
         if (!guide) {
-            toastr.error($translate.instant('guides.error.guide-not-found'));
+            service(NewGuidesService).startGuide(guide, this.getServices());
             return;
         }
 
@@ -573,7 +571,7 @@ function GuidesService(
             $interpolate,
             GuideUtils,
             $rootScope,
-            toastr,
+            toastr: service(GuideApi).toastr,
             $route,
             $timeout,
             ShepherdService,

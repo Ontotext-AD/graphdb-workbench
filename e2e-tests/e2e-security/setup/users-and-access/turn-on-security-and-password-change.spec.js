@@ -31,7 +31,7 @@ describe('Turn on Security', () => {
         LoginSteps.visitLoginPage();
         LoginSteps.loginWithUser('wrongUser', 'wrongPass');
         // Expect error message
-        ToasterSteps.verifyNewToasterError('Wrong credentials');
+        ToasterSteps.verifyError('Wrong credentials');
 
         // Login with correct admin credentials
         LoginSteps.visitLoginPage();
@@ -87,7 +87,7 @@ describe('Turn on Security', () => {
 
             // Attempt login with old password
             LoginSteps.loginWithUser('admin', 'root');
-            ToasterSteps.verifyNewToasterError('Wrong credentials');
+            ToasterSteps.verifyError('Wrong credentials');
 
             // Attempt login with new password
             LoginSteps.visitLoginPage();

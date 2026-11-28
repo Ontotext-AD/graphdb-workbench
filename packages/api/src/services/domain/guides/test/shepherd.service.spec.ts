@@ -2,6 +2,9 @@ import Shepherd from 'shepherd.js';
 import {ShepherdService} from '../shepherd.service';
 import {service} from '../../../../providers';
 import {GuideStorageService} from '../guide-storage.service';
+import {NotificationService} from '../../../notification';
+import {GuidesCodes, NotificationType} from '../../../../models/notification';
+import {ActiveTour} from '../../../../models/interactive-guide/active-tour';
 
 jest.mock('shepherd.js', () => {
   const mockTour = {
@@ -209,6 +212,35 @@ describe('ShepherdService', () => {
 
       expect(guideStorage.clearPaused).toHaveBeenCalled();
       expect(startGuideSpy).toHaveBeenCalledWith('my-guide', [], 'step-1', false, false);
+    });
+  });
+
+  describe('abortGuide', () => {
+    test('should raise a guide step error and cancel the guide without confirmation', () => {
+      const addNotificationSpy = jest.spyOn(service(NotificationService), 'addNotification').mockImplementation();
+      const guide = {options: {confirmCancel: true}, cancel: jest.fn()} as unknown as ActiveTour;
+
+      shepherdService.abortGuide(guide);
+
+      expect(addNotificationSpy).toHaveBeenCalledWith(expect.objectContaining({code: GuidesCodes.STEP_FAILED, type: NotificationType.ERROR}));
+      expect(guide.options.confirmCancel).toBe(false);
+      expect(guide.cancel).toHaveBeenCalled();
+    });
+  });
+
+  describe('abortGuideStart', () => {
+    test('should raise a guide start error with the cause as detail and complete the guide', () => {
+      const addNotificationSpy = jest.spyOn(service(NotificationService), 'addNotification').mockImplementation();
+      const guide = {complete: jest.fn()} as unknown as ActiveTour;
+
+      shepherdService.abortGuideStart(guide, new Error('Element not found'));
+
+      expect(addNotificationSpy).toHaveBeenCalledWith(expect.objectContaining({
+        code: GuidesCodes.START_FAILED,
+        type: NotificationType.ERROR,
+        details: {error: 'Error: Element not found'}
+      }));
+      expect(guide.complete).toHaveBeenCalled();
     });
   });
 });

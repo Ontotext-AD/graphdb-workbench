@@ -198,12 +198,6 @@
     "tooltips": {
       "close_search_area": "Fermer la recherche",
       "clear": "Clair"
-    },
-    "toasts": {
-      "use_view_resource": "<b>Rechercher des ressources RDF</b></br>Utilisez <b>Voir la ressource</b> sur cette page",
-      "autocomplete_is_off": "L'autocomplétion est désactivée<br>Aller à Configuration -> Autocomplétion",
-      "empty_input": "S'il vous plaît remplir le champ de saisie!",
-      "invalid_uri": "IRI non valide"
     }
   },
   "guides": {
@@ -212,16 +206,6 @@
       "subtitle": "Êtes-vous sûr de vouloir quitter le guide ?<br><br>Vous pouvez le lancer à tout moment à partir de <b>Aide > Guides interactifs</b>.",
       "exit-button": "Sortie",
       "dont-show-again": "Ne pas démarrer automatiquement"
-    }
-  },
-  "openid": {
-    "errors": {
-      "title": "Échec de l'authentification OpenID",
-      "unknown_flow": "Flux d'authentification inconnu: {{authFlow}}",
-      "invalid_pkce_state": "État PKCE invalide",
-      "cannot_retrieve_token": "Impossible de récupérer le jeton après la connexion: {{error}}",
-      "cannot_refresh_token": "Impossible de rafraîchir le jeton OpenID: {{error}}",
-      "user_no_access": "L'utilisateur n'a pas accès à GraphDB"
     }
   },
   "graph_explore_split_button": {
@@ -238,6 +222,17 @@
       "missing_graph_configuration": "Aucune configuration avancée du graphe.",
       "create_graph_configuration": "En créer une",
       "create_graph_configuration_link": "ici"
+    }
+  },
+  "notifications": {
+    "fallback": "Notification sans texte. Sujet : {{topic}}, code : {{code}}.",
+    "autocomplete": {
+      "off": "L'autocomplétion est désactivée<br>Aller à Configuration -> Autocomplétion"
+    },
+    "resource-search": {
+      "input-empty": "S'il vous plaît remplir le champ de saisie!",
+      "uri-invalid": "IRI non valide",
+      "use-view-resource": "<b>Rechercher des ressources RDF</b></br>Utilisez <b>Voir la ressource</b> sur cette page"
     }
   }
 }

@@ -34,7 +34,11 @@ import {
     isHomePage,
     LicenseContextService,
     LicenseService,
-    OntoToastrService,
+    notify,
+    Notification,
+    SavedQueriesCodes,
+    AutocompleteCodes,
+    TrackingCodes,
     REPOSITORY_ID_PARAM,
     RepositoryContextService,
     RepositoryService,
@@ -46,6 +50,7 @@ import {
     MessageType,
     RepositoryState,
     UriUtil,
+    NamespacesCodes,
 } from '@ontotext/workbench-api';
 import {EventConstants} from './utils/event-constants';
 import {CookieConsent} from './models/cookie-policy/cookie-consent';
@@ -93,8 +98,7 @@ homeCtrl.$inject = ['$scope',
     'AutocompleteRestService',
     'RepositoriesRestService',
     'WorkbenchContextService',
-    'RDF4JRepositoriesService',
-    'toastr'];
+    'RDF4JRepositoriesService'];
 
 function homeCtrl($scope,
     $rootScope,
@@ -106,8 +110,7 @@ function homeCtrl($scope,
     AutocompleteRestService,
     RepositoriesRestService,
     WorkbenchContextService,
-    RDF4JRepositoriesService,
-    toastr) {
+    RDF4JRepositoriesService) {
     // =========================
     // Private variables
     // =========================
@@ -176,8 +179,11 @@ function homeCtrl($scope,
                 $scope.repositoryNamespaces = repositoryNamespaces;
             })
             .catch((error) => {
-                const msg = getError(error);
-                toastr.error(msg, $translate.instant('error.getting.namespaces.for.repo'));
+                notify(
+                    Notification.warning(NamespacesCodes.LOAD_FAILED)
+                        .withParameters({repositoryId: repository.id})
+                        .withDetails({error: getError(error)}),
+                );
             });
     };
 
@@ -215,19 +221,19 @@ function homeCtrl($scope,
 mainCtrl.$inject = ['$scope', '$menuItems', '$jwtAuth', '$http', '$location', '$repositories', '$rootScope',
     'productInfo', '$timeout', 'ModalService', '$interval', '$filter', 'RepositoriesRestService',
     'MonitoringRestService', 'SparqlRestService', '$sce', 'LocalStorageAdapter', 'LSKeys', '$translate', 'UriUtils', '$q', 'GuidesService', '$route', '$window', 'TrackingService',
-    'WorkbenchContextService', 'AutocompleteService', '$interpolate', 'toastr', 'EventEmitterService'];
+    'WorkbenchContextService', 'AutocompleteService', '$interpolate', 'EventEmitterService'];
 
 function mainCtrl($scope, $menuItems, $jwtAuth, $http, $location, $repositories, $rootScope,
     productInfo, $timeout, ModalService, $interval, $filter, RepositoriesRestService,
     MonitoringRestService, SparqlRestService, $sce, LocalStorageAdapter, LSKeys, $translate, UriUtils, $q, GuidesService, $route, $window, TrackingService,
-    WorkbenchContextService, AutocompleteService, $interpolate, toastr, EventEmitterService) {
+    WorkbenchContextService, AutocompleteService, $interpolate, EventEmitterService) {
     // =========================
     // Private variables
     // =========================
 
-    const toastrService = service(OntoToastrService);
     const licenseService = service(LicenseService);
     const newGuideService = service(NewGuidesService);
+    const guideApi = service(GuideApi);
     const authorizationService = service(AuthorizationService);
     const authenticationService = service(AuthenticationService);
     const securityContextService = service(SecurityContextService);
@@ -550,8 +556,7 @@ function mainCtrl($scope, $menuItems, $jwtAuth, $http, $location, $repositories,
                 $scope.sampleQueries = data;
             })
             .error(function(data) {
-                const msg = getError(data);
-                toastrService.error(msg, $translate.instant('query.editor.get.saved.queries.error'));
+                notify(Notification.error(SavedQueriesCodes.LIST_LOAD_FAILED).withDetails({error: getError(data)}));
             });
     };
 
@@ -719,8 +724,8 @@ function mainCtrl($scope, $menuItems, $jwtAuth, $http, $location, $repositories,
 
     $scope.downloadGuidesFile = (resourcePath, resourceFile) => {
         GuidesService.downloadGuidesFile(resourcePath, resourceFile)
-            .catch(() => {
-                toastrService.error($translate.instant('guide.step_plugin.download-guide-resource.download.message.failure', {resourceFile}));
+            .catch((error) => {
+                guideApi.notifyResourceDownloadFailed(resourceFile, getError(error));
             });
     };
 
@@ -816,8 +821,7 @@ function mainCtrl($scope, $menuItems, $jwtAuth, $http, $location, $repositories,
                 })
                 .catch((error) => {
                     $scope.licenseIsSet = false;
-                    const msg = getError(error.data, error.status);
-                    toastrService.error(msg, $translate.instant('common.error'));
+                    notify(Notification.error(TrackingCodes.CONSENT_APPLY_FAILED).withDetails({error: getError(error.data, error.status)}));
                 });
 
             const queryParams = $location.search();
@@ -839,8 +843,8 @@ function mainCtrl($scope, $menuItems, $jwtAuth, $http, $location, $repositories,
                 WorkbenchContextService.setAutocompleteEnabled(autocompleteEnabled);
                 LocalStorageAdapter.set(LSKeys.AUTOCOMPLETE_ENABLED, autocompleteEnabled);
             })
-            .catch(() => {
-                toastrService.error($translate.instant('explore.error.autocomplete'));
+            .catch((error) => {
+                notify(Notification.error(AutocompleteCodes.STATUS_LOAD_FAILED).withDetails({error: getError(error)}));
             });
     };
 
@@ -882,7 +886,6 @@ function mainCtrl($scope, $menuItems, $jwtAuth, $http, $location, $repositories,
         const guidesApi = service(GuideApi);
         guidesApi.GuideUtils = GuideUtils;
         guidesApi.YasguiComponentUtil = YasguiComponentDirectiveUtil;
-        guidesApi.toastr = toastr;
         guidesApi.ShepherdService = ShepherdService;
         guidesApi.GuidesService = GuidesService;
         guidesApi.EventEmitterService = EventEmitterService;
@@ -1074,8 +1077,7 @@ function mainCtrl($scope, $menuItems, $jwtAuth, $http, $location, $repositories,
             licenseService.updateLicenseStatus()
                 .then(() => TrackingService.applyTrackingConsent())
                 .catch((error) => {
-                    const msg = getError(error.data, error.status);
-                    toastrService.error(msg, $translate.instant('common.error'));
+                    notify(Notification.error(TrackingCodes.CONSENT_APPLY_FAILED).withDetails({error: getError(error.data, error.status)}));
                 });
         }
     });
@@ -1228,9 +1230,9 @@ function repositorySizeCtrl($scope, $http, RepositoriesRestService) {
     };
 }
 
-uxTestCtrl.$inject = ['$scope', '$repositories', 'toastr', 'ModalService'];
+uxTestCtrl.$inject = ['$scope', '$repositories', 'ModalService'];
 
-function uxTestCtrl($scope, $repositories, toastr, ModalService) {
+function uxTestCtrl($scope, $repositories, ModalService) {
     $scope.colors = [
         {name: 'black', shade: 'dark'},
         {name: 'white', shade: 'light'},
@@ -1297,16 +1299,6 @@ function uxTestCtrl($scope, $repositories, toastr, ModalService) {
             title: 'Confirmation',
             message: 'Confirm action',
         });
-    };
-
-    $scope.demoToast = function(alertType, secondArg = true) {
-        toastr[alertType]('Consectetur adipiscing elit. Sic transit gloria mundi.',
-            secondArg ? 'Lorem ipsum dolor sit amet' : undefined,
-            {timeOut: 300000, extendedTimeOut: 300000});
-    };
-
-    $scope.clearToasts = function() {
-        toastr.clear();
     };
 
     $scope.clearRepo = function() {

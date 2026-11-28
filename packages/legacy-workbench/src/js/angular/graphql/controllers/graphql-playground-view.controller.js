@@ -11,6 +11,9 @@ import {
     RuntimeConfigurationContextService,
     ThemeService,
     RepositoryContextService,
+    GraphqlCodes,
+    Notification,
+    notify,
 } from '@ontotext/workbench-api';
 
 const modules = [
@@ -22,9 +25,9 @@ angular
     .module('graphdb.framework.graphql.controllers.graphql-playground-view', modules)
     .controller('GraphqlPlaygroundViewCtrl', GraphqlPlaygroundViewCtrl);
 
-GraphqlPlaygroundViewCtrl.$inject = ['$scope', '$location', '$repositories', '$languageService', 'toastr', 'GraphqlService', 'GraphqlContextService'];
+GraphqlPlaygroundViewCtrl.$inject = ['$scope', '$location', '$repositories', '$languageService', 'GraphqlService', 'GraphqlContextService'];
 
-function GraphqlPlaygroundViewCtrl($scope, $location, $repositories, $languageService, toastr, GraphqlService, GraphqlContextService) {
+function GraphqlPlaygroundViewCtrl($scope, $location, $repositories, $languageService, GraphqlService, GraphqlContextService) {
     // =========================
     // Private variables
     // =========================
@@ -212,7 +215,7 @@ function GraphqlPlaygroundViewCtrl($scope, $location, $repositories, $languageSe
             })
             .catch((error) => {
                 resetScope();
-                toastr.error(getError(error));
+                notify(Notification.error(GraphqlCodes.ENDPOINTS_LOAD_FAILED).withDetails({error: getError(error)}));
             })
             .finally(() => {
                 $scope.loadingEndpoints = false;

@@ -198,12 +198,6 @@
     "tooltips": {
       "close_search_area": "Close search",
       "clear": "Clear"
-    },
-    "toasts": {
-      "use_view_resource": "<b>Search RDF resources</b></br>Use <b>View resource</b> on this page",
-      "autocomplete_is_off": "Autocomplete is OFF<br>Go to Setup -> Autocomplete",
-      "empty_input": "Please fill the input field!",
-      "invalid_uri": "Invalid IRI"
     }
   },
   "guides": {
@@ -212,16 +206,6 @@
       "subtitle": "Are you sure you want to exit the guide?<br><br>You can start it anytime from <b>Help > Interactive Guides</b>",
       "exit-button": "Exit",
       "dont-show-again": "Don't start automatically"
-    }
-  },
-  "openid": {
-    "errors": {
-      "title": "OpenID Authentication Failed",
-      "unknown_flow": "Unknown auth flow: {{authFlow}}",
-      "invalid_pkce_state": "Invalid PKCE state",
-      "cannot_retrieve_token": "Cannot retrieve token after login: {{error}}",
-      "cannot_refresh_token": "Could not refresh OpenID token: {{error}}",
-      "user_no_access": "User has no access to GraphDB"
     }
   },
   "graph_explore_split_button": {
@@ -238,6 +222,17 @@
       "missing_graph_configuration": "No advanced graph configuration.",
       "create_graph_configuration": "Create one",
       "create_graph_configuration_link": "here"
+    }
+  },
+  "notifications": {
+    "fallback": "Notification without text. Topic: {{topic}}, code: {{code}}.",
+    "autocomplete": {
+      "off": "Autocomplete is OFF<br>Go to Setup -> Autocomplete"
+    },
+    "resource-search": {
+      "input-empty": "Please fill the input field!",
+      "uri-invalid": "Invalid IRI",
+      "use-view-resource": "<b>Search RDF resources</b></br>Use <b>View resource</b> on this page"
     }
   }
 }

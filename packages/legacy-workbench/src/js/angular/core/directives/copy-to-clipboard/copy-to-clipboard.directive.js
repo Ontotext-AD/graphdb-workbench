@@ -11,7 +11,7 @@
  * - By default, the button shows a translated tooltip on hover and triggers a copy to clipboard operation.
  * - In a custom behavior mode (enabled via `customTooltipStyle`), the directive suppresses the tooltip and instead displays a styled inline tooltip on click.
  * - The copy operation can be targeted to a specific element using `targetSelector`, useful when triggering the directive indirectly (e.g. clicking on a container).
- * - The success message via `toastr` can also be disabled if custom feedback is handled separately.
+ * - The success notification can also be disabled if custom feedback is handled separately.
  *
  * @param {string} tooltipText - The text to be displayed as a tooltip when hovering over the button. One-time bound by default.
  * @param {string} textToCopy - (optional) The text to be copied. If not passed, the directive will search for an element with class `copyable` within the parent element.
@@ -38,12 +38,13 @@
  * </div>
  */
 import {LoggerProvider} from "../../services/logger-provider";
+import {notify, Notification, ClipboardCodes} from '@ontotext/workbench-api';
 
 angular
     .module('graphdb.framework.core.directives.copytoclipboard.copytoclipboard', [])
     .directive('copyToClipboard', copyToClipboard);
 
-copyToClipboard.$inject = ['$translate', 'toastr'];
+copyToClipboard.$inject = [];
 const logger = LoggerProvider.logger;
 /**
  * @ngdoc method
@@ -54,13 +55,13 @@ const logger = LoggerProvider.logger;
  * The `copyToClipboard` function is the link function of the directive.
  * It defines a `copyToClipboard` function in the directive's scope that gets the text from the element with the class `copyable` that is a child of the directive's parent element.
  * It then uses the `navigator.clipboard.writeText` function to write this text to the clipboard. If the browser does not support `navigator.clipboard`, `document.execCommand('copy')` is used instead.
- * If the text is successfully written to the clipboard, a success message is displayed using the `toastr` service.
+ * If the text is successfully written to the clipboard, a success notification is raised.
  * If an error occurs, the error is logged to the console.
  *
  * @param {Object} $scope - The directive's isolated scope.
  * @param {Object} element - The jqLite-wrapped element that this directive matches.
  */
-function copyToClipboard($translate, toastr) {
+function copyToClipboard() {
     return {
         template: `
             <style>
@@ -128,7 +129,6 @@ function copyToClipboard($translate, toastr) {
             customTooltipStyle: '@?',
             targetSelector: '@?',
             customTooltipText: '@?',
-            successMessage: '@?',
         },
         link: function($scope, element) {
             $scope.copyToClipboard = function() {
@@ -156,8 +156,7 @@ function copyToClipboard($translate, toastr) {
                     if ($scope.customTooltipStyle) {
                         showCustomTooltip();
                     } else {
-                        const message = $scope.successMessage || $translate.instant('common.messages.copied_to_clipboard');
-                        toastr.success(message);
+                        notify(Notification.success(ClipboardCodes.COPIED));
                     }
                 }
 

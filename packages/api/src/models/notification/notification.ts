@@ -1,57 +1,50 @@
 import {NotificationType} from './notification-type';
 import {IdModel} from '../common/id-model';
+import {NotificationCode} from './notification-code';
 
 /**
- * Represents a notification message with a unique identifier, a code, and optional parameters.
+ * A notification raised with a code from the registry. Build it with {@link Notification.error} and the other
+ * severity methods.
  */
 export class Notification extends IdModel<Notification> {
 
   /**
-   * The code representing the type of the notification.
-   * This code can be used to determine the content and behavior of the notification when displayed.
+   * The registry code. Its text is looked up as `notifications.<topic>.<code>`.
    */
-  readonly code: string;
+  readonly code: NotificationCode;
 
   /**
-   * Optional title for the notification.
-   */
-  title?: string;
-
-  /**
-   * The notification type.
+   * The severity.
    */
   type?: NotificationType;
 
   /**
-   * Optional key-value parameters associated with the notification.
+   * Values that identify which problem it is. They are shown in the message.
    */
   parameters?: Record<string, unknown>;
 
   /**
-   * Creates a new Notification instance with the specified code and optional additional fields.
-   *
-   * @param code - The code representing the notification type.
+   * Context that does not identify the problem, such as the server's error text. The toast shows only `error`.
    */
-  constructor(code: string) {
+  details?: Record<string, string>;
+
+  /**
+   * The route the user goes to by selecting the notification.
+   */
+  link?: string;
+
+  /**
+   * @param code - The registry code.
+   */
+  constructor(code: NotificationCode) {
     super();
     this.code = code;
   }
 
   /**
-   * Sets the title of the notification.
+   * Sets the severity.
    *
-   * @param title - The title to set.
-   * @returns This notification instance for method chaining.
-   */
-  withTitle(title: string): this {
-    this.title = title;
-    return this;
-  }
-
-  /**
-   * Sets the type of the notification.
-   *
-   * @param type - The notification type to set.
+   * @param type - The severity.
    * @returns This notification instance for method chaining.
    */
   withType(type: NotificationType): this {
@@ -60,9 +53,9 @@ export class Notification extends IdModel<Notification> {
   }
 
   /**
-   * Sets the parameters of the notification.
+   * Sets the parameters, replacing any set before.
    *
-   * @param parameters - The parameters to set.
+   * @param parameters - Values that identify which problem it is.
    * @returns This notification instance for method chaining.
    */
   withParameters(parameters: Record<string, unknown>): this {
@@ -70,19 +63,41 @@ export class Notification extends IdModel<Notification> {
     return this;
   }
 
-  static info(code: string): Notification {
+  /**
+   * Sets the details, replacing any set before.
+   *
+   * @param details - Context such as the server's error text, e.g. `{error: getError(response)}`.
+   * @returns This notification instance for method chaining.
+   */
+  withDetails(details: Record<string, string>): this {
+    this.details = details;
+    return this;
+  }
+
+  /**
+   * Sets the route the user goes to by selecting the notification.
+   *
+   * @param route - A Workbench route, such as `autocomplete`.
+   * @returns This notification instance for method chaining.
+   */
+  withLink(route: string): this {
+    this.link = route;
+    return this;
+  }
+
+  static info(code: NotificationCode): Notification {
     return new Notification(code).withType(NotificationType.INFO);
   }
 
-  static error(code: string): Notification {
+  static error(code: NotificationCode): Notification {
     return new Notification(code).withType(NotificationType.ERROR);
   }
 
-  static warning(code: string): Notification {
+  static warning(code: NotificationCode): Notification {
     return new Notification(code).withType(NotificationType.WARNING);
   }
 
-  static success(code: string): Notification {
+  static success(code: NotificationCode): Notification {
     return new Notification(code).withType(NotificationType.SUCCESS);
   }
 }

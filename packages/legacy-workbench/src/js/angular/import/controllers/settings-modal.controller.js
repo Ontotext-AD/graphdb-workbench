@@ -1,5 +1,6 @@
 import {TABS} from "../services/import-context.service";
 import {Operation} from "./import-view.controller";
+import {notify, Notification, ImportCodes} from "@ontotext/workbench-api";
 angular
     .module('graphdb.framework.impex.import.controllers.settings-modal', [])
     .controller('SettingsModalController', SettingsModalController);
@@ -13,9 +14,9 @@ export const SettingsModalActions = {
 };
 
 // TODO: combine all model parameters into one object!!!
-SettingsModalController.$inject = ['$scope', '$uibModalInstance', 'toastr', 'UriUtils', '$translate', 'dialogModel'];
+SettingsModalController.$inject = ['$scope', '$uibModalInstance', 'UriUtils', '$translate', 'dialogModel'];
 
-function SettingsModalController($scope, $uibModalInstance, toastr, UriUtils, $translate, dialogModel) {
+function SettingsModalController($scope, $uibModalInstance, UriUtils, $translate, dialogModel) {
 
     // =========================
     // Public variables
@@ -89,7 +90,7 @@ function SettingsModalController($scope, $uibModalInstance, toastr, UriUtils, $t
                 $scope.replaceGraph = '';
                 $scope.settings.replaceGraphs.push(graph);
             } else {
-                toastr.warning($translate.instant('import.graph.already.in.list'));
+                notify(Notification.warning(ImportCodes.GRAPH_ALREADY_LISTED));
             }
         }
     };

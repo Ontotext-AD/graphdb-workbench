@@ -27,6 +27,51 @@ export class TranslationUtil {
   }
 
   /**
+   * Finds the message of a key, written either as one key (`'a.b'`) or as nested keys (`{a: {b: '…'}}`).
+   *
+   * @param bundle - The bundle containing the translations.
+   * @param key - The dot-separated translation key.
+   * @returns The message, or `undefined` if it is unavailable.
+   */
+  static find(bundle: TranslationBundle | undefined, key: string): string | undefined {
+    if (!bundle) {
+      return undefined;
+    }
+    let value: string | TranslationBundle | undefined = bundle[key];
+    if (typeof value === 'string') {
+      return value;
+    }
+    value = bundle;
+    for (const part of key.split('.')) {
+      if (!value || typeof value === 'string') {
+        return undefined;
+      }
+      value = value[part];
+    }
+    return typeof value === 'string' ? value : undefined;
+  }
+
+  /**
+   * Resolves a translation that may contain markup and fills in its parameters. The parameter values are
+   * HTML-escaped and the result is sanitised, so it can be set as `innerHTML`.
+   *
+   * @param bundle - The bundle containing the translations.
+   * @param key - The dot-separated translation key.
+   * @param parameters - Values used to replace placeholders such as `{{name}}`. They are converted to text.
+   * @returns The sanitised HTML, or `undefined` if the translation is unavailable.
+   */
+  static translateHtml(bundle: TranslationBundle | undefined, key: string, parameters: Record<string, unknown> = {}): string | undefined {
+    const translation = TranslationUtil.find(bundle, key);
+    if (translation === undefined) {
+      return;
+    }
+    const escapedParameters = Object.fromEntries(
+      Object.entries(parameters).map(([name, value]) => [name, HtmlUtil.escape(String(value))])
+    );
+    return HtmlUtil.sanitize(TranslationUtil.applyParameters(translation, escapedParameters));
+  }
+
+  /**
    * Replaces placeholders with the corresponding parameter values.
    *
    * @param translation - The translation containing placeholders.

@@ -4,6 +4,7 @@ import {saveAs} from 'file-saver';
 import {
   GraphExploreLink,
   GraphExploreService,
+  GraphNavigatorCodes,
   GraphNavigatorContextService,
   GraphNavigatorService,
   GraphNavigatorSettings,
@@ -11,7 +12,8 @@ import {
   GraphNavigatorSettingsUploadError,
   GraphNavigatorStorageService,
   LanguageContextService,
-  OntoToastrService,
+  Notification,
+  NotificationCode,
   RepositoryContextService,
   RuntimeConfigurationContextService,
   SecurityContextService,
@@ -31,6 +33,7 @@ import {GraphNavigatorSettingsComponent} from './graph-navigator-settings/graph-
 import {RestrictAccessDirective, ViewPermissions} from '../../directives/restrict-access.directive';
 import {GraphNavigatorQueryParams} from '../../models/graph-navigator/graph-navigator-query-params';
 import {ConfirmationProviderService} from '../../services/dialog/confirmation-provider.service';
+import {NotificationProviderService} from '../../services/notification/notification-provider.service';
 
 /**
  * The query params that seed the canvas, instead of the persisted diagram. They are removed from the URL when the
@@ -66,12 +69,12 @@ export class GraphNavigatorPageComponent implements OnInit, OnDestroy {
   private readonly graphNavigatorService = service(GraphNavigatorService);
   private readonly graphNavigatorContextService = service(GraphNavigatorContextService);
   private readonly graphNavigatorStorageService = service(GraphNavigatorStorageService);
-  private readonly toastrService = service(OntoToastrService);
   private readonly runtimeConfigurationContextService = service(RuntimeConfigurationContextService);
   private readonly securityContextService = service(SecurityContextService);
   private readonly activatedRoute = inject(ActivatedRoute);
   private readonly confirmationProviderService = inject(ConfirmationProviderService);
   private readonly router = inject(Router);
+  private readonly notificationProviderService = inject(NotificationProviderService);
   private readonly logger = LoggerProvider.logger;
 
   private readonly subscriptions = new SubscriptionList();
@@ -202,8 +205,9 @@ export class GraphNavigatorPageComponent implements OnInit, OnDestroy {
           }
           throw error;
         }),
-      'graph_navigator.settings.messages.upload_success',
-      'graph_navigator.settings.messages.upload_failed'
+      repositoryId,
+      GraphNavigatorCodes.SETTINGS_UPLOADED,
+      GraphNavigatorCodes.SETTINGS_UPLOAD_FAILED
     );
   }
 
@@ -213,8 +217,9 @@ export class GraphNavigatorPageComponent implements OnInit, OnDestroy {
   onResetSettings(repositoryId: string): void {
     this.runSettingsRequest(
       this.graphNavigatorService.deleteSettings(repositoryId).then(() => this.graphNavigatorService.getSettings(repositoryId)),
-      'graph_navigator.settings.messages.reset_success',
-      'graph_navigator.settings.messages.reset_failed'
+      repositoryId,
+      GraphNavigatorCodes.SETTINGS_RESET,
+      GraphNavigatorCodes.SETTINGS_RESET_FAILED
     );
   }
 
@@ -225,32 +230,31 @@ export class GraphNavigatorPageComponent implements OnInit, OnDestroy {
   onExportSettings(repositoryId: string): void {
     this.graphNavigatorService.exportSettings(repositoryId)
       .then((turtle) => saveAs(new Blob([turtle], {type: 'text/turtle'}), `graph-navigator-settings-${repositoryId}.ttl`))
-      .catch((error) => {
-        const message = translate('graph_navigator.settings.messages.export_failed');
-        this.logger.error(message, error);
-        this.toastrService.error(message);
-      });
+      .catch((error) => this.logAndNotify('Failed to export the graph-navigator settings', error, GraphNavigatorCodes.SETTINGS_EXPORT_FAILED, repositoryId));
   }
 
-  private runSettingsRequest(request: Promise<GraphNavigatorSettings>, successKey: string, failureKey: string): void {
+  private runSettingsRequest(request: Promise<GraphNavigatorSettings>, repositoryId: string, successCode: NotificationCode, failureCode: NotificationCode): void {
     this.uploadErrors.set([]);
     this.loading.set(true);
     request
       .then((settings) => {
         this.settings.set(settings);
-        this.toastrService.success(translate(successKey));
+        this.notificationProviderService.notify(Notification.success(successCode));
       })
-      .catch((error) => this.logAndToast(failureKey, error))
+      .catch((error) => this.logAndNotify('Graph-navigator settings request failed', error, failureCode, repositoryId))
       .finally(() => this.loading.set(false));
   }
 
   /**
-   * Shows and logs the translated message of a failed settings request.
+   * Logs a failed settings request and raises its error notification.
    */
-  private logAndToast(messageKey: string, error: unknown): void {
-    const message = translate(messageKey);
-    this.logger.error(message, error);
-    this.toastrService.error(message);
+  private logAndNotify(logMessage: string, error: unknown, code: NotificationCode, repositoryId: string): void {
+    this.logger.error(logMessage, error);
+    this.notificationProviderService.notify(
+      Notification.error(code)
+        .withParameters({repositoryId})
+        .withDetails({error: error instanceof Error ? error.message : String(error)})
+    );
   }
 
   /**
@@ -354,8 +358,7 @@ export class GraphNavigatorPageComponent implements OnInit, OnDestroy {
         if (repositoryId !== this.currentRepository()) {
           return;
         }
-        this.logger.error('Failed to load the graph-navigator settings', error);
-        this.toastrService.error(translate('graph_navigator.settings.messages.load_failed'));
+        this.logAndNotify('Failed to load the graph-navigator settings', error, GraphNavigatorCodes.SETTINGS_LOAD_FAILED, repositoryId);
       });
   }
 
@@ -387,7 +390,10 @@ export class GraphNavigatorPageComponent implements OnInit, OnDestroy {
       .then((links) => this.seedGraph.set(links))
       .catch((error) => {
         this.logger.error('Failed to load graph for query', error);
-        this.toastrService.error(translate('graph_navigator.errors.graph_load_failed'));
+        this.notificationProviderService.notify(
+          Notification.error(GraphNavigatorCodes.GRAPH_LOAD_FAILED)
+            .withDetails({error: error instanceof Error ? error.message : String(error)})
+        );
       })
       .finally(() => this.loading.set(false));
   }

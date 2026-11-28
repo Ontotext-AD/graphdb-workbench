@@ -1,6 +1,7 @@
 import '../../core/services/graphql.service';
 import 'angular/core/directives/dynamic-form/dynamic-form.directive';
 import 'angular/core/directives/multiselect-dropdown/multiselect-dropdown.directive';
+import {GraphqlCodes, Notification, notify} from '@ontotext/workbench-api';
 
 const modules = [
     'graphdb.framework.core.services.graphql-service',
@@ -12,9 +13,9 @@ angular
     .module('graphdb.framework.graphql.controllers.graphql-endpoint-configuration-modal', modules)
     .controller('GraphqlEndpointConfigurationModalController', GraphqlEndpointConfigurationModalController);
 
-GraphqlEndpointConfigurationModalController.$inject = ['$scope', '$uibModalInstance', 'data', '$translate', 'toastr', 'GraphqlService'];
+GraphqlEndpointConfigurationModalController.$inject = ['$scope', '$uibModalInstance', 'data', 'GraphqlService'];
 
-function GraphqlEndpointConfigurationModalController($scope, $uibModalInstance, data, $translate, toastr, GraphqlService) {
+function GraphqlEndpointConfigurationModalController($scope, $uibModalInstance, data, GraphqlService) {
     // =========================
     // Private variables
     // =========================
@@ -112,7 +113,7 @@ function GraphqlEndpointConfigurationModalController($scope, $uibModalInstance, 
                 $scope.endpointConfigurationSettings = endpointConfigurationSettings;
             })
             .catch((error) => {
-                toastr.error(getError(error));
+                notify(Notification.error(GraphqlCodes.ENDPOINT_SETTINGS_LOAD_FAILED).withParameters({endpointId: $scope.endpointConfiguration.endpointId}).withDetails({error: getError(error)}));
             })
             .finally(() => {
                 $scope.loadingEndpointConfigurationSettings = false;
@@ -128,10 +129,10 @@ function GraphqlEndpointConfigurationModalController($scope, $uibModalInstance, 
         GraphqlService.editEndpointConfiguration($scope.repositoryId, $scope.endpointConfiguration.endpointId, updateEndpointRequest.getUpdateEndpointSettingsRequest())
             .then(() => {
                 $uibModalInstance.close();
-                toastr.success($translate.instant('graphql.endpoints_management.endpoint_configuration_modal.messages.success_saving_configuration'));
+                notify(Notification.success(GraphqlCodes.ENDPOINT_SETTINGS_SAVED).withParameters({endpointId: $scope.endpointConfiguration.endpointId}));
             })
             .catch((error) => {
-                toastr.error(getError(error), $translate.instant('graphql.endpoints_management.endpoint_configuration_modal.messages.error_saving_configuration'));
+                notify(Notification.error(GraphqlCodes.ENDPOINT_SETTINGS_SAVE_FAILED).withParameters({endpointId: $scope.endpointConfiguration.endpointId}).withDetails({error: getError(error)}));
             })
             .finally(() => {
                 $scope.savingEndpointSettings = false;

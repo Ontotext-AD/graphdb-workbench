@@ -15,7 +15,7 @@ angular
     .module('graphdb.framework.ttyg.directives.chat-panel', modules)
     .directive('chatPanel', ChatPanelComponent);
 
-ChatPanelComponent.$inject = ['toastr', '$translate', 'TTYGContextService'];
+ChatPanelComponent.$inject = ['$translate', 'TTYGContextService'];
 
 /**
  * @ngdoc directive
@@ -31,7 +31,7 @@ ChatPanelComponent.$inject = ['toastr', '$translate', 'TTYGContextService'];
  * @example
  * <chat-panel></chat-panel>
  */
-function ChatPanelComponent(toastr, $translate, TTYGContextService) {
+function ChatPanelComponent($translate, TTYGContextService) {
     return {
         restrict: 'E',
         templateUrl: 'js/angular/ttyg/templates/chat-panel.html',

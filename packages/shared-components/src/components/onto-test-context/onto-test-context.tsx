@@ -24,12 +24,13 @@ import {
   NamespaceMap,
   RepositoryReference,
   notify,
-  Notification, service, OntoToastrService,
+  Notification, service, notificationCode, TranslationBundle,
   AuthenticationService, AuthenticationStorageService, User, AuthStrategyResolver,
   AuthorizationService, AuthenticatedUserResponse, mapAuthenticatedUserResponseToModel, Configuration,
 } from '@ontotext/workbench-api';
 import en from '../../assets/i18n/en.json';
 import fr from '../../assets/i18n/fr.json';
+import {TestNotification} from '../../models/notification/test-notification';
 
 /**
  * A component for managing test context in the application. Used only for testing
@@ -38,7 +39,7 @@ import fr from '../../assets/i18n/fr.json';
   tag: 'onto-test-context',
 })
 export class OntoTestContext {
-  private readonly bundles = { en, fr };
+  private readonly bundles = { en, fr } as unknown as Record<string, TranslationBundle>;
   private readonly eventEmitter = new EventEmitter();
 
   constructor() {
@@ -225,15 +226,32 @@ export class OntoTestContext {
   }
 
   /**
-   * Adds a notification to the application.
-   * @param notification - The Notification object containing the notification details.
+   * Raises a notification.
+   * @param data - The severity, topic, code, parameters, details and link of the notification.
    */
   @Method()
-  addNotification(notification: Notification): Promise<void> {
-    // create the toastr service, which starts listening for notifications
-    service(OntoToastrService);
+  addNotification(data: TestNotification): Promise<void> {
+    const notification = new Notification(notificationCode(data.topic, data.code))
+      .withType(data.type)
+      .withParameters(data.parameters ?? {})
+      .withDetails(data.details ?? {});
+    if (data.link) {
+      notification.withLink(data.link);
+    }
     notify(notification);
     return Promise.resolve();
+  }
+
+  /**
+   * Adds translations to the bundle of a language and applies the bundle.
+   *
+   * @param language - The language code, such as `en`.
+   * @param translations - The translations, merged into the bundle.
+   */
+  @Method()
+  addTranslations(language: string, translations: TranslationBundle): Promise<void> {
+    this.bundles[language] = this.mergeTranslations(this.bundles[language], translations);
+    return this.changeLanguage(language);
   }
 
   /**
@@ -257,6 +275,17 @@ export class OntoTestContext {
   updateNamespaces(rawNamespaces: Record<string, string>): Promise<void> {
     ServiceProvider.get(NamespacesContextService).updateNamespaces(new NamespaceMap(rawNamespaces));
     return Promise.resolve();
+  }
+
+  private mergeTranslations(bundle: TranslationBundle, translations: TranslationBundle): TranslationBundle {
+    const merged = {...bundle};
+    Object.entries(translations).forEach(([key, value]) => {
+      const current = merged[key];
+      merged[key] = typeof value === 'object' && typeof current === 'object'
+        ? this.mergeTranslations(current as TranslationBundle, value as TranslationBundle)
+        : value;
+    });
+    return merged;
   }
 
   /**

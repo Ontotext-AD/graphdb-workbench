@@ -1,9 +1,5 @@
 {
   "common": {
-    "errors": {
-      "error": "Erreur",
-      "server_error": "Erreur du serveur"
-    },
     "warnings": {
       "warning": "Avertissement"
     }
@@ -104,13 +100,7 @@
     "username_placeholder": "Votre nom",
     "password": "Mot de passe",
     "password_placeholder": "Votre mot de passe",
-    "sign_in_openid": "Se connecter avec OpenID",
-    "error": "Erreur de connexion",
-    "errors": {
-      "no_rights": "L’utilisateur n’a pas les droits d’accès ou il y a une erreur de configuration.",
-      "auth_token_expired": "Votre jeton d’authentification a expiré. Veuillez vous reconnecter.",
-      "wrong_credentials": "Identifiants incorrects!"
-    }
+    "sign_in_openid": "Se connecter avec OpenID"
   },
   "not_found_page": {
     "warning": "404. C'est une erreur!",
@@ -120,20 +110,6 @@
   "graph_navigator": {
     "title": "Navigateur de graphe",
     "helpInfo": "Explorez visuellement les ressources RDF et leurs relations. Partez de ressources sélectionnées ou de résultats de requête, développez les connexions et enregistrez les diagrammes pour une utilisation ultérieure.",
-    "errors": {
-      "data-fetch": "Échec du chargement des données du graphe.",
-      "missing-required-prop": "Impossible d'initialiser le graphe. Un paramètre requis est manquant.",
-      "diagram-load": "Échec du chargement du diagramme.",
-      "diagram-import": "Échec de l'importation du fichier de diagramme.",
-      "local-diagram-read": "Échec du chargement du diagramme depuis le stockage du navigateur.",
-      "local-diagram-save": "Échec de l'enregistrement du diagramme dans le stockage du navigateur.",
-      "unknown-ui-config": "Les paramètres d'affichage du graphe contiennent une valeur inconnue, qui est ignorée.",
-      "graph_load_failed": "Échec de la construction du graphe à partir de la requête CONSTRUCT.",
-      "default": "Une erreur est survenue dans le Navigateur de graphe."
-    },
-    "warnings": {
-      "autocomplete_is_off": "L'autocomplétion est désactivée<br>Aller à Configuration -> Autocomplétion"
-    },
     "confirmation": {
       "on_repository_change": {
         "title": "Confirmer le changement de dépôt sélectionné",
@@ -180,14 +156,6 @@
           "title": "Confirmer le rétablissement",
           "message": "<div class=\"alert alert-warning\">Le diagramme peut se comporter de façon inattendue avec les paramètres par défaut.</div><div>Voulez-vous continuer ?</div>"
         }
-      },
-      "messages": {
-        "load_failed": "Les paramètres du diagramme n'ont pas pu être chargés pour ce dépôt.",
-        "upload_success": "Les paramètres ont été importés",
-        "upload_failed": "Impossible d'importer les paramètres",
-        "reset_success": "Les paramètres par défaut ont été rétablis",
-        "reset_failed": "Impossible de rétablir les paramètres",
-        "export_failed": "Impossible d'exporter les paramètres"
       }
     }
   },
@@ -195,21 +163,9 @@
     "title": "Requête et mise à jour SPARQL",
     "helpInfo": "La vue Requête et mise à jour SPARQL est un éditeur unifié pour les requêtes et les mises à jour. Entrez n'importe quelle requête ou mise à jour SPARQL et cliquez sur Exécuter pour l'exécuter. La vue vous permet également d'enregistrer des requêtes pour une récupération et une exécution futures dans l'éditeur SPARQL.",
     "errors": {
-      "saved_query_load_failed": "Impossible de récupérer des données pour la requête sauvegardée : {{savedQueryName}}; {{error}}",
-      "shared_query_load_failed": "Impossible de récupérer des données pour la requête partagée : {{sharedQueryName}}; {{error}}",
-      "saved_queries_load_failed": "Erreur! Impossible de récupérer les requêtes sauvegardées",
-      "query_save_failed": "Erreur! Impossible de créer la requête sauvegardée",
-      "query_delete_failed": "Erreur! Impossible de supprimer la requête sauvegardée",
-      "get_repo_size_error": "Impossible de récupérer la taille du dépôt pour : {{repo}}; {{error}}",
-      "add_known_prefixes_failed": "Erreur! Impossible d'ajouter les préfixes connus."
+      "query_save_failed": "Erreur! Impossible de créer la requête sauvegardée"
     },
     "warnings": {
-    },
-    "success": {
-      "query_was_saved": "La requête {{name}} a été sauvegardée.",
-      "query_was_updated": "La requête {{name}} a été mise à jour.",
-      "query_was_deleted": "La requête {{savedQueryName}} a été supprimée.",
-      "url_was_copied": "URL copiée avec succès dans le presse-papiers."
     },
     "confirmation": {
       "on_auto_execute_query": {
@@ -296,6 +252,440 @@
       "invalid_repo_continue": "Le dépôt \"{{repositoryId}}\" spécifié dans l’URL n’existe pas. Vous pouvez continuer avec le dépôt actuel \"{{currentRepositoryId}}\" ou sélectionner un autre dépôt.",
       "remote_location_repo_continue": "Le dépôt \"{{repositoryId}}\" spécifié dans l’URL n’existe pas à l’emplacement actuel. Vous pouvez continuer avec le dépôt actuel \"{{currentRepositoryId}}\" ou le sélectionner dans le menu.",
       "change_active_repo": "Le dépôt actif sera remplacé par \"{{repositoryId}}\". Voulez-vous continuer?"
+    }
+  },
+  "notifications": {
+    "topics": {
+      "openid": "OpenID",
+      "authentication": "Authentification",
+      "namespaces": "Espaces de noms",
+      "repositories": "Dépôts",
+      "locations": "Emplacements",
+      "import": "Import",
+      "export": "Export",
+      "graphs": "Graphes",
+      "visual-graph": "Graphe visuel",
+      "class-hierarchy": "Hiérarchie des classes",
+      "class-relationships": "Relations entre classes",
+      "domain-range": "Graphe domaine-portée",
+      "graph-navigator": "Navigateur de graphe",
+      "cluster": "Cluster",
+      "security": "Sécurité",
+      "users": "Utilisateurs",
+      "acl": "Contrôle d'accès",
+      "ttyg": "Talk to Your Graph",
+      "graphql": "GraphQL",
+      "similarity": "Similarité",
+      "jdbc": "JDBC",
+      "connectors": "Connecteurs",
+      "rdf-rank": "RDF Rank",
+      "autocomplete": "Autocomplétion",
+      "sparql-templates": "Modèles SPARQL",
+      "license": "Licence",
+      "tracking": "Statistiques et cookies",
+      "saved-queries": "Requêtes enregistrées",
+      "sparql": "SPARQL",
+      "resource-search": "Recherche de ressources",
+      "resources": "Ressources",
+      "clipboard": "Presse-papiers",
+      "guides": "Guides",
+      "plugins": "Plugins",
+      "query-monitoring": "Suivi des requêtes",
+      "system-report": "Rapport système"
+    },
+    "authentication": {
+      "wrong-credentials": "Erreur de connexion<br>Identifiants incorrects!",
+      "no-access": "Erreur de connexion<br>L’utilisateur n’a pas les droits d’accès ou il y a une erreur de configuration.",
+      "token-expired": "Erreur de connexion<br>Votre jeton d’authentification a expiré. Veuillez vous reconnecter.",
+      "login-failed": "Impossible de se connecter."
+    },
+    "namespaces": {
+      "load-failed": "Erreur dans la récupération des espaces de noms pour le dépôt.",
+      "known-prefixes-add-failed": "Erreur! Impossible d'ajouter les préfixes connus.",
+      "saved": "Espace de noms sauvegardé",
+      "save-failed": "Impossible de sauvegarder l'espace de noms.",
+      "prefix-change-failed": "Impossible de changer le préfixe {{oldPrefix}} en {{newPrefix}}.",
+      "deleted": "Espace de noms avec préfixe {{prefix}} a été supprimé avec succès.",
+      "deleted-many": "Les espaces de noms sélectionnés ont été supprimés avec succès.",
+      "delete-failed": "Impossible de supprimer l'espace de noms avec le préfixe {{prefix}}.",
+      "prefix-invalid": "Préfixe invalide : {{prefix}}",
+      "namespace-missing": "S'il vous plaît fournir un espace de noms."
+    },
+    "repositories": {
+      "statements-count-failed": "Impossible de récupérer la taille du dépôt pour : {{repositoryId}}",
+      "active-location-missing": "Il n'y a pas de site actif",
+      "default-set-failed": "Impossible de changer le dépôt par défaut.",
+      "load-failed": "Impossible de charger le dépôt {{repositoryId}}.",
+      "list-load-failed": "Impossible de charger la liste des dépôts.",
+      "not-found": "Le dépôt <b>{{repositoryId}}</b> n'existe pas",
+      "system-not-editable": "Le dépôt <b>System</b> ne peut pas être modifié.",
+      "default-config-load-failed": "Impossible de charger les paramètres par défaut d'un dépôt {{repositoryType}}.",
+      "config-upload-failed": "Impossible de créer un dépôt à partir du fichier {{fileName}}.",
+      "file-load-failed": "Impossible de charger le fichier {{fileName}}.",
+      "ruleset-upload-failed": "Impossible de télécharger le fichier de jeu de règles {{fileName}}.",
+      "ruleset-invalid": "Fichier de jeu de règles invalide. Veuillez en télécharger un valide.",
+      "id-missing": "L'identifiant du dépôt ne peut pas être vide",
+      "id-invalid": "Mauvais nom de repo",
+      "id-change-not-allowed": "Impossible de changer le nom du dépôt {{repositoryType}}",
+      "parameter-invalid": "Paramètre invalide {{parameter}}",
+      "entity-index-too-small": "La taille de l'index ne peut pas être inférieure à {{min}}.",
+      "created": "Le dépôt {{repositoryId}} a été créé.",
+      "create-failed": "Impossible de créer le dépôt {{repositoryId}}.",
+      "updated": "Le dépôt {{repositoryId}} a été édité.",
+      "update-failed": "Impossible d'éditer le dépôt {{repositoryId}}.",
+      "delete-failed": "Impossible de supprimer le dépôt {{repositoryId}}.",
+      "restarting": "Redémarrage du dépôt {{repositoryId}}",
+      "restart-failed": "Impossible de redémarrer le dépôt {{repositoryId}}.",
+      "fedx-no-members": "Le dépôt FedX doit être créé avec au moins un membre!",
+      "fedx-member-duplicate": "Dépôt {{name}} déjà ajouté en tant que membre FedX",
+      "fedx-endpoint-duplicate": "SPARQL endpoint {{name}} a déjà été ajouté comme membre de FedX.",
+      "ontop-connection-succeeded": "La connexion a réussi",
+      "ontop-connection-failed": "Échec de connexion",
+      "ontop-field-missing": "Champ obligatoire manquant '{{fieldName}}'",
+      "ontop-file-missing": "Défi requis ONTOP Repo Fichier '{{fileName}}'",
+      "ontop-file-upload-failed": "Impossible de télécharger le fichier {{fileName}}.",
+      "ontop-file-update-failed": "Impossible d'enregistrer le fichier {{fileName}}.",
+      "ontop-properties-update-failed": "Impossible d'enregistrer les paramètres de connexion à la base de données.",
+      "ontop-properties-load-failed": "Impossible de charger les paramètres de connexion à la base de données.",
+      "ontop-drivers-load-failed": "Impossible de charger les pilotes de base de données pris en charge.",
+      "data-changed": "Les données du dépôt ont changé. Vous pouvez mettre à jour le diagramme en appuyant sur le bouton de rechargement."
+    },
+    "locations": {
+      "load-failed": "Erreur de chargement de l'emplacement",
+      "add-failed": "Impossible d'attacher l'emplacement {{location}}.",
+      "edit-failed": "Impossible d'éditer l'emplacement {{location}}.",
+      "delete-failed": "Impossible de détacher l'emplacement {{location}}."
+    },
+    "import": {
+      "stop-failed": "Impossible d'arrêter l'importation",
+      "default-settings-load-failed": "Impossible de récupérer les paramètres par défaut",
+      "files-load-failed": "Impossible de récupérer des fichiers",
+      "status-clear-failed": "Impossible d'effacer le statut",
+      "upload-limit-load-failed": "Impossible de charger la taille maximale des fichiers à téléverser.",
+      "server-files-import-failed": "Impossible d'envoyer le fichier à importer",
+      "file-not-found": "Aucun fichier de ce type; {{name}}",
+      "file-too-large": "Fichier {{name}} trop grand {{size}}. Utilisez l'importation de fichiers du serveur.",
+      "bzip2-not-supported": "Impossible de télécharger le fichier {{name}}. Les archives BZip2 ne sont pas prises en charge.",
+      "file-upload-failed": "Impossible de télécharger un fichier",
+      "text-import-failed": "Impossible d'envoyer des données pour l'importation",
+      "text-update-failed": "Impossible de mettre à jour le texte importé",
+      "url-import-failed": "Impossible d'envoyer l'url pour l'importation",
+      "graph-already-listed": "Ce graphe est déjà dans la liste."
+    },
+    "export": {
+      "download-failed": "Impossible d'exporter le graphe. Consultez les journaux de GraphDB pour plus de détails.",
+      "statements-download-failed": "Impossible de télécharger les déclarations."
+    },
+    "graphs": {
+      "list-load-failed": "Erreur dans l'obtention des graphes",
+      "repository-cleared": "Dépositaire effacé {{repositoryId}}",
+      "repository-clear-failed": "Échec de l'effacement du dépôt {{repositoryId}}",
+      "repository-clear-history-conflict": "Effacer toutes les déclarations du dépôt est incompatible avec l'histoire de la collecte",
+      "graph-cleared": "Effacé le {{graph}}",
+      "graphs-cleared": "Effacé les graphes sélectionnés",
+      "graph-clear-failed": "Impossible d'effacer le {{graph}}",
+      "list-truncated": "La liste est limitée à {{limit}} graphes pour optimiser les performances."
+    },
+    "visual-graph": {
+      "configs-load-failed": "Impossible de récupérer la configuration des graphes.",
+      "config-load-failed": "Impossible de charger la configuration {{name}}.",
+      "config-created": "Sauvegarde de la nouvelle configuration du graphe",
+      "config-create-failed": "Erreur ! Impossible de créer une configuration de graphe",
+      "config-saved": "Sauvegarde de la configuration du graphe",
+      "config-save-failed": "Erreur ! Impossible de sauvegarder la configuration du graphe",
+      "config-delete-failed": "Impossible d'effacer la configuration de graphe",
+      "config-samples-load-failed": "Impossible de récupérer la configuration des graphes. Vous ne pouvez pas voir d'exemples de valeurs",
+      "config-name-missing": "Veuillez fournir le nom de la configuration.",
+      "start-node-missing": "Veuillez sélectionner le nœud de départ.",
+      "start-query-missing": "Veuillez fournir la requête du graphe de départ.",
+      "query-invalid": "La requête n'est pas valide.",
+      "query-explain-not-supported": "Explain ne fonctionne qu'avec les requêtes SELECT, CONSTRUCT ou DESCRIBE.",
+      "query-update-not-allowed": "Impossible d'exécuter les mises à jour depuis cet éditeur.",
+      "graph-load-failed": "Impossible de charger le graphique visuel",
+      "query-graph-load-failed": "Impossible de charger le graphe visuel !",
+      "config-graph-load-failed": "Impossible de charger le graphe à partir de la configuration.",
+      "links-limit-invalid": "Limite de liens invalide. La plage de limites valables est de {{min}} à {{max}}",
+      "iri-required": "Saisissez un IRI absolu complet ou préfixé",
+      "tag-iri-required": "{{category}}<br>Saisissez un IRI absolu complet ou préfixé",
+      "iri-or-wildcard-required": "{{category}}<br>Saisissez un IRI absolu complet ou préfixé, se terminant éventuellement par *.",
+      "wildcard-not-allowed": "{{category}}<br>Les caractères génériques ne sont pas autorisés ici",
+      "wildcard-not-last": "{{category}}<br>Le caractère générique n'est autorisé que comme dernier caractère",
+      "node-links-limit-reached": "Le noeud a déjà atteint le nombre maximum de liens à afficher. Augmenter la limite pour voir plus de connexions et réessayer",
+      "node-no-new-links": "{{count}} connexions sont affichées pour ce noeud. Augmente le paramètre « Nombre maximal de liens » dans Configurer l’affichage pour en afficher davantage (si disponible).",
+      "node-expand-failed": "Erreur d'exploration du noeud",
+      "node-properties-load-failed": "Impossible de charger les propriétés du nœud.",
+      "saved-graphs-load-failed": "Erreur ! Impossible de récupérer les graphes enregistrés",
+      "saved-graph-open-failed": "Erreur ! Impossible d'ouvrir le graphe enregistré",
+      "saved-graph-saved": "Le graphe sauvegardé {{name}} a été enregistré.",
+      "saved-graph-save-failed": "Erreur ! Impossible de créer un graphe enregistré",
+      "saved-graph-edited": "Le graphe enregistré {{name}} a été modifié.",
+      "saved-graph-edit-failed": "Erreur ! Impossible de modifier le graphe enregistré",
+      "saved-graph-deleted": "Le graphe enregistré {{name}} a été supprimé.",
+      "saved-graph-delete-failed": "Erreur ! Impossible de supprimer un graphe enregistré"
+    },
+    "class-hierarchy": {
+      "load-failed": "La demande de hiérarchie de classes RDF a échoué !",
+      "animations-disabled": "Réduction des effets visuels<br>Désactivation des animations pour plus de {{classLimit}} classes.",
+      "browser-slow": "Réduction des effets visuels<br>Les performances de {{browser}} sont médiocres lorsque le nombre de classes dépasse {{classLimit}}. Veuillez envisager d'utiliser Chrome pour des performances optimales.",
+      "class-count-reduced": "Réduction du nombre de classes<br>Le nombre de classes est réduit à {{count}} pour un chargement initial plus rapide. Utilisez le curseur pour voir toutes les classes.",
+      "class-count-reduced-ie": "Réduction du nombre de classes<br>Le nombre de classes est réduit à {{count}} pour un chargement plus rapide dans IE. Si vous souhaitez de meilleures performances, changez de navigateur.",
+      "label-load-failed": "Erreur dans l'obtention de rdfs:label et rdfs:comment",
+      "instances-load-failed": "La demande d'instances de classe pour a échoué !"
+    },
+    "class-relationships": {
+      "load-failed": "Impossible de récupérer le nombre de dépendances",
+      "status-load-failed": "Impossible de récupérer le nombre de dépendances - statut !",
+      "calculation-failed": "Une erreur s'est produite lors du calcul des dépendances",
+      "force-count-failed": "Impossible de forcer le nombre de dépendances"
+    },
+    "domain-range": {
+      "load-failed": "La demande de {{name}} a échoué !",
+      "no-data": "Aucune donnée de domaine disponible pour '{{name}}'."
+    },
+    "graph-navigator": {
+      "required-setting-missing": "Impossible d'initialiser le graphe. Un paramètre requis est manquant.",
+      "data-fetch-failed": "Échec du chargement des données du graphe.",
+      "diagram-load-failed": "Échec du chargement du diagramme.",
+      "diagram-import-failed": "Échec de l'importation du fichier de diagramme.",
+      "local-diagram-read-failed": "Échec du chargement du diagramme depuis le stockage du navigateur.",
+      "local-diagram-save-failed": "Échec de l'enregistrement du diagramme dans le stockage du navigateur.",
+      "ui-config-unknown": "Les paramètres d'affichage du graphe contiennent une valeur inconnue, qui est ignorée.",
+      "unexpected-error": "Une erreur est survenue dans le Navigateur de graphe.",
+      "settings-load-failed": "Les paramètres du diagramme n'ont pas pu être chargés pour ce dépôt.",
+      "settings-uploaded": "Les paramètres ont été importés",
+      "settings-upload-failed": "Impossible d'importer les paramètres",
+      "settings-reset": "Les paramètres par défaut ont été rétablis",
+      "settings-reset-failed": "Impossible de rétablir les paramètres",
+      "settings-export-failed": "Impossible d'exporter les paramètres",
+      "graph-load-failed": "Échec de la construction du graphe à partir de la requête CONSTRUCT."
+    },
+    "cluster": {
+      "created": "Cluster créé avec succès",
+      "create-failed": "Impossible de créer le cluster.",
+      "updated": "Cluster mis à jour avec succès",
+      "update-failed": "La mise à jour du cluster a échoué",
+      "deleted": "Cluster supprimé avec succès",
+      "deleted-partially": "Tous les nœuds n'ont pas été supprimés<br>{{failedNodes}}",
+      "delete-failed": "Impossible de supprimer le cluster",
+      "form-invalid": "Les données du formulaire ne sont pas valides",
+      "config-load-failed": "Impossible de charger la configuration du cluster.",
+      "tag-added": "Ajouté avec succès à la balise d'identification principale du cluster : {{tag}}",
+      "tag-add-failed": "Erreur lors de la création de la balise",
+      "tag-deleted": "La balise d'identification principale '{{tag}}' a été supprimée du cluster",
+      "tag-delete-failed": "Erreur lors de la suppression de la balise",
+      "secondary-mode-enabled": "Mode secondaire activé avec succès",
+      "secondary-mode-enable-failed": "Erreur lors de l'activation du mode secondaire",
+      "secondary-mode-disabled": "Le mode secondaire est désactivé",
+      "secondary-mode-disable-failed": "Erreur lors de la désactivation du mode secondaire"
+    },
+    "security": {
+      "enabled": "La sécurité a été activée.",
+      "disabled": "La sécurité a été désactivée.",
+      "toggle-failed": "Impossible de modifier le paramètre de sécurité.",
+      "free-access-enabled": "L'accès libre a été activé.",
+      "free-access-disabled": "L'accès libre a été désactivé.",
+      "free-access-updated": "Les paramètres d'accès libre ont été mis à jour.",
+      "free-access-update-failed": "Impossible de mettre à jour l'accès libre."
+    },
+    "users": {
+      "list-load-failed": "Impossible de charger les utilisateurs.",
+      "load-failed": "Impossible de charger l'utilisateur {{username}}.",
+      "created": "L'utilisateur {{username}} a été créé.",
+      "create-failed": "Impossible de créer l'utilisateur {{username}}.",
+      "updated": "L'utilisateur {{username}} a été mis à jour.",
+      "update-failed": "Impossible de mettre à jour l'utilisateur {{username}}.",
+      "delete-failed": "Impossible de supprimer l'utilisateur {{username}}.",
+      "roles-load-failed": "Impossible de charger le mappage des rôles."
+    },
+    "acl": {
+      "rules-load-failed": "Erreur lors du chargement des règles ACL",
+      "rules-updated": "L'ACL a été mise à jour avec succès",
+      "rules-update-failed": "Erreur lors de la mise à jour des règles ACL",
+      "rules-reverted": "L'ACL a été rétablie avec succès",
+      "rules-duplicated": "Chaque règle ACL doit être unique."
+    },
+    "ttyg": {
+      "agent-saved": "L'agent '{{agentName}}' a été enregistré avec succès.",
+      "agent-save-failed": "Échec de l'enregistrement de l'agent '{{agentName}}'.",
+      "agent-delete-failed": "Échec de la suppression de l'agent '{{agentName}}'.",
+      "agents-load-failed": "Échec du chargement des agents.",
+      "llm-api-key-missing": "Parlez à votre graphe nécessite une clé d'API LLM. Définissez graphdb.llm.api-key dans la configuration de GraphDB.",
+      "agent-defaults-load-failed": "Échec du chargement des paramètres par défaut de l'agent.",
+      "agent-settings-explain-failed": "Échec de l'explication des paramètres de l'agent.",
+      "autocomplete-status-load-failed": "Échec de la vérification de l'état de l'autocomplétion du dépôt '{{repositoryId}}'.",
+      "suggestions-load-failed": "Échec du chargement des suggestions d'autocomplétion.",
+      "repository-config-load-failed": "Erreur lors du chargement de la configuration du dépôt",
+      "retrieval-connectors-load-failed": "Erreur lors du chargement des connecteurs de récupération",
+      "similarity-indexes-load-failed": "Erreur lors du chargement des index de similarité",
+      "chats-load-failed": "Échec du chargement des conversations.",
+      "chat-create-failed": "Échec de la création de la conversation.",
+      "chat-rename-failed": "Échec du renommage de la conversation. Veuillez réessayer.",
+      "chat-delete-failed": "Échec de la suppression de la conversation. Veuillez réessayer.",
+      "chat-export-failed": "Échec de l'exportation de la conversation. Veuillez réessayer.",
+      "question-failed": "Échec de l'obtention d'une réponse à la question.",
+      "answer-explain-failed": "Échec de la récupération de l'explication pour la réponse.",
+      "external-url-load-failed": "Échec du chargement des paramètres d'intégration externe."
+    },
+    "graphql": {
+      "endpoints-load-failed": "Échec du chargement des points de terminaison GraphQL.",
+      "endpoint-generation-failed": "Échec de la génération du point de terminaison GraphQL.",
+      "endpoint-import-failed": "Échec de l'importation des définitions de points de terminaison GraphQL.",
+      "endpoint-settings-load-failed": "Échec du chargement de la configuration du point de terminaison '{{endpointId}}'.",
+      "endpoint-settings-saved": "Configuration du point de terminaison enregistrée",
+      "endpoint-settings-save-failed": "Erreur lors de l'enregistrement de la configuration du point de terminaison",
+      "default-endpoint-set": "Le point de terminaison \"{{endpointId}}\" a été défini avec succès comme point de terminaison par défaut",
+      "default-endpoint-set-failed": "Échec de la définition du point de terminaison '{{endpointId}}' comme point de terminaison par défaut.",
+      "endpoint-activated": "Le point de terminaison \"{{endpointId}}\" a été activé avec succès",
+      "endpoint-deactivated": "Le point de terminaison \"{{endpointId}}\" a été désactivé avec succès",
+      "endpoint-state-change-failed": "Échec du changement d'état du point de terminaison '{{endpointId}}'.",
+      "endpoint-deleted": "Le point de terminaison GraphQL '{{endpointId}}' a été supprimé avec succès.",
+      "endpoint-delete-failed": "Échec de la suppression du point de terminaison '{{endpointId}}'.",
+      "schema-export-failed": "Échec de l'exportation du schéma du point de terminaison '{{endpointId}}'.",
+      "report-load-failed": "Échec du chargement du rapport de génération du point de terminaison '{{endpointId}}'.",
+      "report-deleted": "Le rapport de génération du point de terminaison a été supprimé avec succès.",
+      "report-delete-failed": "Échec de la suppression du rapport de génération du point de terminaison '{{endpointId}}'.",
+      "generation-settings-load-failed": "Échec du chargement des paramètres de génération GraphQL.",
+      "schema-shapes-load-failed": "Échec du chargement des formes de schéma GraphQL.",
+      "shacl-shape-graphs-load-failed": "Échec du chargement des graphes de formes SHACL.",
+      "query-aborted": "Requête annulée : L'opération a été arrêtée avant son achèvement."
+    },
+    "similarity": {
+      "indexes-load-failed": "Impossible de récupérer des index",
+      "index-created": "L'index de similarité a été créé avec succès.",
+      "index-create-failed": "Impossible de créer index",
+      "index-delete-failed": "Échec de la suppression de l'index de similarité '{{indexName}}'.",
+      "index-rebuild-failed": "Échec de la reconstruction de l'index de similarité '{{indexName}}'.",
+      "search-queries-load-failed": "Impossible de récupérer des requêtes de recherche",
+      "search-failed": "Impossible de récupérer des ressources!",
+      "query-view-failed": "Échec de l'affichage de la requête de l'index.",
+      "search-query-changed": "Modification de la requête de recherche",
+      "analogical-query-changed": "Changement de requête analogique",
+      "query-change-failed": "Impossible de changer de requête!"
+    },
+    "jdbc": {
+      "configs-load-failed": "Impossible de récupérer les configurations des tables SQL",
+      "config-delete-failed": "Impossible de supprimer la table SQL",
+      "config-save-failed": "Impossible d'enregistrer la configuration de table SQL",
+      "config-saved": "Configuration de table SQL sauvegardée",
+      "config-updated": "Configuration de table SQL mise à jour",
+      "preview-empty": "Aperçu SQL<br>La définition de la table n'a produit aucun résultat",
+      "preview-failed": "Impossible de montrer un aperçu",
+      "columns-missing": "S'il vous plaît définir au moins une colonne",
+      "column-names-suggestion-failed": "Impossible de suggérer des noms de colonne",
+      "column-types-suggestion-failed": "Impossible de suggérer des types de colonne",
+      "column-type-suggestion-failed": "Impossible de suggérer le type de colonne",
+      "column-type-suggested": "Suggérer type SQL<br>Type SQL défini sur : <b> {{type}} </b>",
+      "column-type-unchanged": "Suggérer type SQL<br>Le type SQL est le même après avoir suggéré : <b> {{type}} </b>"
+    },
+    "connectors": {
+      "list-load-failed": "Impossible de récupérer des connecteurs",
+      "created": "Connecteur créé {{name}}",
+      "create-failed": "Impossible de créer le connecteur {{name}}.",
+      "repaired": "Réparation du connecteur {{name}}",
+      "repair-failed": "Impossible de réparer le connecteur {{name}}.",
+      "deleted": "Suppression du connecteur {{name}}",
+      "force-deleted": "Supprimé (avec force) le connecteur {{name}}",
+      "remote-index-not-deleted": "Supprimé (avec force) le connecteur {{name}}. Vous devrez peut-être supprimer manuellement l'index de {{connectorType}}.",
+      "delete-failed": "Impossible de supprimer le connecteur {{name}}.",
+      "field-value-invalid": "La valeur de {{field}} n'est pas un JSON valide."
+    },
+    "rdf-rank": {
+      "status-load-failed": "Impossible de charger l'état de RDF Rank.",
+      "plugin-check-failed": "Impossible de vérifier si le plugin RDF Rank est activé.",
+      "filtering-status-load-failed": "Impossible de charger l'état du filtrage de RDF Rank.",
+      "filters-load-failed": "Impossible de charger les filtres de RDF Rank.",
+      "include-explicit-load-failed": "Impossible de charger si RDF Rank inclut les déclarations explicites.",
+      "include-implicit-load-failed": "Impossible de charger si RDF Rank inclut les déclarations implicites.",
+      "compute-failed": "Impossible de calculer le RDF Rank.",
+      "incremental-compute-failed": "Impossible de calculer le RDF Rank de manière incrémentielle.",
+      "interrupt-failed": "Impossible d'interrompre le calcul du RDF Rank.",
+      "filtering-toggle-failed": "Impossible de modifier le filtrage de RDF Rank.",
+      "include-explicit-toggle-failed": "Impossible de modifier si RDF Rank inclut les déclarations explicites.",
+      "include-implicit-toggle-failed": "Impossible de modifier si RDF Rank inclut les déclarations implicites.",
+      "filter-add-failed": "Impossible d'ajouter {{iri}} au filtre de RDF Rank.",
+      "iri-invalid": "{{value}}' n'est pas un IRI valide",
+      "filter-delete-failed": "Impossible de retirer {{iri}} du filtre de RDF Rank."
+    },
+    "autocomplete": {
+      "status-load-failed": "Erreur lors de la vérification de la capacité d'autocomplétion!",
+      "iri-indexing-status-load-failed": "Impossible de charger si l'autocomplétion indexe les IRI.",
+      "index-status-load-failed": "Impossible de charger l'état de l'index d'autocomplétion.",
+      "label-config-load-failed": "Impossible de charger la configuration des libellés d'autocomplétion.",
+      "label-iri-invalid": "{{value}}' n'est pas un IRI valide",
+      "label-config-save-failed": "Impossible d'enregistrer le libellé d'autocomplétion {{labelIri}}.",
+      "label-config-remove-failed": "Impossible de supprimer le libellé d'autocomplétion {{labelIri}}.",
+      "plugin-check-failed": "Impossible de vérifier si le plugin d'autocomplétion est activé.",
+      "enable-failed": "Impossible d'activer l'autocomplétion.",
+      "disable-failed": "Impossible de désactiver l'autocomplétion.",
+      "iri-indexing-toggle-failed": "Impossible de modifier si l'autocomplétion indexe les IRI.",
+      "build-failed": "Impossible de construire l'index d'autocomplétion.",
+      "interrupt-failed": "Impossible d'interrompre l'indexation de l'autocomplétion."
+    },
+    "sparql-templates": {
+      "list-load-failed": "Impossible de récupérer des modèles SPARQL",
+      "deleted": "Suppression réussie du modèle SPARQL {{templateId}}",
+      "delete-failed": "Impossible de supprimer le modèle {{templateId}}.",
+      "created": "Saved SPARQL template {{templateId}}",
+      "updated": "Mise à jour du modèle SPARQL {{templateId}}",
+      "save-failed": "Impossible de sauvegarder le modèle {{templateId}}."
+    },
+    "license": {
+      "remove-failed": "Impossible de supprimer la licence.",
+      "file-read-failed": "Impossible de monter du fichier",
+      "invalid": "Licence invalide",
+      "register-failed": "Erreur d'enregistrement de la licence GraphDB",
+      "code-missing": "Aucun code de licence disponible dans la zone de texte"
+    },
+    "tracking": {
+      "settings-load-failed": "Erreur dans l'obtention des paramètres",
+      "settings-saved": "Les paramètres ont été sauvegardés",
+      "settings-save-failed": "Erreur de sauvegarde des paramètres",
+      "consent-apply-failed": "Impossible de charger la licence et d'appliquer le consentement au suivi.",
+      "cookie-consent-load-failed": "Impossible de charger le consentement aux cookies."
+    },
+    "saved-queries": {
+      "list-load-failed": "Erreur! Impossible de récupérer les requêtes sauvegardées",
+      "load-failed": "Impossible de récupérer des données pour la requête sauvegardée : {{name}}",
+      "shared-load-failed": "Impossible de récupérer des données pour la requête partagée : {{name}}",
+      "saved": "La requête {{name}} a été sauvegardée.",
+      "updated": "La requête {{name}} a été mise à jour.",
+      "save-failed": "Erreur! Impossible de créer la requête sauvegardée",
+      "deleted": "La requête {{name}} a été supprimée.",
+      "delete-failed": "Erreur! Impossible de supprimer la requête sauvegardée"
+    },
+    "sparql": {
+      "results-download-failed": "Impossible de télécharger les résultats de la requête.",
+      "editor-message": "{{message}}"
+    },
+    "resource-search": {
+      "previous-result-missing": "Impossible de trouver l'élément de recherche précédent dans le menu!"
+    },
+    "resources": {
+      "details-load-failed": "Ne peut pas obtenir les détails des ressources",
+      "load-failed": "Ne pouvait pas obtenir de ressources",
+      "saved": "Ressource sauvegardée",
+      "save-failed": "Impossible de sauvegarder la ressource {{resource}}."
+    },
+    "clipboard": {
+      "url-copied": "URL copiée avec succès dans le presse-papiers.",
+      "copied": "Copié dans le presse-papier",
+      "query-copied": "Query copied successfully to clipboard.",
+      "copy-not-supported": "Votre navigateur ne prend pas en charge l'opération \"copier\".\nAppuyez sur Ctrl-C / Cmd-C pour copier l'URL manuellement."
+    },
+    "plugins": {
+      "list-load-failed": "Impossible de charger les plugins.",
+      "toggle-failed": "Impossible d'activer ou de désactiver le plugin {{plugin}}.",
+      "active-check-failed": "Impossible de vérifier si le plugin est actif !",
+      "activate-failed": "Impossible d'activer le plugin!"
+    },
+    "query-monitoring": {
+      "abort-requested": "Abandonner la demande envoyée.",
+      "abort-failed": "Impossible d'abandonner la requête {{queryId}}."
+    },
+    "system-report": {
+      "info-load-failed": "Impossible de charger les informations système.",
+      "status-load-failed": "Impossible de charger l'état du rapport système.",
+      "create-failed": "Impossible de créer le rapport système."
     }
   }
 }

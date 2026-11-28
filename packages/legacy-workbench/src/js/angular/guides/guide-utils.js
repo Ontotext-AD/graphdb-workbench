@@ -1,6 +1,7 @@
 import {select} from 'd3';
 import {ObjectUtils} from "../utils/object-utils";
 import {LoggerProvider} from "../core/services/logger-provider";
+import {service, GuideApi} from '@ontotext/workbench-api';
 
 const d3 = {select};
 const logger = LoggerProvider.logger;
@@ -308,17 +309,15 @@ const GuideUtils = (function() {
     };
 
     /**
-     * Shows a toast with error that advancing to the next step isn't possible.
-     * @param {*}toastr the toast service
+     * Raises an error notification that advancing to the next step isn't possible.
+     * @param {*}toastr unused, kept for the guide plugins that pass it
      * @param {*}$translate the translation service
      * @param {*}$interpolate the interpolation service
-     * @param {string} message the message to show in the toast
+     * @param {string} message the message to show in the notification
      * @param{*}parameters parameters to pass to the translation service
      */
     const noNextErrorToast = (toastr, $translate, $interpolate, message, parameters) => {
-        toastr.error(unescapeHtml(translateLocalMessage($translate, $interpolate, message, parameters)),
-                     unescapeHtml(translateLocalMessage($translate, $interpolate, 'guide.validate.no-next', parameters)),
-                     {allowHtml: true});
+        service(GuideApi).notifyStepValidationFailed(unescapeHtml(translateLocalMessage($translate, $interpolate, message, parameters)));
     };
 
     /**

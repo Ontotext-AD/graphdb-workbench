@@ -7,7 +7,6 @@ import 'angular/rest/jdbc.rest.service';
 import 'angular/core/directives/yasgui-component/yasgui-component.directive';
 
 const modules = [
-    'toastr',
     'ui.bootstrap',
     'graphdb.framework.jdbc.controllers',
     'graphdb.framework.core.services.repositories',

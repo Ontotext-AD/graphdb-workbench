@@ -26,4 +26,22 @@ export class HtmlUtil {
     };
     return purify.sanitize(html, mergedConfig);
   }
+
+  /**
+   * Escapes the characters that have a special meaning in HTML, so the text shows as text.
+   *
+   * @param text - The text to escape.
+   * @returns The escaped text, or an empty string if no text is provided.
+   */
+  static escape(text: string): string {
+    if (!text) {
+      return '';
+    }
+    return text
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#039;');
+  }
 }

@@ -2,7 +2,6 @@ import {Service} from '../../../providers/service/service';
 import {service} from '../../../providers';
 import {LanguageContextService} from '../../language';
 import {RepositoryContextService} from '../repository';
-import {OntoToastrService} from '../../toastr';
 import {ShepherdService} from './shepherd.service';
 import {InteractiveGuide} from '../../../models/interactive-guide/interactive-guide';
 import {WindowService} from '../../window';
@@ -11,10 +10,11 @@ import {GuideApi} from './guide-api';
 import {GuideContextService} from './guide-context.service';
 import {GuidesRestService} from './guides-rest.service';
 import {mapInteractiveGuideListResponseToModel} from './mappers/interactive-guide.mapper';
+import {notify} from '../../notification';
+import {GuidesCodes, Notification} from '../../../models/notification';
 
 export class GuidesService implements Service {
   private readonly shepherdService = service(ShepherdService);
-  private readonly toastrService = service(OntoToastrService);
   private readonly repositoryContextService = service(RepositoryContextService);
   private readonly guideApi = service(GuideApi);
   private readonly guideContextService = service(GuideContextService);
@@ -25,7 +25,7 @@ export class GuidesService implements Service {
    *
    *
    * Steps:
-   * 1. Shows an error toast if the guide is not found;
+   * 1. Raises an error notification if the guide is not found;
    * 2. Adds index incrementation to the guide repository ID if it already exists in the repository context to ensure uniqueness;
    * 3. Converts complex steps to core steps;
    * 4. Starts or resumes the guide via ShepherdService.
@@ -37,11 +37,12 @@ export class GuidesService implements Service {
    */
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   startGuide(guide: InteractiveGuide | undefined, services: Record<string, any>, startStepId?: string, isAutoStarted = false): void {
-    const bundle = service(LanguageContextService).getLanguageBundle();
     if (!guide) {
-      this.toastrService.error(this.guideApi.translate(bundle, 'guides.error.guide-not-found'));
+      notify(Notification.error(GuidesCodes.NOT_FOUND));
       return;
     }
+
+    const bundle = service(LanguageContextService).getLanguageBundle();
 
     const repositoryIdBase = guide.getRepositoryIdBase();
 

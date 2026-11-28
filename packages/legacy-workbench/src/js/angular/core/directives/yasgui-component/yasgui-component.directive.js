@@ -26,6 +26,13 @@ import {
     RuntimeConfigurationContextService,
     AuthenticationStorageService,
     RdfVersionUtil,
+    notify,
+    Notification,
+    NamespacesCodes,
+    SavedQueriesCodes,
+    ClipboardCodes,
+    SparqlCodes,
+    RepositoriesCodes,
 } from '@ontotext/workbench-api';
 import {LoggerProvider} from "../../services/logger-provider";
 
@@ -44,7 +51,6 @@ yasguiComponentDirective.$inject = [
     '$languageService',
     '$uibModal',
     '$interval',
-    'toastr',
     'TranslationService',
     'AutocompleteRestService',
     'RDF4JRepositoriesRestService',
@@ -78,7 +84,6 @@ function yasguiComponentDirective(
     $languageService,
     $uibModal,
     $interval,
-    toastr,
     TranslationService,
     AutocompleteRestService,
     RDF4JRepositoriesRestService,
@@ -139,7 +144,7 @@ function yasguiComponentDirective(
                 const payload = queryPayloadFromEvent(event);
                 SparqlRestService.addNewSavedQuery(payload)
                     .then(() => queryCreatedHandler(payload))
-                    .catch(querySaveErrorHandler);
+                    .catch((err) => querySaveErrorHandler(err, payload));
             };
 
             /**
@@ -151,7 +156,7 @@ function yasguiComponentDirective(
                 const payload = queryPayloadFromEvent(event);
                 SparqlRestService.editSavedQuery(event.detail.originalQueryName, payload)
                     .then(() => queryUpdatedHandler(payload))
-                    .catch(querySaveErrorHandler);
+                    .catch((err) => querySaveErrorHandler(err, payload));
             };
 
             /**
@@ -163,10 +168,9 @@ function yasguiComponentDirective(
                 const payload = queryPayloadFromEvent(event);
                 SparqlRestService.deleteSavedQuery(payload.name)
                     .then(() => {
-                        toastr.success($translate.instant('query.editor.delete.saved.query.success.msg', {savedQueryName: payload.name}));
+                        notify(Notification.success(SavedQueriesCodes.DELETED).withParameters({name: payload.name}));
                     }).catch((err) => {
-                    const msg = getError(err);
-                    toastr.error(msg, $translate.instant('query.editor.delete.saved.query.error'));
+                    notify(Notification.error(SavedQueriesCodes.DELETE_FAILED).withParameters({name: payload.name}).withDetails({error: getError(err)}));
                 });
             };
 
@@ -199,7 +203,7 @@ function yasguiComponentDirective(
              * is copied by the user.
              */
             $scope.queryShareLinkCopied = () => {
-                toastr.success($translate.instant('modal.ctr.copy.url.success'));
+                notify(Notification.success(ClipboardCodes.URL_COPIED));
             };
 
             /**
@@ -217,8 +221,7 @@ function yasguiComponentDirective(
                         };
                     })
                     .catch((err) => {
-                        const msg = getError(err);
-                        toastr.error(msg, $translate.instant('query.editor.get.saved.queries.error'));
+                        notify(Notification.error(SavedQueriesCodes.LIST_LOAD_FAILED).withDetails({error: getError(err)}));
                     });
             };
 
@@ -302,9 +305,11 @@ function yasguiComponentDirective(
              * @param {NotificationMessageEvent} notificationMessageEvent - the "ontotext-yasgui-web-component" event.
              */
             const notificationMessageHandler = (notificationMessageEvent) => {
-                const notifyFunction = toastr[notificationMessageEvent.messageType];
-                if (isFunction(notifyFunction)) {
-                    notifyFunction(notificationMessageEvent.message);
+                const createNotification = Notification[notificationMessageEvent.messageType];
+                if (isFunction(createNotification)) {
+                    notify(createNotification(SparqlCodes.EDITOR_MESSAGE)
+                        .withParameters({message: notificationMessageEvent.message})
+                        .withDetails({code: notificationMessageEvent.code}));
                 }
             };
             outputHandlers.set(EventDataType.NOTIFICATION_MESSAGE, notificationMessageHandler);
@@ -341,11 +346,8 @@ function yasguiComponentDirective(
                     }).catch(function(res) {
                         res.data.text()
                             .then((message) => {
-                                if (res.status === 431) {
-                                    toastr.error(res.statusText, $translate.instant('common.error'));
-                                } else {
-                                    toastr.error(message, $translate.instant('common.error'));
-                                }
+                                const error = res.status === 431 ? res.statusText : message;
+                                notify(Notification.error(SparqlCodes.RESULTS_DOWNLOAD_FAILED).withDetails({error}));
                             });
                     }).finally(() => {
                         $scope.setLoader(false);
@@ -472,8 +474,10 @@ function yasguiComponentDirective(
                         emitQueryChanged(JSON.stringify(queryString));
                     })
                     .catch((data) => {
-                        const msg = getError(data);
-                        toastr.error(msg, $translate.instant('common.add.known.prefixes.error'));
+                        notify(
+                            Notification.error(NamespacesCodes.KNOWN_PREFIXES_ADD_FAILED)
+                                .withDetails({error: getError(data)}),
+                        );
                     });
             };
 
@@ -617,10 +621,9 @@ function yasguiComponentDirective(
                 };
             };
 
-            const querySaveErrorHandler = (err) => {
-                const msg = getError(err);
+            const querySaveErrorHandler = (err, payload) => {
                 const errorMessage = $translate.instant('query.editor.create.saved.query.error');
-                toastr.error(msg, errorMessage);
+                notify(Notification.error(SavedQueriesCodes.SAVE_FAILED).withDetails({error: getError(err)}));
                 $scope.savedQueryConfig = merge({}, $scope.savedQueryConfig, {
                     saveSuccess: false,
                     errorMessage: [errorMessage],
@@ -628,15 +631,16 @@ function yasguiComponentDirective(
             };
 
             const queryUpdatedHandler = (payload) => {
-                return querySavedHandler($translate.instant('query.editor.edit.saved.query.success.msg', {name: payload.name}));
+                notify(Notification.success(SavedQueriesCodes.UPDATED).withParameters({name: payload.name}));
+                querySavedHandler();
             };
 
             const queryCreatedHandler = (payload) => {
-                return querySavedHandler($translate.instant('query.editor.save.saved.query.success.msg', {name: payload.name}));
+                notify(Notification.success(SavedQueriesCodes.SAVED).withParameters({name: payload.name}));
+                querySavedHandler();
             };
 
-            const querySavedHandler = (successMessage) => {
-                toastr.success(successMessage);
+            const querySavedHandler = () => {
                 $scope.savedQueryConfig = merge({}, $scope.savedQueryConfig, {
                     saveSuccess: true,
                 });
@@ -656,11 +660,9 @@ function yasguiComponentDirective(
                 return RDF4JRepositoriesRestService.getRepositorySize($repositories.getActiveRepository())
                     .then((response) => parseInt(response.data))
                     .catch(function(data) {
-                        const params = {
-                            repo: $repositories.getActiveRepository(),
-                            error: getError(data),
-                        };
-                        toastr.warning($translate.instant('query.editor.repo.size.error', params));
+                        notify(Notification.warning(RepositoriesCodes.STATEMENTS_COUNT_FAILED)
+                            .withParameters({repositoryId: $repositories.getActiveRepository()})
+                            .withDetails({error: getError(data)}));
                     });
             };
 

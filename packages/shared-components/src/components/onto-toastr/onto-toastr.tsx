@@ -5,10 +5,11 @@ import {
   ToastMessageList,
   CREATE_TOAST_EVENT,
   ToastrConfig,
-  WindowService
+  WindowService,
+  OntoToastrService,
+  navigate,
+  service
 } from '@ontotext/workbench-api';
-import {sanitizeHTML} from '../../utils/html-utils';
-import {TranslationService} from '../../services/translation.service';
 
 const toastTypeToIconMap = {
   [ToastType.INFO]: 'ri-information-2-line',
@@ -41,6 +42,11 @@ export class OntoToastr {
   /** Configuration options, such as toast timeout */
   private readonly config = ToastrConfig.getDefaultConfig();
 
+  connectedCallback() {
+    // Turns every notification into a toast. Created here, so notifications toast without other callers.
+    service(OntoToastrService);
+  }
+
   /**
    * Listen for toast creation events
    *
@@ -58,20 +64,16 @@ export class OntoToastr {
       <section style={{display: this.toasts.isEmpty() ? 'none' : 'flex'}}
         class={`onto-toastr-container ${this.config.position}`}>
         {this.toasts?.getItems().map((toast) => (
-          <div class={`onto-toast toast ${toast.type}`} key={toast.id}
+          <div class={`onto-toast toast ${toast.type}${toast.config?.link ? ' toast-link' : ''}`} key={toast.id}
+            data-test={`toast-${toast.type}`}
             onMouseEnter={this.onToastMouseEnter(toast)}
             onMouseLeave={this.onToastMouseLeave(toast)}
             onClick={this.handleToastClick(toast)}
             onKeyUp={this.handleKeyUp(toast)}>
             <i class={`${toastTypeToIconMap[toast.type]}`}></i>
             <span>
-              {toast.config?.title ?
-                <div class="toast-title"
-                  innerHTML={sanitizeHTML(TranslationService.translate(toast.config.title, toast.config?.translationParams))}>
-                </div> : ''}
-              <div class="toast-message"
-                innerHTML={sanitizeHTML(TranslationService.translate(toast.message, toast.config?.translationParams))}>
-              </div>
+              <div class="toast-message" innerHTML={toast.message}></div>
+              {toast.config?.details ? <div class="toast-details">{toast.config.details}</div> : ''}
             </span>
           </div>
         ))}
@@ -150,7 +152,11 @@ export class OntoToastr {
         toast.config.onClick(event);
       }
 
-      if (toast.config?.removeOnClick) {
+      if (toast.config?.link) {
+        navigate(toast.config.link);
+      }
+
+      if (toast.config?.removeOnClick || toast.config?.link) {
         this.toasts.remove(toast);
         this.clearToastTimeout(toast);
       }

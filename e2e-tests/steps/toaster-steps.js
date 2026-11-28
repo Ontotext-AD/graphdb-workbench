@@ -1,17 +1,10 @@
 export class ToasterSteps {
-    static getToast() {
-        return cy.get('.toast');
+    static getToast(type) {
+        return cy.get(type ? `[data-test="toast-${type}"]` : '[data-test^="toast-"]');
     }
 
     static getWarningToast() {
-        return ToasterSteps.getToast().filter('.warning');
-    }
-
-    static verifyTitle(title) {
-        return ToasterSteps.getToast()
-            .find('.toast-title')
-            .should('be.visible')
-            .and('contain', title);
+        return ToasterSteps.getToast('warning');
     }
 
     static verifySuccess(successMessage) {
@@ -25,27 +18,9 @@ export class ToasterSteps {
         return ToasterSteps.getToast().find('.toast-message')
     }
 
-    static verifyWarning(warningMessage) {
-        return ToasterSteps.getToast()
-            .find('.toast-warning')
-            .should('be.visible')
-            .find('.toast-message')
-            .and('contain', warningMessage);
-    }
-
     static verifyError(errorMessage) {
-        return ToasterSteps.getToast()
+        return ToasterSteps.getToast('error')
             .should('be.visible')
-            .and('have.class', 'toast-error')
-            .find('.toast-message')
-            .and('contain', errorMessage);
-    }
-
-    static verifyNewToasterError(errorMessage) {
-        return ToasterSteps.getToast()
-            .should('be.visible')
-            .and('have.class', 'toast error')
-            .find('.toast-message')
             .and('contain', errorMessage);
     }
 }

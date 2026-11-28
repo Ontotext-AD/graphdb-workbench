@@ -1,4 +1,3 @@
-import 'angular/utils/notifications';
 import 'angular/utils/local-storage-adapter';
 import 'angular/core/services/event-emitter-service';
 import {mapIndexesResponseToSimilarityIndex} from '../../rest/mappers/similarity-index-mapper';
@@ -16,26 +15,23 @@ import {SimilarityIndexType} from '../../models/similarity/similarity-index-type
 import {SimilarityIndexError} from '../../models/similarity/similarity-index-error';
 import {QueryType} from '../../models/ontotext-yasgui/query-type';
 import {SimilarityIndexInfo} from '../../models/similarity/similarity-index-info';
-import {RepositoryContextService, service, UriUtil} from '@ontotext/workbench-api';
+import {RepositoryContextService, service, UriUtil, notify, Notification, SimilarityCodes} from '@ontotext/workbench-api';
 import {LoggerProvider} from '../../core/services/logger-provider';
 
 angular
     .module('graphdb.framework.similarity.controllers.create', [
-        'graphdb.framework.utils.notifications',
         'graphdb.framework.utils.localstorageadapter',
     ])
     .controller('CreateSimilarityIdxCtrl', CreateSimilarityIdxCtrl);
 
 CreateSimilarityIdxCtrl.$inject = [
     '$scope',
-    'toastr',
     '$uibModal',
     '$timeout',
     'SimilarityRestService',
     'SparqlRestService',
     '$location',
     'productInfo',
-    'Notifications',
     'RDF4JRepositoriesRestService',
     'LocalStorageAdapter',
     'LSKeys',
@@ -49,14 +45,12 @@ const logger = LoggerProvider.logger;
 
 function CreateSimilarityIdxCtrl(
     $scope,
-    toastr,
     $uibModal,
     $timeout,
     SimilarityRestService,
     SparqlRestService,
     $location,
     productInfo,
-    Notifications,
     RDF4JRepositoriesRestService,
     LocalStorageAdapter,
     LSKeys,
@@ -177,7 +171,7 @@ function CreateSimilarityIdxCtrl(
             .then(() => $scope.goToSimilarityIndexesView())
             .catch((error) => {
                 if (!(error instanceof SimilarityIndexError)) {
-                    toastr.error(getError(error), $translate.instant('similarity.could.not.get.indexes.error'));
+                    notify(Notification.error(SimilarityCodes.INDEXES_LOAD_FAILED).withDetails({error: getError(error)}));
                 }
             })
             .finally(() => {
@@ -193,7 +187,7 @@ function CreateSimilarityIdxCtrl(
             .then(validateSimilarityIndex)
             .then(fetchSparqlQuery)
             .then(showSparqlQuery)
-            .catch((error) => toastr.error(getError(error)));
+            .catch((error) => notify(Notification.error(SimilarityCodes.QUERY_VIEW_FAILED).withDetails({error: getError(error)})));
     };
 
     /**
@@ -224,15 +218,13 @@ function CreateSimilarityIdxCtrl(
                 .then(validateAnalogicalQuery)
                 .then(saveQuery)
                 .then((isSearchQuery) => {
-                    // toastr should be triggered before the redirect because the redirect will remove the toast
-                    return Notifications.showToastMessageWithDelay(isSearchQuery ? 'similarity.changed.search.query.msg' : 'similarity.changed.analogical.query.msg');
-                })
-                .then(() => {
+                    const code = isSearchQuery ? SimilarityCodes.SEARCH_QUERY_CHANGED : SimilarityCodes.ANALOGICAL_QUERY_CHANGED;
+                    notify(Notification.success(code).withParameters({indexName: $scope.similarityIndexInfo.getName()}));
                     $location.url('similarity');
                 })
                 .catch((error) => {
                     if (!(error instanceof SimilarityIndexError)) {
-                        toastr.error(getError(error), $translate.instant('similarity.change.query.error'));
+                        notify(Notification.error(SimilarityCodes.QUERY_CHANGE_FAILED).withDetails({error: getError(error)}));
                     }
                 })
                 .finally(() => {
@@ -542,8 +534,7 @@ function CreateSimilarityIdxCtrl(
                     return similarityIndexInfo;
                 })
                 .catch(function(error) {
-                    const msg = getError(error);
-                    toastr.error(msg, $translate.instant('similarity.could.not.get.indexes.error'));
+                    notify(Notification.error(SimilarityCodes.INDEXES_LOAD_FAILED).withDetails({error: getError(error)}));
                 });
         }
 
@@ -610,12 +601,12 @@ function CreateSimilarityIdxCtrl(
             similarityIndex.type,
             similarityIndex.analyzer)
             .then(() => {
-                toastr.success($translate.instant('similarity.create.index.successfully'));
+                notify(Notification.success(SimilarityCodes.INDEX_CREATED).withParameters({indexName: similarityIndex.name}));
                 return similarityIndex;
             })
             .catch(function(err) {
                 const errorMessage = getError(err);
-                toastr.error(errorMessage, $translate.instant('similarity.create.index.error'));
+                notify(Notification.error(SimilarityCodes.INDEX_CREATE_FAILED).withParameters({indexName: similarityIndex.name}).withDetails({error: errorMessage}));
                 logger.info(errorMessage);
                 return Promise.reject(new SimilarityIndexError('Could not create index.'));
             });

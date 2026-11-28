@@ -8,7 +8,6 @@ import 'angular/utils/uri-utils';
 import 'angular/core/directives/yasgui-component/yasgui-component.directive';
 
 const modules = [
-    'toastr',
     'ui.bootstrap',
     'graphdb.framework.sparql-template.controllers',
     'graphdb.framework.core.services.repositories',

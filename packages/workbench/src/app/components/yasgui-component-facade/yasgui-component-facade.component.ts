@@ -37,7 +37,12 @@ import {EventTypeMap, OutputHandlers} from './models/output-handlers';
 import {
   SparqlService,
   service,
-  OntoToastrService,
+  Notification,
+  NotificationType,
+  SavedQueriesCodes,
+  SparqlCodes,
+  ClipboardCodes,
+  RepositoriesCodes,
   SaveQueryRequest,
   Rdf4jRepositoryService,
   WindowService,
@@ -55,6 +60,7 @@ import {
   JsonldExportSettings,
   RdfVersionUtil,
   TranslationUtil,
+  NamespacesCodes,
 } from '@ontotext/workbench-api';
 import {YasguiComponent} from './models/yasgui-component';
 import {FileUtils} from '../../utils/file-utils';
@@ -63,6 +69,7 @@ import {YasrPluginName} from './models/yasr/yasr-plugin-name';
 import {DownloadAsModel} from '../../models/download/download-as-model';
 import {mapAutocompleteSearchResultToYasguiModel} from './mappers/autocomplete-result-to-yasgui-model.mapper';
 import {KeyboardShortcutConfiguration, KeyboardShortcutName} from './models/yasgui/keyboard-shortcut-configuration';
+import {NotificationProviderService} from '../../services/notification/notification-provider.service';
 import {YasguiPersistenceMigrationService} from './service/yasgui-persistence-migration.service';
 import {OntotextYasguiElement} from './models/ontotext-yasgui-element';
 import {QueryChangedPayload} from './models/yasqe/query-changed-payload';
@@ -102,12 +109,12 @@ export class YasguiComponentFacadeComponent implements OnInit, OnDestroy {
   private readonly translocoService = inject(TranslocoService);
   private readonly yasguiPersistenceMigrationService = inject(YasguiPersistenceMigrationService);
   private readonly dialogProviderService = inject(DialogProviderService);
+  private readonly notificationProviderService = inject(NotificationProviderService);
 
   // ===================================
   // API module injections
   // ===================================
   private readonly sparqlService = service(SparqlService);
-  private readonly toastrService = service(OntoToastrService);
   private readonly rdf4jRepositoryService = service(Rdf4jRepositoryService);
   private readonly repositoryContextService = service(RepositoryContextService);
   private readonly authenticationStorageService = service(AuthenticationStorageService);
@@ -280,9 +287,8 @@ export class YasguiComponentFacadeComponent implements OnInit, OnDestroy {
         savedQueries: savedQueries.getItems()
       };
     } catch (err) {
-      this.toastrService.error(
-        err instanceof Error ? err.message : String(err),
-        {title: this.translocoService.translate('sparql_editor.errors.saved_queries_load_failed'),}
+      this.notificationProviderService.notify(
+        Notification.error(SavedQueriesCodes.LIST_LOAD_FAILED).withDetails({error: err instanceof Error ? err.message : String(err)})
       );
     }
   }
@@ -322,11 +328,12 @@ export class YasguiComponentFacadeComponent implements OnInit, OnDestroy {
     const payload = this.queryPayloadFromEvent(event as unknown as SaveQueryEvent);
     this.sparqlService.deleteQuery(payload.name)
       .then(() => {
-        this.toastrService.success(this.translocoService.translate('sparql_editor.success.query_was_deleted', {savedQueryName: payload.name}));
+        this.notificationProviderService.notify(Notification.success(SavedQueriesCodes.DELETED).withParameters({name: payload.name}));
       }).catch((err) => {
-        this.toastrService.error(
-          err instanceof Error ? err.message : String(err),
-          {title: this.translocoService.translate(('sparql_editor.errors.query_delete_failed'))}
+        this.notificationProviderService.notify(
+          Notification.error(SavedQueriesCodes.DELETE_FAILED)
+            .withParameters({name: payload.name})
+            .withDetails({error: err instanceof Error ? err.message : String(err)})
         );
       });
   }
@@ -362,7 +369,7 @@ export class YasguiComponentFacadeComponent implements OnInit, OnDestroy {
    * is copied by the user.
    */
   queryShareLinkCopied() {
-    this.toastrService.success(this.translocoService.translate('sparql_editor.success.url_was_copied'));
+    this.notificationProviderService.notify(Notification.success(ClipboardCodes.URL_COPIED));
   }
 
   /**
@@ -465,24 +472,17 @@ export class YasguiComponentFacadeComponent implements OnInit, OnDestroy {
    * @param notificationMessageEvent - the "ontotext-yasgui-web-component" event.
    */
   private readonly notificationMessageHandler = (notificationMessageEvent: NotificationMessageEvent) => {
-    const { messageType, message } = notificationMessageEvent;
-    if (!messageType || !message) {
+    const {messageType, message, code} = notificationMessageEvent;
+    const type = Object.values(NotificationType).find((notificationType) => notificationType === messageType);
+    if (!type || !message) {
       return;
     }
-    switch (messageType) {
-    case 'success':
-      this.toastrService.success(message);
-      break;
-    case 'error':
-      this.toastrService.error(message);
-      break;
-    case 'warning':
-      this.toastrService.warning(message);
-      break;
-    case 'info':
-      this.toastrService.info(message);
-      break;
-    }
+    this.notificationProviderService.notify(
+      new Notification(SparqlCodes.EDITOR_MESSAGE)
+        .withType(type)
+        .withParameters({message})
+        .withDetails({code})
+    );
   };
 
   // ===================================
@@ -646,9 +646,8 @@ export class YasguiComponentFacadeComponent implements OnInit, OnDestroy {
       })
       .catch((error) => {
         const errorMessage = error instanceof Error ? error.message : String(error);
-        this.toastrService.error(
-          errorMessage,
-          {title: this.translocoService.translate('sparql_editor.errors.add_known_prefixes_failed')}
+        this.notificationProviderService.notify(
+          Notification.error(NamespacesCodes.KNOWN_PREFIXES_ADD_FAILED).withDetails({error: errorMessage})
         );
       });
   };
@@ -672,9 +671,10 @@ export class YasguiComponentFacadeComponent implements OnInit, OnDestroy {
       return await this.rdf4jRepositoryService.getRepositorySize(repositoryId);
     } catch (error) {
       const errorMessage = error instanceof Error ? error.message : String(error);
-      this.toastrService.error(
-        this.translocoService.translate('sparql_editor.errors.get_repo_size_error', {repo: repositoryId, error: errorMessage}),
-        {title: this.translocoService.translate('common.errors.server_error')}
+      this.notificationProviderService.notify(
+        Notification.error(RepositoriesCodes.STATEMENTS_COUNT_FAILED)
+          .withParameters({repositoryId})
+          .withDetails({error: errorMessage})
       );
       throw error;
     }
@@ -794,29 +794,21 @@ export class YasguiComponentFacadeComponent implements OnInit, OnDestroy {
         const errorBlob = error.data;
         if (errorBlob instanceof Blob) {
           errorBlob.text().then((message: string) => {
-            if (error.status === 431) {
-              this.toastrService.error(
-                error.statusText,
-                {title: this.translocoService.translate('common.errors.error')}
-              );
-            } else {
-              this.toastrService.error(
-                message,
-                {title: this.translocoService.translate('common.errors.error')}
-              );
-            }
+            this.notifyResultsDownloadFailed(error.status === 431 ? error.statusText : message);
           });
         } else {
-          this.toastrService.error(
-            error.message ?? this.translocoService.translate('common.errors.error'),
-            {title: this.translocoService.translate('common.errors.error')}
-          );
+          this.notifyResultsDownloadFailed(error.message);
         }
       });
   }
 
-  private querySavedHandler(successMessage: string) {
-    this.toastrService.success(successMessage);
+  private notifyResultsDownloadFailed(error?: string) {
+    const notification = Notification.error(SparqlCodes.RESULTS_DOWNLOAD_FAILED);
+    this.notificationProviderService.notify(error ? notification.withDetails({error}) : notification);
+  }
+
+  private querySavedHandler(notification: Notification) {
+    this.notificationProviderService.notify(notification);
     this.savedQueryConfig = {
       ...this.savedQueryConfig,
       saveSuccess: true
@@ -824,18 +816,18 @@ export class YasguiComponentFacadeComponent implements OnInit, OnDestroy {
   }
 
   private queryCreatedHandler(payload: SaveQueryRequest) {
-    return this.querySavedHandler(this.translocoService.translate('sparql_editor.success.query_was_saved', {name: payload.name}));
+    return this.querySavedHandler(Notification.success(SavedQueriesCodes.SAVED).withParameters({name: payload.name}));
   }
 
   private queryUpdatedHandler(payload: SaveQueryRequest) {
-    return this.querySavedHandler(this.translocoService.translate('sparql_editor.success.query_was_updated', {name: payload.name}));
+    return this.querySavedHandler(Notification.success(SavedQueriesCodes.UPDATED).withParameters({name: payload.name}));
   }
 
   private querySaveErrorHandler(err: HttpErrorResponse) {
     const errorMessage = this.translocoService.translate('sparql_editor.errors.query_save_failed');
-    this.toastrService.error(
-      err instanceof HttpErrorResponse ? String(err.data) : String(err),
-      {title: errorMessage}
+    this.notificationProviderService.notify(
+      Notification.error(SavedQueriesCodes.SAVE_FAILED)
+        .withDetails({error: err instanceof HttpErrorResponse ? String(err.data) : String(err)})
     );
     this.savedQueryConfig = {
       ...this.savedQueryConfig,

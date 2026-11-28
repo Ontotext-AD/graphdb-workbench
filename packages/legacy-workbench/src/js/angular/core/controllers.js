@@ -1,3 +1,5 @@
+import {notify, Notification, ClipboardCodes} from '@ontotext/workbench-api';
+
 angular
     .module('graphdb.framework.core.controllers', [])
     .controller('CopyToClipboardModalCtrl', CopyToClipboardModalCtrl)
@@ -20,9 +22,9 @@ function SimpleModalCtrl($scope, $uibModalInstance, $sce, config) {
     };
 }
 
-CopyToClipboardModalCtrl.$inject = ['$scope', '$uibModalInstance', 'uri', 'toastr', '$translate', '$timeout'];
+CopyToClipboardModalCtrl.$inject = ['$scope', '$uibModalInstance', 'uri', '$timeout'];
 
-function CopyToClipboardModalCtrl($scope, $uibModalInstance, uri, toastr, $translate, $timeout) {
+function CopyToClipboardModalCtrl($scope, $uibModalInstance, uri, $timeout) {
     $uibModalInstance.opened.then(function () {
         $timeout(() => {
             $('#clipboardURI')[0].select();
@@ -36,9 +38,9 @@ function CopyToClipboardModalCtrl($scope, $uibModalInstance, uri, toastr, $trans
             const copyText = document.getElementById('clipboardURI');
             copyText.select();
             document.execCommand('copy');
-            toastr.success($translate.instant('modal.ctr.copy.url.success'));
+            notify(Notification.success(ClipboardCodes.URL_COPIED));
         } catch (e) {
-            toastr.error($translate.instant('modal.ctr.copy.not.supported.warning'));
+            notify(Notification.error(ClipboardCodes.COPY_NOT_SUPPORTED));
         }
         $uibModalInstance.close();
     };
@@ -48,9 +50,9 @@ function CopyToClipboardModalCtrl($scope, $uibModalInstance, uri, toastr, $trans
     };
 }
 
-ViewQueryCtrl.$inject = ['$scope', '$uibModalInstance', 'query', 'toastr', '$translate'];
+ViewQueryCtrl.$inject = ['$scope', '$uibModalInstance', 'query'];
 
-function ViewQueryCtrl($scope, $uibModalInstance, query, toastr, $translate) {
+function ViewQueryCtrl($scope, $uibModalInstance, query) {
     $scope.query = query;
     $scope.cancel = function () {
         $uibModalInstance.dismiss('cancel');
@@ -65,9 +67,9 @@ function ViewQueryCtrl($scope, $uibModalInstance, query, toastr, $translate) {
             $scope.selectQuery();
             document.execCommand('copy');
             $uibModalInstance.close();
-            toastr.success($translate.instant('modal.ctr.copy.query.success'));
+            notify(Notification.success(ClipboardCodes.QUERY_COPIED));
         } catch (e) {
-            toastr.error($translate.instant('modal.ctr.copy.not.supported.warning'));
+            notify(Notification.error(ClipboardCodes.COPY_NOT_SUPPORTED));
         }
     };
 

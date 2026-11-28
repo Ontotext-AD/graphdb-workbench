@@ -72,7 +72,7 @@ A notification carries two kinds of values beside its code:
 |---|---|---|
 | What | Values that identify **which problem** it is | Context that does **not** change which problem it is |
 | Examples | The affected repository, the imported file | The view that raised it, the server's error text, a request id |
-| Shown in | The message, in the toast and in the panel | The panel only, never the toast |
+| Shown in | The message, in the toast and in the panel | The panel; the toast shows only `error`, under the message |
 | Count for duplicates | Yes | No |
 
 The server's error text is always a detail. It often carries timestamps or ids, which would make every
@@ -114,9 +114,6 @@ A toast appears only in the browser tab that raised the notification. Other open
 
 ## Part 2: In this repo
 
-> **Status:** the registry and the topic enum arrive with the migration from `toastr` (GDB-14637). Until then,
-> follow Part 1 for new code and add codes to the registry as described below.
-
 ### Where things live
 
 All of it lives in `packages/api`, so the Angular workbench, the Stencil components and the legacy workbench share
@@ -140,15 +137,27 @@ export const NamespacesCodes = {
 
 export const ImportCodes = {
   // Retained although it is a success: an import may finish while the user is elsewhere.
-  COMPLETED: notificationCode(NotificationTopic.IMPORT, 'completed', {retained: true}),
+  COMPLETED: notificationCode(NotificationTopic.IMPORT, 'completed', true),
 };
 ```
 
 `notificationCode()` returns an object with separate `topic` and `code` fields. Never join them into one string
 to identify a notification.
 
-Each code needs a translation under `notifications.<topic>.<code>`, and each topic under
-`notifications.topics.<topic>`. See [i18n](i18n.md).
+Each code is raised from one package only.
+
+### Text
+
+- The text of a code is `notifications.<topic>.<code>`, in `en` and `fr`, in the `src/assets/i18n` of the package
+  that raises it. Codes raised from the legacy workbench keep their texts in `packages/workbench`, where its views
+  will move.
+- The name of a topic is `notifications.topics.<topic>`, in `packages/workbench`.
+- A text may contain simple markup (`<br>`, `<b>`, lists). It is sanitised before display. Parameters are inserted
+  as `{{name}}` and escaped, so they always show as text.
+- A code without a text shows `notifications.fallback` (in `packages/shared-components`), which names the topic and
+  the code.
+
+See [i18n](i18n.md).
 
 ### Storing retained notifications
 
@@ -157,19 +166,28 @@ another browser or machine. Logout does not clear them.
 
 ### Raising a notification
 
-Pick the factory method by [severity](#severity), pass the code from the registry, then add the parameters.
-Details get their own method with GDB-14637.
+Pick the factory method by [severity](#severity), pass the code from the registry, then add the parameters, the
+details and the [link](../../GLOSSARY.md):
 
 ```ts
 notify(
   Notification.warning(NamespacesCodes.PREFIXES_UNAVAILABLE)
     .withParameters({repositoryId})
+    .withDetails({error: getError(response)})
+    .withLink('namespaces')
 );
 ```
 
-- Angular: inject `NotificationProviderService`.
-- Stencil and legacy: call `notify()` from `@ontotext/workbench-api`.
-- Never call `toastr` or `OntoToastrService` directly.
+- `withParameters(record)`: values shown in the message.
+- `withDetails(record)`: context such as the server's error text. The toast shows `error` under the message.
+- `withLink(route)`: a Workbench route. The toast is styled as a link; clicking it opens the route and closes the
+  toast.
+
+Where to call it:
+
+- Angular: inject `NotificationProviderService` and call `notify(notification)`.
+- Stencil, legacy and `packages/api`: call `notify()` from `@ontotext/workbench-api`.
+- Never call `toastr` or `OntoToastrService` directly. `onto-toastr` shows every notification as a toast.
 
 ## See also
 

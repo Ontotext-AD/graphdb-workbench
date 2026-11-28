@@ -23,14 +23,15 @@ import {
   MonitoringService,
   NamespaceMap,
   NamespacesService,
+  Notification,
   openInNewTab,
-  OntoToastrService,
   ParentWindowMessageService,
   Rdf4jRepositoryService,
   REPOSITORY_ID_PARAM,
   RepositoryContextService,
   RepositoryReference,
   RepositoryStorageService,
+  SavedQueriesCodes,
   SavedQuery,
   SecurityContextService,
   service,
@@ -74,6 +75,7 @@ import {
 import {ExploreVisualGraphElement} from './models/explore-visual-graph-element';
 import {GraphsVisualizationQueryParams} from './models/graphs-visualization-query-params';
 import {ConfirmationProviderService} from '../../services/dialog/confirmation-provider.service';
+import {NotificationProviderService} from '../../services/notification/notification-provider.service';
 
 interface UrlParametersAfterClear { repositoryId?: string, embedded?: boolean }
 
@@ -99,6 +101,7 @@ export class SparqlEditorPageComponent implements OnInit, OnDestroy {
   private readonly translocoService = inject(TranslocoService);
   private readonly dialogProviderService = inject(DialogProviderService);
   private readonly confirmationProviderService = inject(ConfirmationProviderService);
+  private readonly notificationProviderService = inject(NotificationProviderService);
 
   // ================================
   // API DI
@@ -110,7 +113,6 @@ export class SparqlEditorPageComponent implements OnInit, OnDestroy {
   private readonly namespacesService = service(NamespacesService);
   private readonly sparqlService = service(SparqlService);
   private readonly connectorsService = service(ConnectorsService);
-  private readonly ontoToastrService = service(OntoToastrService);
   private readonly sparqlStorageService = service(SparqlStorageService);
   private readonly parentWindowMessageService = service(ParentWindowMessageService);
   private readonly languageContextService = service(LanguageContextService);
@@ -347,11 +349,10 @@ export class SparqlEditorPageComponent implements OnInit, OnDestroy {
       .then(() => this.clearUrlParameters())
       .then(() => this.autoExecuteQueryIfRequested(isExecuteRequested))
       .catch((err) => {
-        this.ontoToastrService.error(
-          this.translocoService.translate('sparql_editor.errors.saved_query_load_failed', {
-            savedQueryName: savedQueryName,
-            error: err instanceof Error ? err.message : String(err),
-          })
+        this.notificationProviderService.notify(
+          Notification.error(SavedQueriesCodes.LOAD_FAILED)
+            .withParameters({name: savedQueryName})
+            .withDetails({error: err instanceof Error ? err.message : String(err)})
         );
       });
   }
@@ -372,11 +373,10 @@ export class SparqlEditorPageComponent implements OnInit, OnDestroy {
       .then(() => this.clearUrlParameters())
       .then(() => this.autoExecuteQueryIfRequested(isExecuteRequested))
       .catch((err) => {
-        this.ontoToastrService.error(
-          this.translocoService.translate('sparql_editor.errors.shared_query_load_failed', {
-            sharedQueryName: queryName,
-            error: err instanceof Error ? err.message : String(err),
-          })
+        this.notificationProviderService.notify(
+          Notification.error(SavedQueriesCodes.SHARED_LOAD_FAILED)
+            .withParameters({name: queryName})
+            .withDetails({error: err instanceof Error ? err.message : String(err)})
         );
       });
   };

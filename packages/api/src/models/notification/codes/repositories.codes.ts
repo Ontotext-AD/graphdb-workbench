@@ -1,0 +1,45 @@
+import {NotificationTopic} from '../notification-topic';
+import {notificationCode} from '../notification-code';
+
+/**
+ * Notification codes of the repositories topic.
+ */
+export const RepositoriesCodes = {
+  STATEMENTS_COUNT_FAILED: notificationCode(NotificationTopic.REPOSITORIES, 'statements-count-failed'),
+  ACTIVE_LOCATION_MISSING: notificationCode(NotificationTopic.REPOSITORIES, 'active-location-missing'),
+  DEFAULT_SET_FAILED: notificationCode(NotificationTopic.REPOSITORIES, 'default-set-failed'),
+  LOAD_FAILED: notificationCode(NotificationTopic.REPOSITORIES, 'load-failed'),
+  LIST_LOAD_FAILED: notificationCode(NotificationTopic.REPOSITORIES, 'list-load-failed'),
+  NOT_FOUND: notificationCode(NotificationTopic.REPOSITORIES, 'not-found'),
+  SYSTEM_NOT_EDITABLE: notificationCode(NotificationTopic.REPOSITORIES, 'system-not-editable'),
+  DEFAULT_CONFIG_LOAD_FAILED: notificationCode(NotificationTopic.REPOSITORIES, 'default-config-load-failed'),
+  CONFIG_UPLOAD_FAILED: notificationCode(NotificationTopic.REPOSITORIES, 'config-upload-failed'),
+  FILE_LOAD_FAILED: notificationCode(NotificationTopic.REPOSITORIES, 'file-load-failed'),
+  RULESET_UPLOAD_FAILED: notificationCode(NotificationTopic.REPOSITORIES, 'ruleset-upload-failed'),
+  RULESET_INVALID: notificationCode(NotificationTopic.REPOSITORIES, 'ruleset-invalid'),
+  ID_MISSING: notificationCode(NotificationTopic.REPOSITORIES, 'id-missing'),
+  ID_INVALID: notificationCode(NotificationTopic.REPOSITORIES, 'id-invalid'),
+  ID_CHANGE_NOT_ALLOWED: notificationCode(NotificationTopic.REPOSITORIES, 'id-change-not-allowed'),
+  PARAMETER_INVALID: notificationCode(NotificationTopic.REPOSITORIES, 'parameter-invalid'),
+  ENTITY_INDEX_TOO_SMALL: notificationCode(NotificationTopic.REPOSITORIES, 'entity-index-too-small'),
+  CREATED: notificationCode(NotificationTopic.REPOSITORIES, 'created'),
+  CREATE_FAILED: notificationCode(NotificationTopic.REPOSITORIES, 'create-failed'),
+  UPDATED: notificationCode(NotificationTopic.REPOSITORIES, 'updated'),
+  UPDATE_FAILED: notificationCode(NotificationTopic.REPOSITORIES, 'update-failed'),
+  DELETE_FAILED: notificationCode(NotificationTopic.REPOSITORIES, 'delete-failed'),
+  RESTARTING: notificationCode(NotificationTopic.REPOSITORIES, 'restarting'),
+  RESTART_FAILED: notificationCode(NotificationTopic.REPOSITORIES, 'restart-failed'),
+  FEDX_NO_MEMBERS: notificationCode(NotificationTopic.REPOSITORIES, 'fedx-no-members'),
+  FEDX_MEMBER_DUPLICATE: notificationCode(NotificationTopic.REPOSITORIES, 'fedx-member-duplicate'),
+  FEDX_ENDPOINT_DUPLICATE: notificationCode(NotificationTopic.REPOSITORIES, 'fedx-endpoint-duplicate'),
+  ONTOP_CONNECTION_SUCCEEDED: notificationCode(NotificationTopic.REPOSITORIES, 'ontop-connection-succeeded'),
+  ONTOP_CONNECTION_FAILED: notificationCode(NotificationTopic.REPOSITORIES, 'ontop-connection-failed'),
+  ONTOP_FIELD_MISSING: notificationCode(NotificationTopic.REPOSITORIES, 'ontop-field-missing'),
+  ONTOP_FILE_MISSING: notificationCode(NotificationTopic.REPOSITORIES, 'ontop-file-missing'),
+  ONTOP_FILE_UPLOAD_FAILED: notificationCode(NotificationTopic.REPOSITORIES, 'ontop-file-upload-failed'),
+  ONTOP_FILE_UPDATE_FAILED: notificationCode(NotificationTopic.REPOSITORIES, 'ontop-file-update-failed'),
+  ONTOP_PROPERTIES_UPDATE_FAILED: notificationCode(NotificationTopic.REPOSITORIES, 'ontop-properties-update-failed'),
+  ONTOP_PROPERTIES_LOAD_FAILED: notificationCode(NotificationTopic.REPOSITORIES, 'ontop-properties-load-failed'),
+  ONTOP_DRIVERS_LOAD_FAILED: notificationCode(NotificationTopic.REPOSITORIES, 'ontop-drivers-load-failed'),
+  DATA_CHANGED: notificationCode(NotificationTopic.REPOSITORIES, 'data-changed'),
+};

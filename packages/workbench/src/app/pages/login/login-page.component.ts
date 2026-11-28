@@ -1,11 +1,12 @@
 import {Component, CUSTOM_ELEMENTS_SCHEMA, inject, OnDestroy, OnInit, signal} from '@angular/core';
 import {FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, Validators} from '@angular/forms';
 import {ActivatedRoute, Router} from '@angular/router';
-import {TranslocoPipe, TranslocoService} from '@jsverse/transloco';
+import {TranslocoPipe} from '@jsverse/transloco';
 import {
+  AuthenticationCodes,
   AuthenticationService,
   ConfigurationContextService,
-  OntoToastrService,
+  Notification,
   OpenidStorageService,
   RuntimeConfigurationContextService,
   SecurityService,
@@ -13,6 +14,7 @@ import {
   UrlPathParams
 } from '@ontotext/workbench-api';
 import {CommonModule, NgOptimizedImage} from '@angular/common';
+import {NotificationProviderService} from '../../services/notification/notification-provider.service';
 
 @Component({
   selector: 'app-login',
@@ -30,7 +32,7 @@ import {CommonModule, NgOptimizedImage} from '@angular/common';
   host: {class: 'login-page-route'}
 })
 export class LoginPageComponent implements OnInit, OnDestroy {
-  private readonly toastrService = service(OntoToastrService);
+  private readonly notificationProviderService = inject(NotificationProviderService);
   private readonly securityService = service(SecurityService);
   private readonly authenticationService = service(AuthenticationService);
   private readonly openidStorageService = service(OpenidStorageService);
@@ -40,7 +42,6 @@ export class LoginPageComponent implements OnInit, OnDestroy {
   private readonly fb = inject(FormBuilder);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
-  private readonly translocoService = inject(TranslocoService);
 
   private readonly subscriptions = new Array<() => void>();
   loginForm: FormGroup;
@@ -72,15 +73,9 @@ export class LoginPageComponent implements OnInit, OnDestroy {
     this.returnUrl = rawReturnUrl || './';
 
     if (params.has(UrlPathParams.NO_ACCESS)) {
-      this.toastrService.error(
-        this.translocoService.translate('login.errors.no_rights'),
-        this.translocoService.translate('login.error')
-      );
+      this.notificationProviderService.notify(Notification.error(AuthenticationCodes.NO_ACCESS));
     } else if (params.has(UrlPathParams.EXPIRED)) {
-      this.toastrService.error(
-        this.translocoService.translate('login.errors.auth_token_expired'),
-        this.translocoService.translate('login.error')
-      );
+      this.notificationProviderService.notify(Notification.error(AuthenticationCodes.TOKEN_EXPIRED));
     }
   }
 
@@ -110,10 +105,12 @@ export class LoginPageComponent implements OnInit, OnDestroy {
       })
       .catch((err) => {
         if (err.status === 401) {
-          this.toastrService.error(this.translocoService.translate('login.errors.wrong_credentials'), this.translocoService.translate('login.error'));
+          this.notificationProviderService.notify(Notification.error(AuthenticationCodes.WRONG_CREDENTIALS));
           this.loginForm.setErrors({wrongCredentials: true});
         } else {
-          this.toastrService.error(err.message, err.status);
+          this.notificationProviderService.notify(
+            Notification.error(AuthenticationCodes.LOGIN_FAILED).withDetails({error: String(err.message)})
+          );
         }
       });
   }

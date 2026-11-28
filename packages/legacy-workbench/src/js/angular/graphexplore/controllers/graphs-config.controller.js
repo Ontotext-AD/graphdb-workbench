@@ -1,4 +1,3 @@
-import 'angular/utils/notifications';
 import 'angular/utils/local-storage-adapter';
 import 'angular/core/services/workbench-context.service';
 import {YasqeMode} from "../../models/ontotext-yasgui/yasqe-mode";
@@ -10,11 +9,10 @@ import {
 import {GraphsConfig, StartMode} from "../../models/graphs/graphs-config";
 import {mapGraphConfigSamplesToGraphConfigs} from "../../rest/mappers/graphs-config-mapper";
 import {NamespacesListModel} from "../../models/namespaces/namespaces-list";
-import {RepositoryContextService, service} from "@ontotext/workbench-api";
+import {RepositoryContextService, service, notify, Notification, NamespacesCodes, VisualGraphCodes} from "@ontotext/workbench-api";
 
 angular
     .module('graphdb.framework.graphexplore.controllers.graphviz.config', [
-        'graphdb.framework.utils.notifications',
         'graphdb.framework.utils.localstorageadapter',
         'graphdb.core.services.workbench-context',
         'graphdb.framework.core.services.rdf4j.repositories',
@@ -26,13 +24,11 @@ GraphConfigCtrl.$inject = [
     '$scope',
     '$timeout',
     '$location',
-    'toastr',
     '$repositories',
     'SparqlRestService',
     '$filter',
     'GraphConfigRestService',
     '$routeParams',
-    'Notifications',
     'LocalStorageAdapter',
     'LSKeys',
     '$translate',
@@ -46,13 +42,11 @@ function GraphConfigCtrl(
     $scope,
     $timeout,
     $location,
-    toastr,
     $repositories,
     SparqlRestService,
     $filter,
     GraphConfigRestService,
     $routeParams,
-    Notifications,
     LocalStorageAdapter,
     LSKeys,
     $translate,
@@ -200,11 +194,13 @@ function GraphConfigCtrl(
      */
     $scope.createGraphConfig = (payload) => {
         GraphConfigRestService.createGraphConfig(payload)
-            .success(async function() {
-                await Notifications.showToastMessageWithDelay('graphexplore.saved.new.config');
+            .success(function() {
+                notify(Notification.success(VisualGraphCodes.CONFIG_CREATED).withParameters({name: payload.name}));
                 $location.url('graphs-visualizations');
             }).error(function(data) {
-                toastr.error(getError(data), $translate.instant('graphexplore.error.could.not.create'));
+                notify(Notification.error(VisualGraphCodes.CONFIG_CREATE_FAILED)
+                    .withParameters({name: payload.name})
+                    .withDetails({error: getError(data)}));
             });
     };
 
@@ -213,11 +209,13 @@ function GraphConfigCtrl(
      */
     $scope.updateGraphConfig = (payload) => {
         GraphConfigRestService.updateGraphConfig(payload)
-            .success(async function() {
-                await Notifications.showToastMessageWithDelay('graphexplore.saved.config');
+            .success(function() {
+                notify(Notification.success(VisualGraphCodes.CONFIG_SAVED).withParameters({name: payload.name}));
                 $location.url('graphs-visualizations');
             }).error(function(data) {
-                toastr.error(getError(data), $translate.instant('graphexplore.error.could.not.save'));
+                notify(Notification.error(VisualGraphCodes.CONFIG_SAVE_FAILED)
+                    .withParameters({name: payload.name})
+                    .withDetails({error: getError(data)}));
             });
     };
 
@@ -276,7 +274,7 @@ function GraphConfigCtrl(
 
         validateCurrentPage(() => {
             if (!$scope.newConfig.name) {
-                showInvalidMsg($translate.instant('graphexplore.provide.config.name'));
+                notify(Notification.error(VisualGraphCodes.CONFIG_NAME_MISSING));
                 return;
             }
             $scope.queryEditorIsDirty = false;
@@ -340,13 +338,13 @@ function GraphConfigCtrl(
         const yasguiInstance = await getYasguiInstance();
         const queryType = await yasguiInstance.getQueryType();
         if (explain && !(queryType === 'SELECT' || queryType === 'CONSTRUCT' || queryType === 'DESCRIBE')) {
-            toastr.warning($translate.instant('query.editor.warning.msg'));
+            notify(Notification.error(VisualGraphCodes.QUERY_EXPLAIN_NOT_SUPPORTED));
             return;
         }
 
         const queryMode = await yasguiInstance.getQueryMode();
         if (queryMode === 'update') {
-            toastr.warning($translate.instant('cannot.execute.update.error'));
+            notify(Notification.error(VisualGraphCodes.QUERY_UPDATE_NOT_ALLOWED));
             return;
         }
 
@@ -415,9 +413,9 @@ function GraphConfigCtrl(
 
         if ($scope.page === 1) {
             if (newConfig.isStartMode(StartMode.NODE) && !newConfig.startIRI) {
-                showInvalidMsg($translate.instant('graphexplore.select.start.node'));
+                notify(Notification.error(VisualGraphCodes.START_NODE_MISSING));
             } else if (newConfig.isStartMode(StartMode.QUERY) && !newConfig.startGraphQuery) {
-                showInvalidMsg($translate.instant('graphexplore.provide.query'));
+                notify(Notification.error(VisualGraphCodes.START_QUERY_MISSING));
             } else if (newConfig.isStartMode(StartMode.QUERY)) {
                 validateQueryWithCallback(successCallback, newConfig.startGraphQuery, 'graph');
             } else {
@@ -448,7 +446,7 @@ function GraphConfigCtrl(
                         }
                     });
             }).error(function(data) {
-                toastr.error(getError(data), $translate.instant('graphexplore.error.graph.configs'));
+                notify(Notification.error(VisualGraphCodes.CONFIG_SAMPLES_LOAD_FAILED).withDetails({error: getError(data)}));
             });
     };
 
@@ -460,10 +458,6 @@ function GraphConfigCtrl(
         $scope.tabConfig.inference = $scope.newConfig.startQueryIncludeInferred;
         $scope.tabConfig.sameAs = $scope.newConfig.startQuerySameAs;
         $scope.setQuery($scope.newConfig.getQueryType($scope.page));
-    };
-
-    const showInvalidMsg = (message) => {
-        toastr.warning(message);
     };
 
     const onAutocompleteEnabledUpdated = (autocompleteEnabled) => {
@@ -478,7 +472,7 @@ function GraphConfigCtrl(
                 .success(() => {
                     successCallback();
                 }).error((data) => {
-                    showInvalidMsg(getError(data));
+                    notify(Notification.error(VisualGraphCodes.QUERY_INVALID).withDetails({error: getError(data)}));
                 });
         }
     };
@@ -599,8 +593,11 @@ function GraphConfigCtrl(
                 $scope.repositoryNamespaces = repositoryNamespaces;
             })
             .catch((error) => {
-                const msg = getError(error);
-                toastr.error(msg, $translate.instant('error.getting.namespaces.for.repo'));
+                notify(
+                    Notification.warning(NamespacesCodes.LOAD_FAILED)
+                        .withParameters({repositoryId: repository.id})
+                        .withDetails({error: getError(error)}),
+                );
             });
     };
 
@@ -659,7 +656,9 @@ function GraphConfigCtrl(
                     initForConfig();
                 })
                 .catch((data) => {
-                    toastr.error(getError(data), $translate.instant('created.connector', {name: configName}));
+                    notify(Notification.error(VisualGraphCodes.CONFIG_LOAD_FAILED)
+                        .withParameters({name: configName})
+                        .withDetails({error: getError(data)}));
                 });
         } else {
             $scope.isUpdate = false;

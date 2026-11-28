@@ -1,9 +1,5 @@
 {
   "common": {
-    "errors": {
-      "error": "Error",
-      "server_error": "Server error"
-    },
     "warnings": {
       "warning": "Warning"
     }
@@ -104,13 +100,7 @@
     "username_placeholder": "Your name",
     "password": "Password",
     "password_placeholder": "Your password",
-    "sign_in_openid": "Login with OpenID",
-    "error": "Login error",
-    "errors": {
-      "no_rights": "User has no access rights or configuration error.",
-      "auth_token_expired": "Your authentication token has expired. Please login again.",
-      "wrong_credentials": "Wrong credentials!"
-    }
+    "sign_in_openid": "Login with OpenID"
   },
   "not_found_page": {
     "warning": "404 That’s an error!",
@@ -120,20 +110,6 @@
   "graph_navigator": {
     "title": "Graph navigator",
     "helpInfo": "Explore RDF resources and their relationships visually. Start from selected resources or query results, expand connections, and save diagrams for later use.",
-    "errors": {
-      "data-fetch": "Failed to load graph data.",
-      "missing-required-prop": "Cannot initialize the graph. A required setting is missing.",
-      "diagram-load": "Failed to load the diagram.",
-      "diagram-import": "Failed to import the diagram file.",
-      "local-diagram-read": "Failed to load the diagram from browser storage.",
-      "local-diagram-save": "Failed to save the diagram to browser storage.",
-      "unknown-ui-config": "The graph display settings have an unknown value, which is ignored.",
-      "graph_load_failed": "Failed to build the graph from the CONSTRUCT query.",
-      "default": "Something went wrong in Graph navigator."
-    },
-    "warnings": {
-      "autocomplete_is_off": "Autocomplete is OFF<br>Go to Setup -> Autocomplete"
-    },
     "confirmation": {
       "on_repository_change": {
         "title": "Confirm selected repository change",
@@ -180,14 +156,6 @@
           "title": "Confirm reset",
           "message": "<div class=\"alert alert-warning\">The diagram might behave unexpectedly with the default settings.</div><div>Do you want to proceed?</div>"
         }
-      },
-      "messages": {
-        "load_failed": "The diagram settings could not be loaded for this repository.",
-        "upload_success": "The settings were uploaded",
-        "upload_failed": "Could not upload the settings",
-        "reset_success": "The settings were reset to the defaults",
-        "reset_failed": "Could not reset the settings",
-        "export_failed": "Could not export the settings"
       }
     }
   },
@@ -195,21 +163,9 @@
     "title": "SPARQL Query & Update",
     "helpInfo": "The SPARQL Query & Update view is a unified editor for queries and updates. Enter any SPARQL query or update and click Run to execute it. The view also allows you to save queries for future retrieval and execution in the SPARQL editor.",
     "errors": {
-      "saved_query_load_failed": "Could not get data for saved query: {{savedQueryName}}; {{error}}",
-      "shared_query_load_failed": "Could not get data for shared query: {{sharedQueryName}}; {{error}}",
-      "saved_queries_load_failed": "Error! Could not get saved queries",
-      "query_save_failed": "Error! Cannot create saved query",
-      "query_delete_failed": "Error! Cannot delete saved query",
-      "get_repo_size_error": "Could not get repository size for: {{repo}}; {{error}}",
-      "add_known_prefixes_failed": "Error! Could not add known prefixes"
+      "query_save_failed": "Error! Cannot create saved query"
     },
     "warnings": {
-    },
-    "success": {
-      "query_was_saved": "Query {{name}} was saved.",
-      "query_was_updated": "Query {{name}} was updated.",
-      "query_was_deleted": "Query {{savedQueryName}} was deleted.",
-      "url_was_copied": "URL copied successfully to clipboard."
     },
     "confirmation": {
       "on_auto_execute_query": {
@@ -297,6 +253,439 @@
       "remote_location_repo_continue": "The repository \"{{repositoryId}}\" specified in the URL does not exist in current location. You can continue with the current repository \"{{currentRepositoryId}}\" or select it from the menu.",
       "change_active_repo": "Active repository will be changed to \"{{repositoryId}}\". Do you want to proceed?"
     }
+  },
+  "notifications": {
+    "topics": {
+      "openid": "OpenID",
+      "authentication": "Authentication",
+      "namespaces": "Namespaces",
+      "repositories": "Repositories",
+      "locations": "Locations",
+      "import": "Import",
+      "export": "Export",
+      "graphs": "Graphs",
+      "visual-graph": "Visual graph",
+      "class-hierarchy": "Class hierarchy",
+      "class-relationships": "Class relationships",
+      "domain-range": "Domain-range graph",
+      "graph-navigator": "Graph navigator",
+      "cluster": "Cluster",
+      "security": "Security",
+      "users": "Users",
+      "acl": "Access control",
+      "ttyg": "Talk to Your Graph",
+      "graphql": "GraphQL",
+      "similarity": "Similarity",
+      "jdbc": "JDBC",
+      "connectors": "Connectors",
+      "rdf-rank": "RDF Rank",
+      "autocomplete": "Autocomplete",
+      "sparql-templates": "SPARQL templates",
+      "license": "License",
+      "tracking": "Statistics and cookies",
+      "saved-queries": "Saved queries",
+      "sparql": "SPARQL",
+      "resource-search": "Resource search",
+      "resources": "Resources",
+      "clipboard": "Clipboard",
+      "guides": "Guides",
+      "plugins": "Plugins",
+      "query-monitoring": "Query monitoring",
+      "system-report": "System report"
+    },
+    "authentication": {
+      "wrong-credentials": "Login error<br>Wrong credentials!",
+      "no-access": "Login error<br>User has no access rights or configuration error.",
+      "token-expired": "Login error<br>Your authentication token has expired. Please login again.",
+      "login-failed": "Could not log in."
+    },
+    "namespaces": {
+      "load-failed": "Error getting namespaces for repository.",
+      "known-prefixes-add-failed": "Error! Could not add known prefixes",
+      "saved": "Namespace saved",
+      "save-failed": "Could not save the namespace.",
+      "prefix-change-failed": "Could not change prefix {{oldPrefix}} to {{newPrefix}}.",
+      "deleted": "Namespace with prefix {{prefix}} was deleted successfully.",
+      "deleted-many": "Selected namespaces were deleted successfully.",
+      "delete-failed": "Could not delete the namespace with prefix {{prefix}}.",
+      "prefix-invalid": "Invalid prefix: {{prefix}}",
+      "namespace-missing": "Please provide namespace."
+    },
+    "repositories": {
+      "statements-count-failed": "Could not get repository size for: {{repositoryId}}",
+      "active-location-missing": "There is no active location",
+      "default-set-failed": "Could not change the default repository.",
+      "load-failed": "Could not load the repository {{repositoryId}}.",
+      "list-load-failed": "Could not load the list of repositories.",
+      "not-found": "Repo with name <b>{{repositoryId}}</b> doesn't exists",
+      "system-not-editable": "<b>System</b> repository can't be edited",
+      "default-config-load-failed": "Could not load the default settings of a {{repositoryType}} repository.",
+      "config-upload-failed": "Could not create a repository from the file {{fileName}}.",
+      "file-load-failed": "Could not load the file {{fileName}}.",
+      "ruleset-upload-failed": "Could not upload the ruleset file {{fileName}}.",
+      "ruleset-invalid": "Invalid rule-set file. Please upload a valid one.",
+      "id-missing": "Repository ID cannot be empty",
+      "id-invalid": "Wrong repo name",
+      "id-change-not-allowed": "Can not change the name of {{repositoryType}} repository",
+      "parameter-invalid": "Invalid parameter {{parameter}}",
+      "entity-index-too-small": "Index size cannot be lower than {{min}}.",
+      "created": "The repository {{repositoryId}} has been created.",
+      "create-failed": "Could not create the repository {{repositoryId}}.",
+      "updated": "The repository {{repositoryId}} has been edited.",
+      "update-failed": "Could not edit the repository {{repositoryId}}.",
+      "delete-failed": "Could not delete the repository {{repositoryId}}.",
+      "restarting": "Restarting repository {{repositoryId}}",
+      "restart-failed": "Could not restart the repository {{repositoryId}}.",
+      "fedx-no-members": "FedX repository should be created with at least one member!",
+      "fedx-member-duplicate": "Repository {{name}} already added as a FedX member",
+      "fedx-endpoint-duplicate": "SPARQL endpoint {{name}} already added as a FedX member",
+      "ontop-connection-succeeded": "Connection is successful",
+      "ontop-connection-failed": "Failed to connect",
+      "ontop-field-missing": "Missing required field '{{fieldName}}'",
+      "ontop-file-missing": "Missing required ontop repo file '{{fileName}}'",
+      "ontop-file-upload-failed": "Could not upload the file {{fileName}}.",
+      "ontop-file-update-failed": "Could not save the file {{fileName}}.",
+      "ontop-properties-update-failed": "Could not save the database connection settings.",
+      "ontop-properties-load-failed": "Could not load the database connection settings.",
+      "ontop-drivers-load-failed": "Could not load the supported database drivers.",
+      "data-changed": "Repository data has changed. You can update the diagram by pressing the reload button."
+    },
+    "locations": {
+      "load-failed": "Error loading location",
+      "add-failed": "Could not attach the location {{location}}.",
+      "edit-failed": "Could not edit the location {{location}}.",
+      "delete-failed": "Could not detach the location {{location}}."
+    },
+    "import": {
+      "stop-failed": "Could not stop import",
+      "default-settings-load-failed": "Could not get default settings",
+      "files-load-failed": "Could not get files",
+      "status-clear-failed": "Could not clear status",
+      "upload-limit-load-failed": "Could not load the maximum upload file size.",
+      "server-files-import-failed": "Could not send file for import",
+      "file-not-found": "No such file; {{name}}",
+      "file-too-large": "File {{name}} too big {{size}}. Use Server Files import.",
+      "bzip2-not-supported": "Could not upload file {{name}}. BZip2 archives are not supported.",
+      "file-upload-failed": "Could not upload file",
+      "text-import-failed": "Could not send data for import",
+      "text-update-failed": "Could not update text import",
+      "url-import-failed": "Could not send url for import",
+      "graph-already-listed": "This graph is already in the list."
+    },
+    "export": {
+      "download-failed": "Could not export graph. Check GraphDB logs for detailed reason.",
+      "statements-download-failed": "Could not download the statements."
+    },
+    "graphs": {
+      "list-load-failed": "Error getting graphs",
+      "repository-cleared": "Cleared repository {{repositoryId}}",
+      "repository-clear-failed": "Failed to clear repository {{repositoryId}}",
+      "repository-clear-history-conflict": "Clearing all statements in the repository is incompatible with collecting history",
+      "graph-cleared": "Cleared the {{graph}}",
+      "graphs-cleared": "Cleared the selected graphs",
+      "graph-clear-failed": "Failed to clear the {{graph}}",
+      "list-truncated": "The list is limited to {{limit}} graphs to optimize the performance"
+    },
+    "visual-graph": {
+      "configs-load-failed": "Could not get graph configs",
+      "config-load-failed": "Could not load config {{name}}",
+      "config-created": "Saved new graph config",
+      "config-create-failed": "Error! Could not create graph config",
+      "config-saved": "Graph config saved",
+      "config-save-failed": "Error! Could not save graph config",
+      "config-delete-failed": "Could not delete graph config",
+      "config-samples-load-failed": "Could not get graph configs. You may not see sample values",
+      "config-name-missing": "Please provide config name.",
+      "start-node-missing": "Please select start node.",
+      "start-query-missing": "Please provide start graph query.",
+      "query-invalid": "The query is not valid.",
+      "query-explain-not-supported": "Explain only works with SELECT, CONSTRUCT and DESCRIBE queries.",
+      "query-update-not-allowed": "Cannot execute updates from this editor.",
+      "graph-load-failed": "Could not load visual graph",
+      "query-graph-load-failed": "Cannot load visual graph!",
+      "config-graph-load-failed": "Could not load graph from config",
+      "links-limit-invalid": "Invalid links limit. The valid limit range is {{min}}-{{max}}",
+      "iri-required": "Enter an absolute full or prefixed IRI",
+      "tag-iri-required": "{{category}}<br>Enter an absolute full or prefixed IRI",
+      "iri-or-wildcard-required": "{{category}}<br>Enter an absolute full or prefixed IRI, optionally ending in *",
+      "wildcard-not-allowed": "{{category}}<br>Wildcards not allowed here",
+      "wildcard-not-last": "{{category}}<br>Wildcard allowed only as the last character",
+      "node-links-limit-reached": "Node already expanded to predefined maximum links to show. Increase limit to see more connections and try again",
+      "node-no-new-links": "{{count}} connections are shown for this node. Increase the “Maximum links to show” setting in Configure view to display more (if available).",
+      "node-expand-failed": "Error exploring node",
+      "node-properties-load-failed": "Could not load the node properties.",
+      "saved-graphs-load-failed": "Error! Could not get saved graphs",
+      "saved-graph-open-failed": "Error! Could not open saved graph",
+      "saved-graph-saved": "Saved graph {{name}} was saved.",
+      "saved-graph-save-failed": "Error! Cannot create saved graph",
+      "saved-graph-edited": "Saved graph {{name}} was edited.",
+      "saved-graph-edit-failed": "Error! Cannot edit saved graph",
+      "saved-graph-deleted": "Saved graph {{name}} was deleted.",
+      "saved-graph-delete-failed": "Error! Cannot delete saved graph"
+    },
+    "class-hierarchy": {
+      "load-failed": "Request for RDF Class Hierarchy failed!",
+      "animations-disabled": "Reducing visual effects<br>Disabling animations for more than {{classLimit}} classes.",
+      "browser-slow": "Reducing visual effects<br>{{browser}} performs poorly with more than {{classLimit}} classes. Please consider using Chrome for more optimal performance.",
+      "class-count-reduced": "Reducing class count<br>Class count is reduced to {{count}} for faster initial load. Use the slider to see all classes.",
+      "class-count-reduced-ie": "Reducing class count<br>Class count is reduced to {{count}} for faster load in IE. If you want better performance please switch to different browser.",
+      "label-load-failed": "Error getting rdfs:label and rdfs:comment",
+      "instances-load-failed": "Request for class instances for failed!"
+    },
+    "class-relationships": {
+      "load-failed": "Could not get dependencies count",
+      "status-load-failed": "Could not get dependencies count status!",
+      "calculation-failed": "There was an error while calculating dependencies",
+      "force-count-failed": "Could not force dependencies count"
+    },
+    "domain-range": {
+      "load-failed": "Request for {{name}} failed!",
+      "no-data": "No domain-range data available for '{{name}}'"
+    },
+    "graph-navigator": {
+      "required-setting-missing": "Cannot initialize the graph. A required setting is missing.",
+      "data-fetch-failed": "Failed to load graph data.",
+      "diagram-load-failed": "Failed to load the diagram.",
+      "diagram-import-failed": "Failed to import the diagram file.",
+      "local-diagram-read-failed": "Failed to load the diagram from browser storage.",
+      "local-diagram-save-failed": "Failed to save the diagram to browser storage.",
+      "ui-config-unknown": "The graph display settings have an unknown value, which is ignored.",
+      "unexpected-error": "Something went wrong in Graph navigator.",
+      "settings-load-failed": "The diagram settings could not be loaded for this repository.",
+      "settings-uploaded": "The settings were uploaded",
+      "settings-upload-failed": "Could not upload the settings",
+      "settings-reset": "The settings were reset to the defaults",
+      "settings-reset-failed": "Could not reset the settings",
+      "settings-export-failed": "Could not export the settings",
+      "graph-load-failed": "Failed to build the graph from the CONSTRUCT query."
+    },
+    "cluster": {
+      "created": "Cluster created successfully",
+      "create-failed": "Could not create the cluster.",
+      "updated": "Cluster updated successfully",
+      "update-failed": "Cluster update failed",
+      "deleted": "Cluster deleted successfully",
+      "deleted-partially": "Not all nodes were deleted<br>{{failedNodes}}",
+      "delete-failed": "Can not delete cluster",
+      "form-invalid": "The form data is invalid",
+      "config-load-failed": "Could not load the cluster configuration.",
+      "tag-added": "Successfully added to cluster primary identifier tag: {{tag}}",
+      "tag-add-failed": "Error during Tag creation",
+      "tag-deleted": "Removed primary identifier tag '{{tag}}' from cluster",
+      "tag-delete-failed": "Error during Tag deletion",
+      "secondary-mode-enabled": "Successfully enabled secondary mode",
+      "secondary-mode-enable-failed": "Error enabling secondary mode",
+      "secondary-mode-disabled": "Secondary mode is disabled",
+      "secondary-mode-disable-failed": "Error during secondary mode disabling"
+    },
+    "security": {
+      "enabled": "Security has been enabled.",
+      "disabled": "Security has been disabled.",
+      "toggle-failed": "Could not change the security setting.",
+      "free-access-enabled": "Free access has been enabled.",
+      "free-access-disabled": "Free access has been disabled.",
+      "free-access-updated": "Free access settings have been updated.",
+      "free-access-update-failed": "Could not update free access."
+    },
+    "users": {
+      "list-load-failed": "Could not load the users.",
+      "load-failed": "Could not load the user {{username}}.",
+      "created": "The user {{username}} has been created.",
+      "create-failed": "Could not create the user {{username}}.",
+      "updated": "The user {{username}} was updated.",
+      "update-failed": "Could not update the user {{username}}.",
+      "delete-failed": "Could not delete the user {{username}}.",
+      "roles-load-failed": "Could not load the roles mapping."
+    },
+    "acl": {
+      "rules-load-failed": "Error during ACL rules",
+      "rules-updated": "ACL was updated successfully",
+      "rules-update-failed": "Error during ACL rules update",
+      "rules-reverted": "ACL was reverted successfully",
+      "rules-duplicated": "Every ACL rule should be unique."
+    },
+    "ttyg": {
+      "agent-saved": "The agent '{{agentName}}' was saved successfully.",
+      "agent-save-failed": "Failed to save the agent '{{agentName}}'.",
+      "agent-delete-failed": "Failed to delete the agent '{{agentName}}'.",
+      "agents-load-failed": "Failed to load the agents.",
+      "llm-api-key-missing": "Talk to Your Graph needs an LLM API key. Set graphdb.llm.api-key in the GraphDB configuration.",
+      "agent-defaults-load-failed": "Failed to load the default agent settings.",
+      "agent-settings-explain-failed": "Failed to explain the agent settings.",
+      "autocomplete-status-load-failed": "Failed to check the autocomplete status of repository '{{repositoryId}}'.",
+      "suggestions-load-failed": "Failed to load the autocomplete suggestions.",
+      "repository-config-load-failed": "Error loading repository configurations",
+      "retrieval-connectors-load-failed": "Error loading retrieval connectors",
+      "similarity-indexes-load-failed": "Error loading similarity indexes",
+      "chats-load-failed": "Failed to load the conversations.",
+      "chat-create-failed": "Failed to create the conversation.",
+      "chat-rename-failed": "Failed to rename the conversation. Please try again.",
+      "chat-delete-failed": "Failed to delete the conversation. Please try again.",
+      "chat-export-failed": "Failed to export the conversation. Please try again.",
+      "question-failed": "Failed to get an answer to the question.",
+      "answer-explain-failed": "Failed to retrieve the explanation for the response.",
+      "external-url-load-failed": "Failed to load the external integration settings."
+    },
+    "graphql": {
+      "endpoints-load-failed": "Failed to load the GraphQL endpoints.",
+      "endpoint-generation-failed": "Failed to generate the GraphQL endpoint.",
+      "endpoint-import-failed": "Failed to import the GraphQL endpoint definitions.",
+      "endpoint-settings-load-failed": "Failed to load the configuration of endpoint '{{endpointId}}'.",
+      "endpoint-settings-saved": "Endpoint configuration saved",
+      "endpoint-settings-save-failed": "Error saving endpoint configuration",
+      "default-endpoint-set": "Successfully set \"{{endpointId}}\" endpoint as default",
+      "default-endpoint-set-failed": "Failed to set the endpoint '{{endpointId}}' as default.",
+      "endpoint-activated": "The endpoint \"{{endpointId}}\" was successfully activated",
+      "endpoint-deactivated": "The endpoint \"{{endpointId}}\" was successfully deactivated",
+      "endpoint-state-change-failed": "Failed to change the state of endpoint '{{endpointId}}'.",
+      "endpoint-deleted": "The GraphQL endpoint '{{endpointId}}' was deleted successfully.",
+      "endpoint-delete-failed": "Failed to delete the endpoint '{{endpointId}}'.",
+      "schema-export-failed": "Failed to export the schema of endpoint '{{endpointId}}'.",
+      "report-load-failed": "Failed to load the generation report of endpoint '{{endpointId}}'.",
+      "report-deleted": "The endpoint generation report was deleted successfully.",
+      "report-delete-failed": "Failed to delete the generation report of endpoint '{{endpointId}}'.",
+      "generation-settings-load-failed": "Failed to load the GraphQL generation settings.",
+      "schema-shapes-load-failed": "Failed to load the GraphQL schema shapes.",
+      "shacl-shape-graphs-load-failed": "Failed to load the SHACL shape graphs.",
+      "query-aborted": "Query canceled: The operation was stopped before completion."
+    },
+    "similarity": {
+      "indexes-load-failed": "Could not get indexes",
+      "index-created": "Similarity index created successfully.",
+      "index-create-failed": "Could not create index",
+      "index-delete-failed": "Failed to delete the similarity index '{{indexName}}'.",
+      "index-rebuild-failed": "Failed to rebuild the similarity index '{{indexName}}'.",
+      "search-queries-load-failed": "Could not get search queries",
+      "search-failed": "Could not get resource!",
+      "query-view-failed": "Failed to show the index query.",
+      "search-query-changed": "Changed search query",
+      "analogical-query-changed": "Changed analogical query",
+      "query-change-failed": "Could not change query!"
+    },
+    "jdbc": {
+      "configs-load-failed": "Could not get SQL table configurations",
+      "config-delete-failed": "Could not delete SQL table",
+      "config-save-failed": "Could not save SQL table configuration",
+      "config-saved": "SQL table configuration saved",
+      "config-updated": "SQL table configuration updated",
+      "preview-empty": "Preview SQL<br>The table definition produced no results",
+      "preview-failed": "Could not show preview",
+      "columns-missing": "Please define at least one column",
+      "column-names-suggestion-failed": "Could not suggest column names",
+      "column-types-suggestion-failed": "Could not suggest column types",
+      "column-type-suggestion-failed": "Could not suggest column type",
+      "column-type-suggested": "Suggest SQL type<br>SQL type set to: <b>{{type}}</b>",
+      "column-type-unchanged": "Suggest SQL type<br>SQL type is the same after suggest: <b>{{type}}</b>"
+    },
+    "connectors": {
+      "list-load-failed": "Could not get connectors",
+      "created": "Created connector {{name}}",
+      "create-failed": "Could not create connector {{name}}.",
+      "repaired": "Repaired connector {{name}}",
+      "repair-failed": "Could not repair connector {{name}}.",
+      "deleted": "Deleted connector {{name}}",
+      "force-deleted": "Deleted (with force) connector {{name}}",
+      "remote-index-not-deleted": "Deleted (with force) connector {{name}}. You may have to remove the index manually from {{connectorType}}",
+      "delete-failed": "Could not delete connector {{name}}.",
+      "field-value-invalid": "The value of {{field}} is not valid JSON."
+    },
+    "rdf-rank": {
+      "status-load-failed": "Could not load the RDF Rank status.",
+      "plugin-check-failed": "Could not check whether the RDF Rank plugin is enabled.",
+      "filtering-status-load-failed": "Could not load the RDF Rank filtering status.",
+      "filters-load-failed": "Could not load the RDF Rank filters.",
+      "include-explicit-load-failed": "Could not load whether RDF Rank includes explicit statements.",
+      "include-implicit-load-failed": "Could not load whether RDF Rank includes implicit statements.",
+      "compute-failed": "Could not compute the RDF Rank.",
+      "incremental-compute-failed": "Could not compute the RDF Rank incrementally.",
+      "interrupt-failed": "Could not interrupt the RDF Rank computation.",
+      "filtering-toggle-failed": "Could not change the RDF Rank filtering.",
+      "include-explicit-toggle-failed": "Could not change whether RDF Rank includes explicit statements.",
+      "include-implicit-toggle-failed": "Could not change whether RDF Rank includes implicit statements.",
+      "filter-add-failed": "Could not add {{iri}} to the RDF Rank filter.",
+      "iri-invalid": "'{{value}}' is not a valid IRI",
+      "filter-delete-failed": "Could not remove {{iri}} from the RDF Rank filter."
+    },
+    "autocomplete": {
+      "status-load-failed": "Error attempting to check autocomplete capability!",
+      "iri-indexing-status-load-failed": "Could not load whether autocomplete indexes IRIs.",
+      "index-status-load-failed": "Could not load the autocomplete index status.",
+      "label-config-load-failed": "Could not load the autocomplete label configuration.",
+      "label-iri-invalid": "'{{value}}' is not a valid IRI",
+      "label-config-save-failed": "Could not save the autocomplete label {{labelIri}}.",
+      "label-config-remove-failed": "Could not remove the autocomplete label {{labelIri}}.",
+      "plugin-check-failed": "Could not check whether the autocomplete plugin is enabled.",
+      "enable-failed": "Could not enable autocomplete.",
+      "disable-failed": "Could not disable autocomplete.",
+      "iri-indexing-toggle-failed": "Could not change whether autocomplete indexes IRIs.",
+      "build-failed": "Could not build the autocomplete index.",
+      "interrupt-failed": "Could not interrupt the autocomplete indexing."
+    },
+    "sparql-templates": {
+      "list-load-failed": "Could not get SPARQL templates",
+      "deleted": "Deleted successfully SPARQL template {{templateId}}",
+      "delete-failed": "Could not delete {{templateId}} template",
+      "created": "Saved SPARQL template {{templateId}}",
+      "updated": "Updated SPARQL template {{templateId}}",
+      "save-failed": "Could not save {{templateId}} template"
+    },
+    "license": {
+      "remove-failed": "Could not remove the license.",
+      "file-read-failed": "Could not upload file",
+      "invalid": "Invalid license",
+      "register-failed": "Error registering GraphDB license",
+      "code-missing": "No license code available in textarea"
+    },
+    "tracking": {
+      "settings-load-failed": "Error getting settings",
+      "settings-saved": "Settings have been saved",
+      "settings-save-failed": "Error saving settings",
+      "consent-apply-failed": "Could not load the license and apply the tracking consent.",
+      "cookie-consent-load-failed": "Could not load the cookie consent."
+    },
+    "saved-queries": {
+      "list-load-failed": "Error! Could not get saved queries",
+      "load-failed": "Could not get data for saved query: {{name}}",
+      "shared-load-failed": "Could not get data for shared query: {{name}}",
+      "saved": "Query {{name}} was saved.",
+      "updated": "Query {{name}} was updated.",
+      "save-failed": "Error! Cannot create saved query",
+      "deleted": "Query {{name}} was deleted.",
+      "delete-failed": "Error! Cannot delete saved query"
+    },
+    "sparql": {
+      "results-download-failed": "Could not download the query results.",
+      "editor-message": "{{message}}"
+    },
+    "resource-search": {
+      "previous-result-missing": "Could not find previous search element in menu!"
+    },
+    "resources": {
+      "details-load-failed": "Cannot get resource details",
+      "load-failed": "Could not get resource",
+      "saved": "Resource saved",
+      "save-failed": "Could not save the resource {{resource}}."
+    },
+    "clipboard": {
+      "url-copied": "URL copied successfully to clipboard.",
+      "copied": "Copied to clipboard",
+      "query-copied": "Query copied successfully to clipboard.",
+      "copy-not-supported": "Your browser doesn't support \"copy\" operation.\nPress Ctrl-C / Cmd-C to copy URL manually."
+    },
+    "plugins": {
+      "list-load-failed": "Could not load the plugins.",
+      "toggle-failed": "Could not activate or deactivate the plugin {{plugin}}.",
+      "active-check-failed": "Could not check if plugin is active!",
+      "activate-failed": "Could not activate plugin!"
+    },
+    "query-monitoring": {
+      "abort-requested": "Abort request sent.",
+      "abort-failed": "Could not abort the query {{queryId}}."
+    },
+    "system-report": {
+      "info-load-failed": "Could not load the system information.",
+      "status-load-failed": "Could not load the status of the system report.",
+      "create-failed": "Could not create the system report."
+    }
   }
 }
-

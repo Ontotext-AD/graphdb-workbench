@@ -9,6 +9,7 @@ import {
 import {resolvePlaygroundUrlWithEndpoint} from "../services/endpoint-utils";
 import {GraphqlEndpointInfo} from "../../models/graphql/graphql-endpoints-info";
 import {LoggerProvider} from "../../core/services/logger-provider";
+import {GraphqlCodes, Notification, notify} from '@ontotext/workbench-api';
 
 const logger = LoggerProvider.logger;
 
@@ -21,9 +22,9 @@ angular
     .module('graphdb.framework.graphql.controllers.import-endpoint-definition-modal', modules)
     .controller('ImportEndpointDefinitionModalController', ImportEndpointDefinitionModalController);
 
-ImportEndpointDefinitionModalController.$inject = ['$scope', '$q', 'toastr', '$uibModal', '$uibModalInstance', 'data', 'GraphqlService', 'GraphqlContextService'];
+ImportEndpointDefinitionModalController.$inject = ['$scope', '$q', '$uibModal', '$uibModalInstance', 'data', 'GraphqlService', 'GraphqlContextService'];
 
-function ImportEndpointDefinitionModalController($scope, $q, toastr, $uibModal, $uibModalInstance, data, GraphqlService, GraphqlContextService) {
+function ImportEndpointDefinitionModalController($scope, $q, $uibModal, $uibModalInstance, data, GraphqlService, GraphqlContextService) {
     // =========================
     // Private variables
     // =========================
@@ -129,7 +130,7 @@ function ImportEndpointDefinitionModalController($scope, $q, toastr, $uibModal, 
             .error((errors) => {
                 $scope.progress = undefined;
                 $scope.uploadFinished = true;
-                toastr.error(getError(errors));
+                notify(Notification.error(GraphqlCodes.ENDPOINT_IMPORT_FAILED).withDetails({error: getError(errors)}));
             });
     };
 

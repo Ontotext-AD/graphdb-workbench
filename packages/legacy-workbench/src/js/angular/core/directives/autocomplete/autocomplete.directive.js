@@ -1,13 +1,13 @@
-import {decodeHTML} from '../../../../../app';
 import {mapUriAsNtripleAutocompleteResponse} from '../../../rest/mappers/autocomplete-mapper';
+import {notify, Notification, AutocompleteCodes, ResourceSearchCodes} from '@ontotext/workbench-api';
 
 angular
     .module('graphdb.framework.core.directives.autocomplete', [])
     .directive('autocomplete', autocomplete);
 
-autocomplete.$inject = ['$location', 'toastr', 'ClassInstanceDetailsService', 'AutocompleteRestService', '$q', '$sce', '$repositories', '$translate', '$timeout'];
+autocomplete.$inject = ['$location', 'ClassInstanceDetailsService', 'AutocompleteRestService', '$q', '$sce', '$repositories', '$translate', '$timeout'];
 
-function autocomplete($location, toastr, ClassInstanceDetailsService, AutocompleteRestService, $q, $sce, $repositories, $translate, $timeout) {
+function autocomplete($location, ClassInstanceDetailsService, AutocompleteRestService, $q, $sce, $repositories, $translate, $timeout) {
     return {
         restrict: 'E',
         require: 'ngModel',
@@ -110,9 +110,7 @@ function autocomplete($location, toastr, ClassInstanceDetailsService, Autocomple
                 }
             } else if ($scope.searchInput && $scope.searchInput.length > MIN_CHAR_LEN && !element.autoCompleteWarning && !element.autoCompleteStatus) {
                 element.autoCompleteWarning = true;
-                const warningMsg = decodeHTML($translate.instant('explore.autocomplete.warning.msg'));
-                toastr.warning('', `<div class="autocomplete-toast"><a href="autocomplete">${warningMsg}</a></div>`,
-                    {allowHtml: true});
+                notify(Notification.warning(AutocompleteCodes.OFF).withLink('autocomplete'));
             }
 
             if (!element.autoCompleteStatus || angular.isUndefined($scope.autoCompleteUriResults)) {
@@ -382,7 +380,7 @@ function autocomplete($location, toastr, ClassInstanceDetailsService, Autocomple
                 if (validateRdfUri(fieldValue)) {
                     $scope.selectResource(fieldValue);
                 } else {
-                    toastr.error($translate.instant('invalid.uri.msg'));
+                    notify(Notification.error(ResourceSearchCodes.URI_INVALID));
                 }
             }
         };

@@ -4,6 +4,8 @@ import {decodeHTML} from "../../../../app";
 import {
     navigate,
     getPathName,
+    service,
+    ShepherdService as ApiShepherdService,
 } from '@ontotext/workbench-api';
 import {NEAREST, SMOOTH} from "../model/guides";
 import {LoggerProvider} from "../../core/services/logger-provider";
@@ -20,7 +22,7 @@ angular
     .module('graphdb.framework.guides.shepherd.services', modules)
     .service('ShepherdService', ShepherdService);
 
-ShepherdService.$inject = ['$translate', 'LocalStorageAdapter', 'LSKeys', '$interpolate', 'toastr', '$compile', 'ModalService'];
+ShepherdService.$inject = ['$translate', 'LocalStorageAdapter', 'LSKeys', '$interpolate', '$compile', 'ModalService'];
 
 /**
  * Service (wrapper) of library  <a href="https://shepherdjs.dev/docs/">shepherd</a>.
@@ -28,12 +30,13 @@ ShepherdService.$inject = ['$translate', 'LocalStorageAdapter', 'LSKeys', '$inte
  * @param LocalStorageAdapter
  * @param LSKeys
  * @param $interpolate
- * @param toastr
  * @param $compile
  * @param ModalService
  * @constructor
  */
-function ShepherdService($translate, LocalStorageAdapter, LSKeys, $interpolate, toastr, $compile, ModalService) {
+function ShepherdService($translate, LocalStorageAdapter, LSKeys, $interpolate, $compile, ModalService) {
+    const apiShepherdService = service(ApiShepherdService);
+
     this.guideCancelSubscription = undefined;
     this.guideCompleteSubscription = undefined;
     this.guideAutostarted = null;
@@ -415,7 +418,7 @@ function ShepherdService($translate, LocalStorageAdapter, LSKeys, $interpolate, 
                 .then(() => guide.show(stepIndex))
                 .catch((error) => {
                     logger.error(error);
-                    toastr.error($translate.instant('guide.start.unexpected.error.message'));
+                    apiShepherdService.abortGuideStart(guide, error);
                 });
         } else {
             guide.show(stepIndex);
@@ -521,9 +524,7 @@ function ShepherdService($translate, LocalStorageAdapter, LSKeys, $interpolate, 
      * @private
      */
     this._abortGuide = (guide) => {
-        toastr.error($translate.instant('guide.unexpected.error.message'));
-        guide.options.confirmCancel = false;
-        guide.cancel();
+        apiShepherdService.abortGuide(guide);
     };
 
     /**

@@ -4,7 +4,6 @@ import type Tour from 'shepherd.js/src/types/tour';
 import {Service} from '../../../providers/service/service';
 import {service} from '../../../providers';
 import {LoggerProvider} from '../../logging/logger-provider';
-import {OntoToastrService} from '../../toastr';
 import {GuideApi} from './guide-api';
 import {GuideStorageService} from './guide-storage.service';
 import {DialogService} from '../../ui/dialog/dialog.service';
@@ -14,6 +13,8 @@ import {navigate, getPathName} from '../../utils';
 import {StepOptions} from '../../../models/interactive-guide/step-options';
 import {ActiveTour} from '../../../models/interactive-guide/active-tour';
 import {ApplicationLifecycleContextService} from '../../app-lifecycle';
+import {notify} from '../../notification';
+import {GuidesCodes, Notification} from '../../../models/notification';
 
 const SMOOTH = 'smooth' as const;
 const NEAREST = 'nearest' as const;
@@ -47,7 +48,6 @@ export type UnsubscribeFunction = () => void;
  */
 export class ShepherdService implements Service {
   private readonly logger = LoggerProvider.logger;
-  private readonly toastrService = service(OntoToastrService);
   private readonly guideApi = service(GuideApi);
   private readonly guideStorage = service(GuideStorageService);
 
@@ -203,6 +203,28 @@ export class ShepherdService implements Service {
     return Shepherd.activeTour?.steps.find((step: Step) => step.id === previousStepId);
   }
 
+  /**
+   * Cancels the guide because of an unexpected error in a step and raises an error notification.
+   *
+   * @param guide - The running guide.
+   */
+  abortGuide(guide: ActiveTour): void {
+    notify(Notification.error(GuidesCodes.STEP_FAILED));
+    guide.options.confirmCancel = false;
+    guide.cancel();
+  }
+
+  /**
+   * Completes a guide that could not be started and raises an error notification.
+   *
+   * @param guide - The guide that failed to start.
+   * @param error - The cause, passed as a detail.
+   */
+  abortGuideStart(guide: Tour, error: unknown): void {
+    notify(Notification.error(GuidesCodes.START_FAILED).withDetails({error: String(error)}));
+    guide.complete();
+  }
+
   private createGuide(guideId: string): Tour {
     this.subscribeToGuideCanceled();
     return new Shepherd.Tour({
@@ -257,8 +279,7 @@ export class ShepherdService implements Service {
         .then(() => guide.show(stepIndex))
         .catch((error) => {
           this.logger.error(String(error));
-          this.toastrService.error(this.guideApi.translate(undefined, 'guide.start.unexpected.error.message'));
-          guide.complete();
+          this.abortGuideStart(guide, error);
         });
     } else {
       guide.show(stepIndex);
@@ -669,12 +690,6 @@ export class ShepherdService implements Service {
       }
     }
     guide.complete();
-  }
-
-  private abortGuide(guide: ActiveTour): void {
-    this.toastrService.error(this.guideApi.translate(undefined, 'guide.unexpected.error.message'));
-    guide.options.confirmCancel = false;
-    guide.cancel();
   }
 
   private pauseGuide(guide: ActiveTour): void {

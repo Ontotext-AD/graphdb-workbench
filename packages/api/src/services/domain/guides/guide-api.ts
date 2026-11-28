@@ -8,6 +8,8 @@ import {WindowService} from '../../window';
 import {ScrollLocation} from '../../../models/interactive-guide/scroll-location';
 import {getCurrentRoute, HtmlUtil, navigate, TranslationUtil, UriUtil} from '../../utils';
 import {ProductInfoContextService} from '../product-info';
+import {notify} from '../../notification';
+import {GuidesCodes, Notification} from '../../../models/notification';
 
 /**
  * The bridge API between the guide step plugins and the application services.
@@ -27,7 +29,6 @@ export class GuideApi implements Service, GuideStepBridge {
   /* eslint-disable @typescript-eslint/no-explicit-any */
   GuideUtils: any;
   YasguiComponentUtil: any;
-  toastr: any;
   ShepherdService: any;
   GuidesService: any;
   EventEmitterService: any;
@@ -39,6 +40,35 @@ export class GuideApi implements Service, GuideStepBridge {
   $route: any;
   $timeout: any;
   /* eslint-enable @typescript-eslint/no-explicit-any */
+
+  /**
+   * Shows the free text of external guide plugins, such as `toastr.error(text)`, as a notification.
+   */
+  toastr = {
+    error: (message: string) => notify(Notification.error(GuidesCodes.PLUGIN_MESSAGE).withParameters({message})),
+    warning: (message: string) => notify(Notification.warning(GuidesCodes.PLUGIN_MESSAGE).withParameters({message})),
+    success: (message: string) => notify(Notification.success(GuidesCodes.PLUGIN_MESSAGE).withParameters({message})),
+    info: (message: string) => notify(Notification.info(GuidesCodes.PLUGIN_MESSAGE).withParameters({message}))
+  };
+
+  /**
+   * Raises an error notification that the guide cannot continue to the next step.
+   *
+   * @param message - The translated text of the step, which says what the user must do.
+   */
+  notifyStepValidationFailed(message: string): void {
+    notify(Notification.error(GuidesCodes.STEP_VALIDATION_FAILED).withParameters({message}));
+  }
+
+  /**
+   * Raises an error notification that a guide resource file could not be downloaded.
+   *
+   * @param resourceFile - The name of the file.
+   * @param error - The server error text.
+   */
+  notifyResourceDownloadFailed(resourceFile: string, error: string): void {
+    notify(Notification.error(GuidesCodes.RESOURCE_DOWNLOAD_FAILED).withParameters({resourceFile}).withDetails({error}));
+  }
 
   RoutingUtil = this.getRoutingUtil();
   resolveDocumentationUrl = this._resolveDocumentationUrl.bind(this);

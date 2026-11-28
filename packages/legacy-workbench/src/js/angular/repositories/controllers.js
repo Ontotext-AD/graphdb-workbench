@@ -17,6 +17,10 @@ import {
     MessageType,
     BroadcastMessage,
     UriUtil,
+    notify,
+    Notification,
+    RepositoriesCodes,
+    LocationsCodes,
 } from '@ontotext/workbench-api';
 
 const ENTITY_INDEX_SIZE_MIN = 10000;
@@ -42,7 +46,7 @@ const parseNumberParamsIfNeeded = function(params) {
         const param = params[key];
         if (param && typeof param.value === 'string') {
             const possibleNumber = parseFloat(params[key].value);
-            if (!isNaN(possibleNumber) && numberParamToErrorKey[key]) {
+            if (!Number.isNaN(possibleNumber) && numberParamToName[key]) {
                 params[key].value = Number.isInteger(possibleNumber) ? parseInt(param.value, 10) : possibleNumber;
                 // internal prop to indicate number value and save extra checks
                 param.isNumber = true;
@@ -69,21 +73,24 @@ const getShaclOptionsClass = function() {
     return 'ri-arrow-right-s-line';
 };
 
-const numberParamToErrorKey = {
-    queryLimitResults: 'invalid.query.limit',
-    queryTimeout: 'invalid.query.timeout',
-    validationResultsLimitTotal: 'invalid.validation.results.limit.total',
-    validationResultsLimitPerConstraint: 'invalid.validation.results.limit.per.constraint',
-    joinWorkerThreads: 'invalid.join.worker.threads',
-    leftJoinWorkerThreads: 'invalid.left.join.worker.threads',
-    unionWorkerThreads: 'invalid.union.worker.threads',
-    boundJoinBlockSize: 'invalid.bound.join.block.size',
-    entityIndexSize: 'invalid.entity.index.size',
+const numberParamToName = {
+    queryLimitResults: 'query limit',
+    queryTimeout: 'query timeout',
+    validationResultsLimitTotal: 'validation results limit total',
+    validationResultsLimitPerConstraint: 'validation results limit per constraint',
+    joinWorkerThreads: 'join worker threads',
+    leftJoinWorkerThreads: 'left join worker threads',
+    unionWorkerThreads: 'union worker threads',
+    boundJoinBlockSize: 'bound join block size',
+    entityIndexSize: 'entity index size',
 };
 
-const getNumberFormatError = function(params, $translate) {
+/**
+ * @return {string|undefined} the name of the first number parameter with an invalid value.
+ */
+const getInvalidNumberParamName = function(params) {
     if (!params) {
-        return '';
+        return;
     }
 
     const errorEntry = Object.keys(params).find((key) => {
@@ -97,9 +104,7 @@ const getNumberFormatError = function(params, $translate) {
         return param.isNumber && !pattern.test(param.value);
     });
 
-    return errorEntry && numberParamToErrorKey[errorEntry]
-        ? $translate.instant(numberParamToErrorKey[errorEntry])
-        : '';
+    return errorEntry ? numberParamToName[errorEntry] : undefined;
 };
 
 const filterLocations = function(result) {
@@ -121,7 +126,6 @@ const modules = [
     'ui.bootstrap',
     'graphdb.framework.core.services.repositories',
     'graphdb.framework.utils.localstorageadapter',
-    'toastr',
     'ngFileUpload',
     'graphdb.framework.repositories.controllers.manage-remote-location-dialog',
 ];
@@ -134,10 +138,10 @@ angular.module('graphdb.framework.repositories.controllers', modules)
     .controller('EditRepositoryFileCtrl', EditRepositoryFileCtrl)
     .controller('UploadRepositoryConfigCtrl', UploadRepositoryConfigCtrl);
 
-LocationsAndRepositoriesCtrl.$inject = ['$scope', '$rootScope', '$uibModal', 'toastr', '$repositories', 'ModalService', 'LocationsRestService',
+LocationsAndRepositoriesCtrl.$inject = ['$scope', '$rootScope', '$uibModal', '$repositories', 'ModalService', 'LocationsRestService',
     'LocalStorageAdapter', '$interval', '$translate', '$q'];
 
-function LocationsAndRepositoriesCtrl($scope, $rootScope, $uibModal, toastr, $repositories, ModalService, LocationsRestService, // NOSONAR
+function LocationsAndRepositoriesCtrl($scope, $rootScope, $uibModal, $repositories, ModalService, LocationsRestService, // NOSONAR
     LocalStorageAdapter, $interval, $translate, $q) {
     const guidesService = service(GuidesService);
     const authorizationService = service(AuthorizationService);
@@ -232,8 +236,9 @@ function LocationsAndRepositoriesCtrl($scope, $rootScope, $uibModal, toastr, $re
                 $repositories.init();
             })
             .error(function(data) {
-                const msg = getError(data);
-                toastr.error(msg, $translate.instant('common.error'));
+                notify(Notification.error(LocationsCodes.ADD_FAILED)
+                    .withParameters({location: dataAddLocation.uri})
+                    .withDetails({error: getError(data)}));
             })
             .finally(() => getLocations());
     };
@@ -284,8 +289,9 @@ function LocationsAndRepositoriesCtrl($scope, $rootScope, $uibModal, toastr, $re
                 $repositories.init();
             })
             .error(function(data) {
-                const msg = getError(data);
-                toastr.error(msg, $translate.instant('common.error'));
+                notify(Notification.error(LocationsCodes.EDIT_FAILED)
+                    .withParameters({location: dataEditLocation.uri})
+                    .withDetails({error: getError(data)}));
             })
             .finally(() => getLocations());
     };
@@ -451,9 +457,9 @@ function LocationsAndRepositoriesCtrl($scope, $rootScope, $uibModal, toastr, $re
     };
 }
 
-UploadRepositoryConfigCtrl.$inject = ['$scope', '$uibModalInstance', 'Upload', 'toastr', '$translate'];
+UploadRepositoryConfigCtrl.$inject = ['$scope', '$uibModalInstance', 'Upload'];
 
-function UploadRepositoryConfigCtrl($scope, $uibModalInstance, Upload, toastr, $translate) {
+function UploadRepositoryConfigCtrl($scope, $uibModalInstance, Upload) {
     $scope.upload = function(files) {
         if (files && files.length) {
             $scope.uploadFile = files[0];
@@ -472,8 +478,9 @@ function UploadRepositoryConfigCtrl($scope, $uibModalInstance, Upload, toastr, $
                     $uibModalInstance.close();
                 })
                 .error(function(data) {
-                    const msg = getError(data);
-                    toastr.error(msg, $translate.instant('common.error'));
+                    notify(Notification.error(RepositoriesCodes.CONFIG_UPLOAD_FAILED)
+                        .withParameters({fileName: $scope.uploadFile.name})
+                        .withDetails({error: getError(data)}));
                     $scope.uploadFileLoader = false;
                 });
         }
@@ -500,10 +507,10 @@ function ChooseRepositoryCtrl($scope, $location, ModalService, $translate) {
     };
 }
 
-AddRepositoryCtrl.$inject = ['$rootScope', '$scope', 'toastr', '$repositories', '$location', '$timeout', 'Upload', '$routeParams',
+AddRepositoryCtrl.$inject = ['$rootScope', '$scope', '$repositories', '$location', '$timeout', 'Upload', '$routeParams',
     'RepositoriesRestService', '$translate', 'productInfo'];
 
-function AddRepositoryCtrl($rootScope, $scope, toastr, $repositories, $location, $timeout, Upload, $routeParams, RepositoriesRestService, $translate, productInfo) {
+function AddRepositoryCtrl($rootScope, $scope, $repositories, $location, $timeout, Upload, $routeParams, RepositoriesRestService, $translate, productInfo) {
     const broadcastService = service(BroadcastService);
 
     $scope.rulesets = STATIC_RULESETS.slice();
@@ -590,8 +597,9 @@ function AddRepositoryCtrl($rootScope, $scope, toastr, $repositories, $location,
                 angular.element(document).find('#id').focus();
             }, 50);
         }).catch(function(data) {
-            const msg = getError(data);
-            toastr.error(msg, $translate.instant('common.error'));
+            notify(Notification.error(RepositoriesCodes.DEFAULT_CONFIG_LOAD_FAILED)
+                .withParameters({repositoryType: repoType})
+                .withDetails({error: getError(data)}));
             $scope.loader = false;
         });
     };
@@ -625,7 +633,9 @@ function AddRepositoryCtrl($rootScope, $scope, toastr, $repositories, $location,
                  console.log('progress: ' + progressPercentage + '% ' + evt.config.file.name);*/
             }).success(function(data) {
                 if (!data.success) {
-                    toastr.error(data.errorMessage);
+                    notify(Notification.error(RepositoriesCodes.RULESET_UPLOAD_FAILED)
+                        .withParameters({fileName: $scope.uploadFile.name})
+                        .withDetails({error: data.errorMessage}));
                     isInvalidPieFile = true;
                     $scope.uploadFile = '';
                 } else {
@@ -645,8 +655,9 @@ function AddRepositoryCtrl($rootScope, $scope, toastr, $repositories, $location,
                 }
                 $scope.uploadFileLoader = false;
             }).error(function(data) {
-                const msg = getError(data);
-                toastr.error(msg, $translate.instant('common.error'));
+                notify(Notification.error(RepositoriesCodes.RULESET_UPLOAD_FAILED)
+                    .withParameters({fileName: $scope.uploadFile.name})
+                    .withDetails({error: getError(data)}));
                 $scope.uploadFile = '';
                 $scope.uploadFileLoader = false;
                 isInvalidPieFile = true;
@@ -655,7 +666,7 @@ function AddRepositoryCtrl($rootScope, $scope, toastr, $repositories, $location,
     };
 
     $scope.noMembersError = function() {
-        toastr.error($translate.instant('fedx.create.repo.no.members.warning'));
+        notify(Notification.error(RepositoriesCodes.FEDX_NO_MEMBERS));
     };
 
     $scope.goBackToPreviousLocation = function() {
@@ -674,7 +685,7 @@ function AddRepositoryCtrl($rootScope, $scope, toastr, $repositories, $location,
         $scope.loader = true;
         RepositoriesRestService.createRepository($scope.repositoryInfo)
             .then(function() {
-                toastr.success($translate.instant('created.repo.success.msg', {repoId: $scope.repositoryInfo.id}));
+                notify(Notification.success(RepositoriesCodes.CREATED).withParameters({repositoryId: $scope.repositoryInfo.id}));
                 return $repositories.init();
             })
             .then(() => {
@@ -682,8 +693,9 @@ function AddRepositoryCtrl($rootScope, $scope, toastr, $repositories, $location,
                 broadcastService.sendMessage(new BroadcastMessage(MessageType.REPOSITORIES_UPDATED));
             })
             .catch(function(error) {
-                const msg = getError(error.data);
-                toastr.error(msg, $translate.instant('common.error'));
+                notify(Notification.error(RepositoriesCodes.CREATE_FAILED)
+                    .withParameters({repositoryId: $scope.repositoryInfo.id})
+                    .withDetails({error: getError(error.data)}));
             })
             .finally(() => {
                 $scope.loader = false;
@@ -692,24 +704,24 @@ function AddRepositoryCtrl($rootScope, $scope, toastr, $repositories, $location,
 
     $scope.createRepo = function() {
         if (!$scope.repositoryInfo.id) {
-            toastr.error($translate.instant('empty.repoid.warning'));
+            notify(Notification.error(RepositoriesCodes.ID_MISSING));
             return;
         }
 
         $scope.isInvalidRepoName = !FILENAME_PATTERN.test($scope.repositoryInfo.id);
         $scope.isInvalidEntityIndexSizeMin = $scope.repositoryInfo.params.entityIndexSize?.value < ENTITY_INDEX_SIZE_MIN;
-        const numberFormatError = getNumberFormatError($scope.repositoryInfo.params, $translate);
+        const invalidNumberParamName = getInvalidNumberParamName($scope.repositoryInfo.params);
 
         if (isInvalidPieFile) {
-            toastr.error($translate.instant('invalid.ruleset.file.error'));
+            notify(Notification.error(RepositoriesCodes.RULESET_INVALID));
         } else if ($scope.isInvalidRepoName) {
-            toastr.error($translate.instant('wrong.repo.name.error'));
+            notify(Notification.error(RepositoriesCodes.ID_INVALID).withParameters({repositoryId: $scope.repositoryInfo.id}));
         } else if ($scope.repositoryType === "fedx" && $scope.repositoryInfo.params.member.value.length === 0) {
             $scope.noMembersError();
-        } else if (numberFormatError) {
-            toastr.error(numberFormatError);
+        } else if (invalidNumberParamName) {
+            notify(Notification.error(RepositoriesCodes.PARAMETER_INVALID).withParameters({parameter: invalidNumberParamName}));
         } else if ($scope.isInvalidEntityIndexSizeMin) {
-            toastr.error($translate.instant('repo.error.entityIndex.min'));
+            notify(Notification.error(RepositoriesCodes.ENTITY_INDEX_TOO_SMALL).withParameters({min: ENTITY_INDEX_SIZE_MIN}));
         } else {
             $scope.createRepoHttp();
         }
@@ -748,16 +760,17 @@ function AddRepositoryCtrl($rootScope, $scope, toastr, $repositories, $location,
     });
 }
 
-EditRepositoryFileCtrl.$inject = ['$scope', '$uibModalInstance', 'RepositoriesRestService', 'file', 'toastr', '$translate', 'dialogTitle', 'repositoryReference'];
+EditRepositoryFileCtrl.$inject = ['$scope', '$uibModalInstance', 'RepositoriesRestService', 'file', '$translate', 'dialogTitle', 'repositoryReference'];
 
-function EditRepositoryFileCtrl($scope, $uibModalInstance, RepositoriesRestService, file, toastr, $translate, dialogTitle, repositoryReference) {
+function EditRepositoryFileCtrl($scope, $uibModalInstance, RepositoriesRestService, file, $translate, dialogTitle, repositoryReference) {
     $scope.dialogTitle = dialogTitle ? dialogTitle : $translate.instant('update.file.content.header');
     if (file) {
         RepositoriesRestService.getRepositoryFileContent(file, repositoryReference).success(function(data) {
             $scope.fileContent = data;
         }).error(function(data) {
-            const msg = getError(data);
-            toastr.error(msg, $translate.instant('common.error'));
+            notify(Notification.error(RepositoriesCodes.FILE_LOAD_FAILED)
+                .withParameters({fileName: getFileName(file)})
+                .withDetails({error: getError(data)}));
         });
     }
 
@@ -773,10 +786,10 @@ function EditRepositoryFileCtrl($scope, $uibModalInstance, RepositoriesRestServi
     };
 }
 
-EditRepositoryCtrl.$inject = ['$rootScope', '$scope', '$routeParams', 'toastr', '$repositories', '$location', 'ModalService', 'RepositoriesRestService',
+EditRepositoryCtrl.$inject = ['$rootScope', '$scope', '$routeParams', '$repositories', '$location', 'ModalService', 'RepositoriesRestService',
     '$translate', 'MonitoringRestService'];
 
-function EditRepositoryCtrl($rootScope, $scope, $routeParams, toastr, $repositories, $location, ModalService, RepositoriesRestService, $translate, MonitoringRestService) {
+function EditRepositoryCtrl($rootScope, $scope, $routeParams, $repositories, $location, ModalService, RepositoriesRestService, $translate, MonitoringRestService) {
     // =========================
     // Private variables
     // =========================
@@ -870,17 +883,16 @@ function EditRepositoryCtrl($rootScope, $scope, $routeParams, toastr, $repositor
                 const data = response.data;
                 const status = response.status;
                 const repositoryId = $routeParams.repositoryId;
-                let toastrMsg;
 
                 if (status === 404 && repositoryId !== 'system') {
-                    toastrMsg = decodeHTML($translate.instant('edit.repo.error.not.exists', {repositoryId}));
+                    notify(Notification.error(RepositoriesCodes.NOT_FOUND).withParameters({repositoryId}));
                 } else if (status === 404 && repositoryId === 'system') {
-                    toastrMsg = decodeHTML($translate.instant('edit.system.repo.warning'));
+                    notify(Notification.error(RepositoriesCodes.SYSTEM_NOT_EDITABLE));
                 } else {
-                    toastrMsg = getError(data);
+                    notify(Notification.error(RepositoriesCodes.LOAD_FAILED)
+                        .withParameters({repositoryId})
+                        .withDetails({error: getError(data)}));
                 }
-
-                toastr.error(toastrMsg, $translate.instant('common.error'), {allowHtml: true});
 
                 if (status === 404) {
                     setTimeout(function() {
@@ -899,14 +911,14 @@ function EditRepositoryCtrl($rootScope, $scope, $routeParams, toastr, $repositor
     };
 
     $scope.noMembersError = function() {
-        toastr.error($translate.instant('fedx.create.repo.no.members.warning'));
+        notify(Notification.error(RepositoriesCodes.FEDX_NO_MEMBERS));
     };
 
     $scope.editRepoHttp = function() {
         $scope.loader = true;
         RepositoriesRestService.editRepository($scope.repositoryInfo.saveId, $scope.repositoryInfo)
             .success(function() {
-                toastr.success($translate.instant('edit.repo.success.msg', {saveId: $scope.repositoryInfo.saveId}));
+                notify(Notification.success(RepositoriesCodes.UPDATED).withParameters({repositoryId: $scope.repositoryInfo.saveId}));
                 $repositories.init().finally(() => {
                     $scope.goBackToPreviousLocation();
                     broadcastService.sendMessage(new BroadcastMessage(MessageType.REPOSITORIES_UPDATED));
@@ -915,8 +927,9 @@ function EditRepositoryCtrl($rootScope, $scope, $routeParams, toastr, $repositor
                     $repositories.restartRepository($scope.repositoryInfo);
                 }
             }).error(function(data) {
-            const msg = getError(data);
-            toastr.error(msg, $translate.instant('common.error'));
+            notify(Notification.error(RepositoriesCodes.UPDATE_FAILED)
+                .withParameters({repositoryId: $scope.repositoryInfo.saveId})
+                .withDetails({error: getError(data)}));
             $scope.loader = false;
         });
     };
@@ -924,7 +937,7 @@ function EditRepositoryCtrl($rootScope, $scope, $routeParams, toastr, $repositor
     $scope.editRepository = function() {
         $scope.isInvalidRepoName = !FILENAME_PATTERN.test($scope.repositoryInfo.id);
         $scope.isInvalidEntityIndexSizeMin = $scope.repositoryInfo.params.entityIndexSize?.value < ENTITY_INDEX_SIZE_MIN;
-        const numberFormatError = getNumberFormatError($scope.repositoryInfo.params, $translate);
+        const invalidNumberParamName = getInvalidNumberParamName($scope.repositoryInfo.params);
         let modalMsg = decodeHTML($translate.instant('edit.repo.save.changes.msg', {repoId: $scope.repositoryInfo.id}));
         if ($scope.repositoryInfo.saveId !== $scope.repositoryInfo.id) {
             modalMsg += decodeHTML($translate.instant('edit.repo.rename.changes.msg'));
@@ -934,15 +947,15 @@ function EditRepositoryCtrl($rootScope, $scope, $routeParams, toastr, $repositor
             modalMsg += decodeHTML($translate.instant('edit.repo.restart.needed.msg'));
         }
         if ($scope.isInvalidRepoName) {
-            toastr.error($translate.instant('wrong.repo.name.error'));
+            notify(Notification.error(RepositoriesCodes.ID_INVALID).withParameters({repositoryId: $scope.repositoryInfo.id}));
         } else if ($scope.repositoryType === "fedx" && $scope.repositoryInfo.params.member.value.length === 0) {
             $scope.noMembersError();
-        } else if (numberFormatError) {
-            toastr.error(numberFormatError);
+        } else if (invalidNumberParamName) {
+            notify(Notification.error(RepositoriesCodes.PARAMETER_INVALID).withParameters({parameter: invalidNumberParamName}));
         } else if ($scope.isInvalidEntityIndexSizeMin) {
-            toastr.error($translate.instant('repo.error.entityIndex.min'));
+            notify(Notification.error(RepositoriesCodes.ENTITY_INDEX_TOO_SMALL).withParameters({min: ENTITY_INDEX_SIZE_MIN}));
         } else if (!$scope.canRenameRepo && $scope.repositoryInfo.saveId !== $scope.repositoryInfo.id) {
-            toastr.error($translate.instant('edit.repo.id.change.error', {repoType: $scope.repositoryInfo.type}));
+            notify(Notification.error(RepositoriesCodes.ID_CHANGE_NOT_ALLOWED).withParameters({repositoryType: $scope.repositoryInfo.type}));
         } else {
             ModalService.openSimpleModal({
                 title: $translate.instant('common.confirm.save'),

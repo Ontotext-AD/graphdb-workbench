@@ -13,6 +13,14 @@ export class ToastrSteps extends BaseSteps {
     return this.getToastr().find('.onto-toast');
   }
 
+  static getToastMessage() {
+    return this.getVisibleToasts().first().find('.toast-message');
+  }
+
+  static getToastDetails() {
+    return this.getVisibleToasts().first().find('.toast-details');
+  }
+
   static clickSuccessToastButton() {
     cy.get('#success-toast-btn').click();
   }

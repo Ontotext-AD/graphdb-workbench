@@ -9,7 +9,16 @@ import {mapIndexesResponseToSimilarityIndex} from "../../rest/mappers/similarity
 import {SimilaritySearch} from "../../models/similarity/similarity-search";
 import {RenderingMode} from "../../models/ontotext-yasgui/rendering-mode";
 import {NamespacesListModel} from "../../models/namespaces/namespaces-list";
-import {RepositoryContextService, service, LicenseContextService, UriUtil} from "@ontotext/workbench-api";
+import {
+    RepositoryContextService,
+    service,
+    LicenseContextService,
+    UriUtil,
+    notify,
+    Notification,
+    NamespacesCodes,
+    SimilarityCodes,
+} from "@ontotext/workbench-api";
 
 const modules = ['graphdb.core.services.workbench-context', 'graphdb.framework.core.services.rdf4j.repositories'];
 angular
@@ -19,7 +28,6 @@ angular
 SimilarityCtrl.$inject = [
     '$scope',
     '$interval',
-    'toastr',
     '$repositories',
     '$location',
     'ModalService',
@@ -37,7 +45,6 @@ SimilarityCtrl.$inject = [
 function SimilarityCtrl(
     $scope,
     $interval,
-    toastr,
     $repositories,
     $location,
     ModalService,
@@ -89,7 +96,7 @@ function SimilarityCtrl(
         }
         SimilarityRestService.getIndexes()
             .success((data) => $scope.similarityIndexes = mapIndexesResponseToSimilarityIndex(data))
-            .error((error) => toastr.error(getError(error), $translate.instant('similarity.could.not.get.indexes.error')));
+            .error((error) => notify(Notification.error(SimilarityCodes.INDEXES_LOAD_FAILED).withDetails({error: getError(error)})));
     };
 
     $scope.reloadSimilarityIndexes = () => {
@@ -129,7 +136,7 @@ function SimilarityCtrl(
         const sendData = buildSendData(similarityIndex, uri, searchType, resultType, parameters);
         SparqlRestService.getQueryResult($repositories.getActiveRepository(), sendData, acceptContent)
             .then((response) => setSimilarityResponse(response))
-            .catch((error) => toastr.error(getError(error.data), $translate.instant('similarity.get.resource.error')))
+            .catch((error) => notify(Notification.error(SimilarityCodes.SEARCH_FAILED).withDetails({error: getError(error.data)})))
             .finally(() => $scope.isLoading = false);
     };
 
@@ -176,7 +183,7 @@ function SimilarityCtrl(
             .then(function() {
                 SimilarityRestService.deleteIndex(similarityIndex)
                     .then(() => $scope.loadSimilarityIndexes())
-                    .catch((err) => toastr.error(getError(err)));
+                    .catch((err) => notify(Notification.error(SimilarityCodes.INDEX_DELETE_FAILED).withParameters({indexName: similarityIndex.name}).withDetails({error: getError(err)})));
             });
     };
 
@@ -214,7 +221,7 @@ function SimilarityCtrl(
             .then(() => {
                 index.status = SimilarityIndexStatus.REBUILDING;
                 SimilarityRestService.rebuildIndex(index)
-                    .catch((error) => toastr.error(getError(error)));
+                    .catch((error) => notify(Notification.error(SimilarityCodes.INDEX_REBUILD_FAILED).withParameters({indexName: index.name}).withDetails({error: getError(error)})));
             });
     };
 
@@ -300,7 +307,7 @@ function SimilarityCtrl(
     const loadSearchQueries = () => {
         SimilarityRestService.getSearchQueries()
             .success((data) => $scope.searchQueries = data)
-            .error((data) => toastr.error(getError(data), $translate.instant('similarity.could.not.get.search.queries.error')));
+            .error((data) => notify(Notification.error(SimilarityCodes.SEARCH_QUERIES_LOAD_FAILED).withDetails({error: getError(data)})));
     };
 
     const literalForQuery = (literal) => {
@@ -327,8 +334,11 @@ function SimilarityCtrl(
                 $scope.repositoryNamespaces = repositoryNamespaces;
             })
             .catch((error) => {
-                const msg = getError(error);
-                toastr.error(msg, $translate.instant('error.getting.namespaces.for.repo'));
+                notify(
+                    Notification.warning(NamespacesCodes.LOAD_FAILED)
+                        .withParameters({repositoryId: repository.id})
+                        .withDetails({error: getError(error)}),
+                );
             });
     };
 

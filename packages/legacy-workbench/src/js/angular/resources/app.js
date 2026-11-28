@@ -6,7 +6,6 @@ import 'echarts';
 import 'angular/resources/directives';
 
 const modules = [
-    'toastr',
     'ui.bootstrap',
     'graphdb.framework.jmx.resources.controllers',
     'graphdb.framework.core.services.repositories',

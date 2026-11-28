@@ -4,16 +4,16 @@ import {GraphwiseReactodiaFacadeComponent} from './graphwise-reactodia-facade.co
 import {provideTranslocoForTesting} from '../../../testing-utils/transloco-utils';
 import {
   Rdf4jRepositoryService,
+  AutocompleteCodes,
   AutocompleteContextService,
   GraphNavigatorContextService,
   GraphNavigatorSettings,
-  OntoToastrService,
+  GraphNavigatorCodes,
+  NotificationType,
   ServiceProvider,
-  SparqlDataProviderSettings,
-  WindowService
+  SparqlDataProviderSettings
 } from '@ontotext/workbench-api';
 import {LoggerProvider} from '../../services/logger/logger-provider';
-import EN_labels from '../../../assets/i18n/en.json';
 import {NotificationProviderService} from '../../services/notification/notification-provider.service';
 
 jest.mock('graphwise-reactodia/loader', () => ({
@@ -21,14 +21,13 @@ jest.mock('graphwise-reactodia/loader', () => ({
 }));
 
 describe('GraphwiseReactodiaFacadeComponent', () => {
-  const ERROR_LABELS = EN_labels.graph_navigator.errors;
   let component: GraphwiseReactodiaFacadeComponent;
   let fixture: ComponentFixture<GraphwiseReactodiaFacadeComponent>;
-  let toastrErrorSpy: jest.SpyInstance;
+  let notifySpy: jest.SpyInstance;
   let loggerErrorSpy: jest.SpyInstance;
 
   beforeEach(async () => {
-    toastrErrorSpy = jest.spyOn(NotificationProviderService.prototype, 'error').mockImplementation();
+    notifySpy = jest.spyOn(NotificationProviderService.prototype, 'notify').mockImplementation();
     loggerErrorSpy = jest.spyOn(LoggerProvider.logger, 'error').mockImplementation();
 
     await TestBed.configureTestingModule({
@@ -77,45 +76,49 @@ describe('GraphwiseReactodiaFacadeComponent', () => {
 
   describe('graphwise-reactodia errors', () => {
     it.each([
-      ['missing-required-prop', ERROR_LABELS['missing-required-prop']],
-      ['data-fetch', ERROR_LABELS['data-fetch']],
-      ['diagram-load', ERROR_LABELS['diagram-load']],
-      ['diagram-import', ERROR_LABELS['diagram-import']],
-      ['local-diagram-read', ERROR_LABELS['local-diagram-read']],
-      ['local-diagram-save', ERROR_LABELS['local-diagram-save']]
-    ])('should show the matching toast and log the error, when a "%s" error is reported', (code, message) => {
+      ['missing-required-prop', GraphNavigatorCodes.REQUIRED_SETTING_MISSING],
+      ['data-fetch', GraphNavigatorCodes.DATA_FETCH_FAILED],
+      ['diagram-load', GraphNavigatorCodes.DIAGRAM_LOAD_FAILED],
+      ['diagram-import', GraphNavigatorCodes.DIAGRAM_IMPORT_FAILED],
+      ['local-diagram-read', GraphNavigatorCodes.LOCAL_DIAGRAM_READ_FAILED],
+      ['local-diagram-save', GraphNavigatorCodes.LOCAL_DIAGRAM_SAVE_FAILED]
+    ])('should raise the matching error notification and log the error, when a "%s" error is reported', (code, notificationCode) => {
       const error = new Error('Something failed');
 
       dispatchReactodiaError(code, error);
 
-      expect(toastrErrorSpy).toHaveBeenCalledTimes(1);
-      expect(toastrErrorSpy).toHaveBeenCalledWith(message);
+      expect(notifySpy).toHaveBeenCalledTimes(1);
+      expect(notifySpy).toHaveBeenCalledWith(expect.objectContaining({code: notificationCode, type: NotificationType.ERROR}));
       expect(loggerErrorSpy).toHaveBeenCalledTimes(1);
-      expect(loggerErrorSpy).toHaveBeenCalledWith(message, error);
+      expect(loggerErrorSpy).toHaveBeenCalledWith(expect.stringContaining(code), error);
     });
 
-    it('should show the matching toast, when an "unknown-ui-config" error is reported', () => {
+    it('should raise a warning notification, when an "unknown-ui-config" error is reported', () => {
       dispatchReactodiaError('unknown-ui-config', new Error('Unknown dock'));
 
-      expect(toastrErrorSpy).toHaveBeenCalledTimes(1);
-      expect(toastrErrorSpy).toHaveBeenCalledWith(ERROR_LABELS['unknown-ui-config']);
+      expect(notifySpy).toHaveBeenCalledTimes(1);
+      expect(notifySpy).toHaveBeenCalledWith(
+        expect.objectContaining({code: GraphNavigatorCodes.UI_CONFIG_UNKNOWN, type: NotificationType.WARNING})
+      );
     });
 
-    it('should show the default toast and log the error, when its code is unknown', () => {
+    it('should raise the unexpected error notification and log the error, when its code is unknown', () => {
       const error = new Error('Something failed');
 
       dispatchReactodiaError('unknown-code', error);
 
-      expect(toastrErrorSpy).toHaveBeenCalledTimes(1);
-      expect(toastrErrorSpy).toHaveBeenCalledWith(ERROR_LABELS.default);
+      expect(notifySpy).toHaveBeenCalledTimes(1);
+      expect(notifySpy).toHaveBeenCalledWith(
+        expect.objectContaining({code: GraphNavigatorCodes.UNEXPECTED_ERROR, type: NotificationType.ERROR})
+      );
       expect(loggerErrorSpy).toHaveBeenCalledTimes(1);
-      expect(loggerErrorSpy).toHaveBeenCalledWith(ERROR_LABELS.default, error);
+      expect(loggerErrorSpy).toHaveBeenCalledWith(expect.stringContaining('unknown-code'), error);
     });
 
     it('should not show a toast or log an error, when the event type has no handler', () => {
       getReactodiaElement().dispatchEvent(new CustomEvent('graphwiseReactodiaEvent', {detail: {type: 'unknown-type'}}));
 
-      expect(toastrErrorSpy).not.toHaveBeenCalled();
+      expect(notifySpy).not.toHaveBeenCalled();
       expect(loggerErrorSpy).not.toHaveBeenCalled();
     });
 
@@ -128,7 +131,7 @@ describe('GraphwiseReactodiaFacadeComponent', () => {
 
       // The failure is passed on to graphwise-reactodia, which reports it back as a "data-fetch" error
       await expect(request).rejects.toBe(error);
-      expect(toastrErrorSpy).not.toHaveBeenCalled();
+      expect(notifySpy).not.toHaveBeenCalled();
       expect(loggerErrorSpy).not.toHaveBeenCalled();
     });
   });
@@ -162,14 +165,6 @@ describe('GraphwiseReactodiaFacadeComponent', () => {
     const setAutocompleteEnabled = (enabled: boolean): void => {
       ServiceProvider.get(AutocompleteContextService).updateAutocompleteEnabled(enabled);
     };
-    let warningSpy: jest.SpyInstance;
-    let navigateSpy: jest.SpyInstance;
-
-    beforeEach(() => {
-      warningSpy = jest.spyOn(ServiceProvider.get(OntoToastrService), 'warning').mockImplementation();
-      navigateSpy = jest.spyOn(WindowService, 'navigateSingleSpa').mockImplementation();
-    });
-
     afterEach(() => {
       ServiceProvider.get(GraphNavigatorContextService).updateSettings(undefined);
       ServiceProvider.get(GraphNavigatorContextService).updateAutocompleteWarned(false);
@@ -188,13 +183,13 @@ describe('GraphwiseReactodiaFacadeComponent', () => {
       // When the user searches by text
       searchByText();
 
-      // Then the user is warned that autocomplete is off
-      expect(warningSpy).toHaveBeenCalledTimes(1);
-      const [message, config] = warningSpy.mock.calls[0];
-      expect(message).toContain('Autocomplete is OFF<br>Go to Setup -> Autocomplete');
-      // And the warning leads to the autocomplete page
-      config.onClick();
-      expect(navigateSpy).toHaveBeenCalledWith(expect.stringMatching(/\/autocomplete$/));
+      // Then the user is warned that autocomplete is off, with a link to the autocomplete page
+      expect(notifySpy).toHaveBeenCalledTimes(1);
+      expect(notifySpy).toHaveBeenCalledWith(expect.objectContaining({
+        code: AutocompleteCodes.OFF,
+        type: NotificationType.WARNING,
+        link: 'autocomplete'
+      }));
     });
 
     it('should warn only once', () => {
@@ -207,7 +202,7 @@ describe('GraphwiseReactodiaFacadeComponent', () => {
       searchByText();
 
       // Then the user is warned once
-      expect(warningSpy).toHaveBeenCalledTimes(1);
+      expect(notifySpy).toHaveBeenCalledTimes(1);
     });
 
     it('should not warn when autocomplete is on', () => {
@@ -219,7 +214,7 @@ describe('GraphwiseReactodiaFacadeComponent', () => {
       searchByText();
 
       // Then the user is not warned
-      expect(warningSpy).not.toHaveBeenCalled();
+      expect(notifySpy).not.toHaveBeenCalled();
     });
 
     it('should not warn when the settings do not use autocomplete', () => {
@@ -234,7 +229,7 @@ describe('GraphwiseReactodiaFacadeComponent', () => {
       searchByText();
 
       // Then the user is not warned
-      expect(warningSpy).not.toHaveBeenCalled();
+      expect(notifySpy).not.toHaveBeenCalled();
     });
 
     it('should warn again when the warning is reset for another repository selection', () => {
@@ -250,7 +245,7 @@ describe('GraphwiseReactodiaFacadeComponent', () => {
       searchByText();
 
       // Then the user is warned again
-      expect(warningSpy).toHaveBeenCalledTimes(2);
+      expect(notifySpy).toHaveBeenCalledTimes(2);
     });
 
     it('should warn when the default prefix declares autocomplete', () => {
@@ -265,7 +260,7 @@ describe('GraphwiseReactodiaFacadeComponent', () => {
       searchByText();
 
       // Then the user is warned that autocomplete is off
-      expect(warningSpy).toHaveBeenCalledTimes(1);
+      expect(notifySpy).toHaveBeenCalledTimes(1);
     });
   });
 });

@@ -10,6 +10,9 @@ import {GraphqlEndpointInfo} from "../../models/graphql/graphql-endpoints-info";
 import {LoggerProvider} from "../../core/services/logger-provider";
 import {
     AuthorizationService,
+    GraphqlCodes,
+    Notification,
+    notify,
     RepositoryContextService,
     RepositoryPermissionType,
     RepositoryType,
@@ -28,9 +31,9 @@ angular
     .module('graphdb.framework.graphql.controllers.graphql-endpoint-management-view', modules)
     .controller('GraphqlEndpointManagementViewCtrl', GraphqlEndpointManagementViewCtrl);
 
-GraphqlEndpointManagementViewCtrl.$inject = ['$scope', '$location', '$interval', '$repositories', '$uibModal', 'ModalService', 'toastr', '$translate', 'GraphqlService', 'GraphqlContextService'];
+GraphqlEndpointManagementViewCtrl.$inject = ['$scope', '$location', '$interval', '$repositories', '$uibModal', 'ModalService', '$translate', 'GraphqlService', 'GraphqlContextService'];
 
-function GraphqlEndpointManagementViewCtrl($scope, $location, $interval, $repositories, $uibModal, ModalService, toastr, $translate, GraphqlService, GraphqlContextService) { // NOSONAR
+function GraphqlEndpointManagementViewCtrl($scope, $location, $interval, $repositories, $uibModal, ModalService, $translate, GraphqlService, GraphqlContextService) { // NOSONAR
     // =========================
     // Private variables
     // =========================
@@ -165,10 +168,7 @@ function GraphqlEndpointManagementViewCtrl($scope, $location, $interval, $reposi
         const updateEndpointRequest = endpointInfo.toUpdateEndpointRequest($scope.endpointConfigurationSettings);
         GraphqlService.editEndpointConfiguration($repositories.getActiveRepository(), endpointInfo.endpointId, updateEndpointRequest.getUpdateDefaultEndpointRequest())
             .then((endpointInfo) => {
-                toastr.success(
-                    $translate.instant('graphql.endpoints_management.table.actions.set_as_default.success',
-                        {endpointId: endpointInfo.endpointId}),
-                );
+                notify(Notification.success(GraphqlCodes.DEFAULT_ENDPOINT_SET).withParameters({endpointId: endpointInfo.endpointId}));
                 $scope.endpointsInfoList.updateEndpoint(endpointInfo);
             })
             .catch((error) => {
@@ -181,7 +181,7 @@ function GraphqlEndpointManagementViewCtrl($scope, $location, $interval, $reposi
                 } else {
                     $scope.selectedDefaultEndpoint = undefined;
                 }
-                toastr.error(getError(error));
+                notify(Notification.error(GraphqlCodes.DEFAULT_ENDPOINT_SET_FAILED).withParameters({endpointId: endpointInfo.endpointId}).withDetails({error: getError(error)}));
                 logger.error('Error setting default endpoint', error);
             })
             .finally(() => {
@@ -238,13 +238,8 @@ function GraphqlEndpointManagementViewCtrl($scope, $location, $interval, $reposi
         const updateEndpointRequest = endpointInfo.toUpdateEndpointRequest($scope.endpointConfigurationSettings);
         GraphqlService.editEndpointConfiguration($repositories.getActiveRepository(), endpointInfo.endpointId, updateEndpointRequest.getUpdateEndpointActiveStateRequest())
             .then((updatedEndpoint) => {
-                const operationKey = newActiveState ? 'activated' : 'deactivated';
-                toastr.success(
-                    $translate.instant(
-                        `graphql.endpoints_management.table.actions.toggle_active_state.${operationKey}.success`,
-                        {endpointId: updatedEndpoint.endpointId},
-                    ),
-                );
+                const code = newActiveState ? GraphqlCodes.ENDPOINT_ACTIVATED : GraphqlCodes.ENDPOINT_DEACTIVATED;
+                notify(Notification.success(code).withParameters({endpointId: updatedEndpoint.endpointId}));
                 // Update the endpoint in place in the list. This will trigger the UI update and the user can see the
                 // change immediately, e.g. the updatedAt field will be updated.
                 $scope.endpointsInfoList.updateEndpoint(updatedEndpoint);
@@ -252,7 +247,7 @@ function GraphqlEndpointManagementViewCtrl($scope, $location, $interval, $reposi
             .catch((error) => {
                 // something went wrong, revert the active state
                 endpointInfo.active = !newActiveState;
-                toastr.error(getError(error));
+                notify(Notification.error(GraphqlCodes.ENDPOINT_STATE_CHANGE_FAILED).withParameters({endpointId: endpointInfo.endpointId}).withDetails({error: getError(error)}));
                 logger.error('Error updating endpoint active state', error);
             })
             .finally(() => {
@@ -294,7 +289,7 @@ function GraphqlEndpointManagementViewCtrl($scope, $location, $interval, $reposi
                 saveAs(data, filename);
             })
             .catch((error) => {
-                toastr.error(getError(error));
+                notify(Notification.error(GraphqlCodes.SCHEMA_EXPORT_FAILED).withParameters({endpointId: endpointInfo.endpointId}).withDetails({error: getError(error)}));
                 logger.error('Error exporting GraphQL endpoint definition', error);
             });
     };
@@ -351,7 +346,7 @@ function GraphqlEndpointManagementViewCtrl($scope, $location, $interval, $reposi
                 showReportModal(endpointConfiguration.getReport(endpointInfo.endpointId));
             })
             .catch((error) => {
-                toastr.error(getError(error));
+                notify(Notification.error(GraphqlCodes.REPORT_LOAD_FAILED).withParameters({endpointId: endpointInfo.endpointId}).withDetails({error: getError(error)}));
                 logger.error('Error loading GraphQL endpoint configuration', error);
             });
     };
@@ -441,14 +436,12 @@ function GraphqlEndpointManagementViewCtrl($scope, $location, $interval, $reposi
         $scope.operationInProgress = true;
         GraphqlService.deleteEndpoint($repositories.getActiveRepository(), endpoint.endpointId)
             .then(() => {
-                toastr.success(
-                    $translate.instant('graphql.endpoints_management.table.actions.delete_endpoint.success',
-                        {name: endpoint.endpointId}));
+                notify(Notification.success(GraphqlCodes.ENDPOINT_DELETED).withParameters({endpointId: endpoint.endpointId}));
                 $scope.operationInProgress = false;
                 return loadEndpointsInfo(false);
             })
             .catch((error) => {
-                toastr.error(getError(error));
+                notify(Notification.error(GraphqlCodes.ENDPOINT_DELETE_FAILED).withParameters({endpointId: endpoint.endpointId}).withDetails({error: getError(error)}));
                 logger.error('Error deleting GraphQL endpoint', error);
             })
             .finally(() => {
@@ -463,11 +456,11 @@ function GraphqlEndpointManagementViewCtrl($scope, $location, $interval, $reposi
     const onDeleteEndpointReport = (endpointReport) => {
         GraphqlService.deleteEndpointGenerationReport($repositories.getActiveRepository(), endpointReport.endpointId)
             .then(() => {
-                toastr.success($translate.instant('graphql.endpoints_management.generation_failure_report_modal.actions.delete_report.success'));
+                notify(Notification.success(GraphqlCodes.REPORT_DELETED).withParameters({endpointId: endpointReport.endpointId}));
                 return loadEndpointsInfo(false);
             })
             .catch((error) => {
-                toastr.error(getError(error));
+                notify(Notification.error(GraphqlCodes.REPORT_DELETE_FAILED).withParameters({endpointId: endpointReport.endpointId}).withDetails({error: getError(error)}));
                 logger.error('Error deleting endpoint generation report', error);
             });
     };
@@ -497,7 +490,7 @@ function GraphqlEndpointManagementViewCtrl($scope, $location, $interval, $reposi
         return GraphqlService.getEndpointsInfo($repositories.getActiveRepository())
             .then(onEndpointsInfoLoaded)
             .catch((error) => {
-                toastr.error(getError(error));
+                notify(Notification.error(GraphqlCodes.ENDPOINTS_LOAD_FAILED).withDetails({error: getError(error)}));
                 logger.error('Error loading GraphQL endpoints info', error);
             })
             .finally(() => {
@@ -520,7 +513,7 @@ function GraphqlEndpointManagementViewCtrl($scope, $location, $interval, $reposi
         return GraphqlService.getEndpointsInfo($repositories.getActiveRepository())
             .then(onEndpointsInfoLoaded)
             .catch((error) => {
-                toastr.error(getError(error));
+                notify(Notification.error(GraphqlCodes.ENDPOINTS_LOAD_FAILED).withDetails({error: getError(error)}));
                 logger.error('Error loading GraphQL endpoints info', error);
             })
             .finally(() => {
