@@ -3,6 +3,7 @@ import {
   AuthorizationService,
   LicenseContextService,
   Repository,
+  RepositoryPermissionType,
   RepositoryService,
   SecurityContextService,
   service,
@@ -59,7 +60,7 @@ export class RestrictionResolverService {
    *
    * That is the case when the page requires a selected repository and none is selected, or when the selected
    * repository can't be used on the page: it doesn't pass the page's repository filters, or it is restricted by
-   * a declared condition (missing write permission, Ontop or FedX). An invalid license doesn't require picking
+   * a declared condition (missing read or write permission, Ontop or FedX). An invalid license doesn't require picking
    * another repository, as it applies to all of them.
    */
   isRepositoryPickerRequired(ctx: RestrictionContext): boolean {
@@ -89,9 +90,18 @@ export class RestrictionResolverService {
 
   /**
    * Resolves the restrictions that apply to the selected repository.
-   * A missing write permission takes precedence over the Ontop and FedX restrictions.
+   * A missing read permission takes precedence over all others, and a missing write permission over the Ontop and FedX
+   * restrictions.
    */
   private getSelectedRepositoryReasons(ctx: RestrictionContext, repo: Repository): RestrictionReason[] {
+    if (this.isReadRestricted(ctx, repo)) {
+      return [
+        this.warn('no_read_permission', {
+          repositoryId: repo.id,
+        }),
+      ];
+    }
+
     if (this.isWriteRestricted(ctx, repo)) {
       return [
         this.warn('no_write_permission', {
@@ -121,13 +131,27 @@ export class RestrictionResolverService {
 
   /**
    * Checks whether the selected repository is restricted because the page requires
+   * read access, security is enabled, and the user cannot read the repository.
+   */
+  private isReadRestricted(ctx: RestrictionContext, repo: Repository): boolean {
+    return ctx.viewRestriction?.requiredRepositoryPermission === RepositoryPermissionType.READ
+      && this.isSecurityEnabled()
+      && !this.authorizationService.canReadRepo(repo);
+  }
+
+  /**
+   * Checks whether the selected repository is restricted because the page requires
    * write access, security is enabled, and the user cannot write to the repository.
    */
   private isWriteRestricted(ctx: RestrictionContext, repo: Repository): boolean {
-    const isSecurityEnabled =
-      this.securityContextService.getSecurityConfig()?.isEnabled() ?? false;
+    return this.requiresWriteAccess(ctx) && this.isSecurityEnabled() && !this.authorizationService.canWriteRepo(repo);
+  }
 
-    return this.requiresWriteAccess(ctx) && isSecurityEnabled && !this.authorizationService.canWriteRepo(repo);
+  /**
+   * Checks whether security is enabled.
+   */
+  private isSecurityEnabled(): boolean {
+    return this.securityContextService.getSecurityConfig()?.isEnabled() ?? false;
   }
 
   /**
