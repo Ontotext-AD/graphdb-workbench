@@ -57,6 +57,7 @@
       "no_accessible_repositories": "There are no accessible repositories. Contact a user with repository management permissions to create a repository or grant you access.",
       "invalid_license": "Some functionalities are not available because your license is not valid.",
       "set_new_license": "Set a new license",
+      "no_read_permission": "Some functionalities are not available because you have no read permission to the repository <strong>{{repositoryId}}</strong>.",
       "no_write_permission": "Some functionalities are not available because you have no write permission to the repository <strong>{{repositoryId}}</strong>.",
       "read_only_ontop": "Some functionalities are not available because <strong>{{repositoryId}}</strong> is read-only Virtual Repository.",
       "fedx_unsupported": "Some functionalities are not available because <strong>{{pageTitle}}</strong> view is not supported by FedX Repository.",
