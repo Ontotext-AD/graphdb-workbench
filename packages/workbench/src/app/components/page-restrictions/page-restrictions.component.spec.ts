@@ -115,5 +115,59 @@ describe('PageRestrictionsComponent', () => {
       // AND: only the repository with the required permission should be offered in the picker
       expect(getPickerRepositoryIds()).toEqual(['maintained']);
     });
+
+    it('should explain the missing read permission when the page requires it and the selected repository cannot be read', async () => {
+      // GIVEN: a valid license, a user who can read only one repository, with another repository selected
+      givenLicense(true);
+      givenSecuredUser(['READ_REPO_readable']);
+      const unreadable = createRepository('unreadable');
+      await givenRepositories([unreadable, createRepository('readable')], unreadable);
+      givenDeclaredRestrictions([ViewRestrictionCondition.IS_REPOSITORY_NOT_SELECTED], [], RepositoryPermissionType.READ);
+
+      // WHEN: rendering the page
+      await render();
+
+      // THEN: the page should say that the selected repository cannot be read
+      expect(getMessages()).toEqual(['Some functionalities are not available because you have no read permission to the repository unreadable.']);
+      // AND: only the readable repository should be offered in the picker
+      expect(getPickerRepositoryIds()).toEqual(['readable']);
+    });
+  });
+
+  describe('when the license or the user changes while the page is shown', () => {
+    it('should drop the license restriction when the license becomes valid', async () => {
+      // GIVEN: a page that declares the license restriction, shown with an invalid license
+      givenLicense(false);
+      givenDeclaredRestrictions([ViewRestrictionCondition.IS_LICENSE_INVALID]);
+      await render();
+      expect(getMessages()).toEqual([expect.stringContaining('your license is not valid')]);
+
+      // WHEN: the license is loaded again and is valid, e.g. after a logout with free access
+      givenLicense(true);
+      fixture.detectChanges();
+      await fixture.whenStable();
+
+      // THEN: the license restriction should be gone
+      expect(getMessages()).toEqual([]);
+    });
+
+    it('should drop the read permission restriction when the user can read the selected repository', async () => {
+      // GIVEN: a page that requires read access, shown to a user who cannot read the selected repository
+      givenLicense(true);
+      givenSecuredUser(['READ_REPO_other']);
+      const repository = createRepository('repository');
+      await givenRepositories([repository], repository);
+      givenDeclaredRestrictions([ViewRestrictionCondition.IS_REPOSITORY_NOT_SELECTED], [], RepositoryPermissionType.READ);
+      await render();
+      expect(getMessages()).toEqual([expect.stringContaining('no read permission to the repository repository')]);
+
+      // WHEN: another user, who can read the repository, logs in
+      securityContextService.updateAuthenticatedUser(createAuthenticatedUser('reader', ['READ_REPO_repository']));
+      fixture.detectChanges();
+      await fixture.whenStable();
+
+      // THEN: the read permission restriction should be gone
+      expect(getMessages()).toEqual([]);
+    });
   });
 });

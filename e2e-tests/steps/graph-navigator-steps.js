@@ -8,6 +8,10 @@ export class GraphNavigatorSteps extends BaseSteps {
         cy.visit(`${VIEW_URL}${uri ? ('?uri=' + uri) : ''}`);
     }
 
+    static visitWithRepositoryInUrl(repositoryId) {
+        cy.visit(`${VIEW_URL}?repositoryId=${repositoryId}`);
+    }
+
     static visitWithQuery(query, {inference = false, sameAs = false} = {}) {
         cy.visit(`${VIEW_URL}?query=${encodeURIComponent(query)}&inference=${inference}&sameAs=${sameAs}`);
     }

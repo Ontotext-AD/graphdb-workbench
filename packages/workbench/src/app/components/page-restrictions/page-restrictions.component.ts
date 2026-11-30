@@ -3,10 +3,14 @@ import {
   AfterViewInit, Component, computed, ElementRef, inject, input, OnDestroy, OnInit, signal
 } from '@angular/core';
 import {
+  AuthenticatedUser,
+  License,
+  LicenseContextService,
   service,
   RepositoryContextService,
   RestrictionContextService,
   Repository,
+  SecurityContextService,
   SubscriptionList,
   ViewRestriction,
 } from '@ontotext/workbench-api';
@@ -42,6 +46,8 @@ export class PageRestrictionsComponent implements OnInit, AfterViewInit, OnDestr
   private readonly restrictionResolverService = inject(RestrictionResolverService);
   private readonly repositoryContextService = service(RepositoryContextService);
   private readonly restrictionContextService = service(RestrictionContextService);
+  private readonly licenseContextService = service(LicenseContextService);
+  private readonly securityContextService = service(SecurityContextService);
   private readonly elementRef = inject(ElementRef<HTMLElement>);
 
   private resizeObserver?: ResizeObserver;
@@ -58,14 +64,30 @@ export class PageRestrictionsComponent implements OnInit, AfterViewInit, OnDestr
   private readonly viewRestriction = signal<ViewRestriction | undefined>(undefined);
 
   /**
+   * The license, kept in sync with the license context.
+   */
+  private readonly license = signal<License | undefined>(undefined);
+
+  /**
+   * The authenticated user, kept in sync with the security context.
+   */
+  private readonly authenticatedUser = signal<AuthenticatedUser | undefined>(undefined);
+
+  /**
    * The input for the restriction resolver, shared by the restriction messages and the picker visibility,
    * so both are calculated from the same state.
    */
-  private readonly restrictionContext = computed<RestrictionContext>(() => ({
-    selectedRepository: this.selectedRepository(),
-    viewRestriction: this.viewRestriction(),
-    pageTitle: this.title() ?? '',
-  }));
+  private readonly restrictionContext = computed<RestrictionContext>(() => {
+    // The resolver reads the license and the user's permissions from their services. Reading the signals here
+    // calculates the restrictions again when they change, e.g. when the license is loaded again after a logout.
+    this.license();
+    this.authenticatedUser();
+    return {
+      selectedRepository: this.selectedRepository(),
+      viewRestriction: this.viewRestriction(),
+      pageTitle: this.title() ?? '',
+    };
+  });
 
   /**
    * Determines whether the view content should be restricted.
@@ -122,7 +144,9 @@ export class PageRestrictionsComponent implements OnInit, AfterViewInit, OnDestr
   ngOnInit(): void {
     this.subscriptions.addAll([
       this.repositoryContextService.onSelectedRepositoryChanged((repo) => this.selectedRepository.set(repo)),
-      this.restrictionContextService.onViewRestrictionChanged((viewRestriction) => this.viewRestriction.set(viewRestriction))
+      this.restrictionContextService.onViewRestrictionChanged((viewRestriction) => this.viewRestriction.set(viewRestriction)),
+      this.licenseContextService.onLicenseChanged((license) => this.license.set(license)),
+      this.securityContextService.onAuthenticatedUserChanged((user) => this.authenticatedUser.set(user))
     ]
     );
   }
