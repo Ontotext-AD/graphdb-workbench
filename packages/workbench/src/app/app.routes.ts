@@ -1,6 +1,6 @@
 import {WorkbenchRoute} from './models/route/workbench-route';
 import {documentationLinkResolve} from './services/route-data-resolver';
-import {ViewRestrictionCondition} from '@ontotext/workbench-api';
+import {RepositoryPermissionType, ViewRestrictionCondition} from '@ontotext/workbench-api';
 
 export const routes: WorkbenchRoute[] = [
   {
@@ -31,6 +31,7 @@ export const routes: WorkbenchRoute[] = [
         ViewRestrictionCondition.IS_REPOSITORY_NOT_SELECTED,
         ViewRestrictionCondition.IS_LICENSE_INVALID,
       ],
+      requiredRepositoryPermission: RepositoryPermissionType.READ,
     },
     loadComponent: () => import('./pages/graph-navigator/graph-navigator-page.component').then(m => m.GraphNavigatorPageComponent)
   },
