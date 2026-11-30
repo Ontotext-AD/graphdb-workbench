@@ -1,0 +1,10 @@
+{
+  "@context": "https://openvex.dev/ns/v0.2.0",
+  "@id": "https://github.com/Ontotext-AD/graphdb-workbench/blob/master/sbom/workbench.openvex.json",
+  "author": "Ontotext",
+  "role": "Workbench maintainer",
+  "timestamp": "2026-11-30T00:00:00Z",
+  "version": 1,
+  "tooling": "Written by hand",
+  "statements": []
+}
