@@ -221,7 +221,7 @@
                                 </div>
 
                                 <div class="user-custom-roles" id="user-custom-roles">
-                                    <div class="label-base-regular">{{'security.user.custom_role' | translate}}</div>
+                                    <div id="user-custom-roles-label" class="label-base-regular">{{'security.user.custom_role' | translate}}</div>
                                     <div class="input-group">
                                         <tags-input name="customRoleTag" class="wb-tags-input" ng-model="customRoles" min-length="1"
                                                     ng-disabled="!isUser() || mode === 'settings' || (canExtendExternalUserRole && !allowRoleExtension)"
@@ -236,7 +236,8 @@
                                                     ng-keydown="checkUserInput($event)"
                                                     ng-cut="removeErrorOnCut()"
                                                     placeholder="{{'security.user.add.custom_role.msg' | translate}}"
-                                                    custom-prefix-tags-input></tags-input>
+                                                    custom-prefix-tags-input
+                                                    tags-input-labelledby="user-custom-roles-label"></tags-input>
                                         <div class="small" ng-hide="isRoleValid">
                                             <small>{{'security.user.role.too.short' | translate}}</small>
                                         </div>
