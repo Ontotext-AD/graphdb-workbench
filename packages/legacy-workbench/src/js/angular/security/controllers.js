@@ -3,6 +3,7 @@ import 'angular/core/services/jwt-auth.service';
 import 'angular/core/services/security.service';
 import {UserRole, UserType} from 'angular/utils/user-utils';
 import 'angular/security/directives/custom-prefix-tags-input.directive';
+import 'angular/security/directives/tags-input-labelledby.directive';
 import {GRAPHQL, GRAPHQL_PREFIX, MAINTAIN_REPO, MAINTAIN_REPO_PREFIX, READ_REPO, READ_REPO_PREFIX, SYSTEM_REPO, WRITE_REPO, WRITE_REPO_PREFIX} from './services/constants';
 import {
     AppSettings,
