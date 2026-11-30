@@ -8,6 +8,7 @@ How the packages are built and assembled by webpack into the single `dist/` fold
 - [Root webpack build](#root-webpack-build): entry points, `index.html`, plugins, translations, copied packages.
 - [Production vs. development](#production-vs-development): hashing, `publicPath`, the dev server.
 - [SBOM](#sbom): `dist/sbom.cdx.json` and the checks that fail the build.
+- [VEX](#vex): the VEX next to the SBOM and the scanner files made from it.
 
 ## Build steps
 
@@ -16,9 +17,10 @@ How the packages are built and assembled by webpack into the single `dist/` fold
 1. `scripts/build.sh` builds each package with its own toolchain: `packages/api`, `packages/shared-components`
    (Stencil) and `packages/workbench` (Angular). Each writes to its own `dist/`.
 2. `postbuild` runs `webpack --config=webpack.config.prod.js`, which bundles `root-config` and `legacy-workbench`
-   and assembles everything into the root `dist/`, then `npm run sbom` writes `dist/sbom.cdx.json` (see [SBOM](#sbom)).
+   and assembles everything into the root `dist/`, then `npm run sbom` writes `dist/sbom.cdx.json` (see [SBOM](#sbom))
+   and `npm run vex` writes the VEX (see [VEX](#vex)).
 
-`npm run build-dev` does the same with `webpack.config.dev.js`, without the SBOM.
+`npm run build-dev` does the same with `webpack.config.dev.js`, without the SBOM and the VEX.
 
 ## Root webpack build
 
@@ -77,3 +79,23 @@ The build fails when the SBOM is not valid CycloneDX 1.6, a component has no nam
 is missing or the upstream `angular` is listed, or cyclonedx-npm lists a package that every lockfile marks as dev.
 
 `license-checker.json` is separate: it feeds `THIRD_PARTY_LICENSES.pdf`.
+
+## VEX
+
+`scripts/build-vex.js` merges the OpenVEX documents in `VEX_SOURCES` and writes, next to `dist/sbom.cdx.json`:
+
+| File | For |
+|---|---|
+| `vex.openvex.json` | Grype and Trivy (`--vex`) |
+| `vex.cdx.json` | Dependency-Track (CycloneDX 1.6 VEX) |
+| `.retireignore.json` | retire.js, which does not read VEX |
+| `suppression.xml` | OWASP Dependency-Check, which does not read VEX |
+
+- **Sources:** the Workbench's own statements in `sbom/workbench.openvex.json`, and the AngularJS fork's statements
+  that `@ontotext/angular` ships in `vex/`.
+- **Products** are purls from `dist/sbom.cdx.json`. A statement keeps only the products the SBOM lists.
+- **Scanner files** get only the `fixed` and `not_affected` statements.
+
+The build fails when a statement in `sbom/workbench.openvex.json` names a purl that the SBOM does not list, the fork's
+VEX has no statement for the installed `@ontotext/angular`, a statement has an unknown status or justification, a
+`not_affected` statement has no justification or impact statement, or `vex.cdx.json` is not valid CycloneDX 1.6.
