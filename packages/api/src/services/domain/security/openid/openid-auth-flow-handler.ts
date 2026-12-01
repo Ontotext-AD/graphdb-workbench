@@ -9,7 +9,7 @@ import {OpenIdError} from '../errors/openid/openid-error';
 import {InvalidOpenidAuthFlow} from '../errors/openid/invalid-openid-auth-flow';
 import {MissingAuthorizationCode} from '../errors/openid/missing-authorization-code';
 import {AuthFlowParams, OpenIdAuthFlowType} from '../../../../models/security/authentication/openid-auth-flow-models';
-import {Notification, NotificationParam} from '../../../../models/notification';
+import {Notification, OpenIdCodes} from '../../../../models/notification';
 import {notify} from '../../../notification';
 
 export type ExchangeTokensCallback = (code: string, redirectUrl: string, codeVerifier?: string | null) => Promise<void>;
@@ -107,10 +107,7 @@ export class OpenIdAuthFlowHandler {
     if (storedState !== params.state) {
       this.logger.debug(`OpenID: PKCE state mismatch ${storedState} != ${params.state}`);
 
-      const notification = Notification.error('openid.errors.invalid_pkce_state')
-        .withTitle('openid.errors.title')
-        .withParameters({[NotificationParam.SHOULD_TOAST]: true});
-      notify(notification);
+      notify(Notification.error(OpenIdCodes.PKCE_STATE_INVALID));
 
       throw new OpenIdError(`PKCE state mismatch ${storedState} != ${params.state}`);
     }

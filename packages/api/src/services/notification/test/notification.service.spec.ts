@@ -1,9 +1,9 @@
 import { NotificationService, notify } from '../notification.service';
 import { service } from '../../../providers';
-import { Notification } from '../../../models/notification';
+import { Notification, OpenIdCodes } from '../../../models/notification';
 
 describe('NotificationService', () => {
-  const notification = new Notification('A new notification message');
+  const notification = Notification.error(OpenIdCodes.USER_NO_ACCESS);
   let notificationService: NotificationService;
 
   beforeEach(() => {

@@ -64,7 +64,7 @@ describe('RDF Search', () => {
     // Then, I expect to see a toast notification, warning me that autocomplete is disabled
     RdfSearchSteps.getToastNotification()
       .should('be.visible')
-      .and('have.text', 'Autocomplete is OFFGo to Setup -> Autocomplete');
+      .and('have.text', 'Autocomplete is OFF. Go to Setup -> Autocomplete');
 
     // When, I click on the toast notification
     RdfSearchSteps.clickToastNotification();

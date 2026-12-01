@@ -1,6 +1,5 @@
 import {GuidesService} from '../guides.service';
 import {LanguageContextService} from '../../../language';
-import {OntoToastrService} from '../../../toastr';
 import {service} from '../../../../providers';
 import {InteractiveGuide} from '../../../../models/interactive-guide/interactive-guide';
 import {RepositoryList} from '../../../../models/repositories/repository-list';
@@ -13,6 +12,8 @@ import {RepositoryContextService} from '../../repository';
 import {GuidesRestService} from '../guides-rest.service';
 import {TestUtil} from '../../../utils/test/test-util';
 import {ResponseMock} from '../../../http/test/response-mock';
+import {NotificationService} from '../../../notification';
+import {GuidesCodes, NotificationType} from '../../../../models/notification';
 
 // jsdom does not support DOMParser#body.innerText — mock it globally
 globalThis.DOMParser = jest.fn().mockImplementation(() => ({
@@ -25,7 +26,7 @@ describe('GuidesService', () => {
   let guidesService: GuidesService;
   const languageContextService = service(LanguageContextService);
   const repositoryContextService = service(RepositoryContextService);
-  const toastrService = service(OntoToastrService);
+  const notificationService = service(NotificationService);
   const shepherdService = service(ShepherdService);
   const guideContextService = service(GuideContextService);
 
@@ -35,7 +36,7 @@ describe('GuidesService', () => {
     jest.spyOn(languageContextService, 'getSelectedLanguage').mockReturnValue('en');
     jest.spyOn(languageContextService, 'getDefaultLanguage').mockReturnValue('en');
     jest.spyOn(repositoryContextService, 'getRepositoryList').mockReturnValue(new RepositoryList([]));
-    jest.spyOn(toastrService, 'error');
+    jest.spyOn(notificationService, 'addNotification').mockImplementation();
     jest.spyOn(shepherdService, 'startGuide').mockImplementation();
     jest.spyOn(shepherdService, 'resumeGuide').mockImplementation();
     jest.spyOn(guideContextService, 'updatePaused').mockImplementation();
@@ -44,17 +45,11 @@ describe('GuidesService', () => {
   });
 
   describe('startGuide', () => {
-    beforeEach(() => {
-      jest.spyOn(languageContextService, 'getLanguageBundle').mockReturnValue({
-        language: 'en',
-        'guides.error.guide-not-found': 'Guide not found',
-      });
-    });
-
-    test('should show an error toast and return early when guide is undefined', () => {
+    test('should raise a guide not found error and return early when guide is undefined', () => {
       guidesService.startGuide(undefined, {});
 
-      expect(toastrService.error).toHaveBeenCalledWith('Guide not found');
+      expect(notificationService.addNotification).toHaveBeenCalledWith(expect.objectContaining({code: GuidesCodes.NOT_FOUND, type: NotificationType.ERROR}));
+      expect(shepherdService.startGuide).not.toHaveBeenCalled();
     });
 
     test('should not call getRepositoryList when guide has no repositoryIdBase', () => {
@@ -63,10 +58,10 @@ describe('GuidesService', () => {
       expect(repositoryContextService.getRepositoryList).not.toHaveBeenCalled();
     });
 
-    test('should not show error toast when a valid guide is provided', () => {
+    test('should not raise a notification when a valid guide is provided', () => {
       guidesService.startGuide((new InteractiveGuide({steps: []})), {});
 
-      expect(toastrService.error).not.toHaveBeenCalled();
+      expect(notificationService.addNotification).not.toHaveBeenCalled();
     });
 
     test('should set repositoryId to repositoryIdBase when no conflict exists', () => {

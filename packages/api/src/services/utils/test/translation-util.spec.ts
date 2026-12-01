@@ -279,4 +279,36 @@ describe('TranslationUtil', () => {
       });
     });
   });
+
+  describe('find', () => {
+    test('should find a message written as one key', () => {
+      expect(TranslationUtil.find({language: 'en', 'a.b': 'Flat'}, 'a.b')).toBe('Flat');
+    });
+
+    test('should find a message written as nested keys', () => {
+      expect(TranslationUtil.find({language: 'en', a: {language: undefined, b: 'Nested'}}, 'a.b')).toBe('Nested');
+    });
+
+    test('should return undefined when the key is missing or names a group', () => {
+      const bundle = {language: 'en', a: {language: undefined, b: 'Nested'}};
+      expect(TranslationUtil.find(bundle, 'a.c')).toBeUndefined();
+      expect(TranslationUtil.find(bundle, 'a')).toBeUndefined();
+      expect(TranslationUtil.find(undefined, 'a.b')).toBeUndefined();
+    });
+  });
+
+  describe('translateHtml', () => {
+    test('should keep the markup of the translation and escape the parameters', () => {
+      const bundle = {language: 'en', a: {language: undefined, b: '<b>{{name}}</b>'}};
+      expect(TranslationUtil.translateHtml(bundle, 'a.b', {name: '<i>x</i>'})).toBe('<b>&lt;i&gt;x&lt;/i&gt;</b>');
+    });
+
+    test('should sanitise the translation', () => {
+      expect(TranslationUtil.translateHtml({language: 'en', a: '<b onclick="evil()">text</b>'}, 'a')).toBe('<b>text</b>');
+    });
+
+    test('should return undefined when the translation is unavailable', () => {
+      expect(TranslationUtil.translateHtml({language: 'en'}, 'a')).toBeUndefined();
+    });
+  });
 });

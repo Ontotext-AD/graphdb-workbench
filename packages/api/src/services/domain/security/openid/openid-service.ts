@@ -18,7 +18,7 @@ import {WindowService} from '../../../window';
 import {MissingOpenidConfiguration} from '../errors/openid/missing-openid-configuration';
 import {getLocationPathWithQueryParams, getOrigin} from '../../../utils';
 import {AuthFlowParams, OpenIdAuthFlowType, OpenIdTokens} from '../../../../models/security/authentication/openid-auth-flow-models';
-import {Notification, NotificationParam} from '../../../../models/notification';
+import {Notification, OpenIdCodes} from '../../../../models/notification';
 import {notify} from '../../../notification';
 import {HttpErrorResponse} from '../../../../models/http';
 
@@ -86,10 +86,7 @@ export class OpenIdService implements Service {
         errorMessage = error.data?.error_description ?? 'unknown error';
       }
 
-      const notification = Notification.error('openid.errors.cannot_refresh_token')
-        .withTitle('openid.errors.title')
-        .withParameters({error: errorMessage, [NotificationParam.SHOULD_TOAST]: true});
-      notify(notification);
+      notify(Notification.error(OpenIdCodes.TOKEN_REFRESH_FAILED).withDetails({error: errorMessage}));
 
       this.softLogout();
       void service(EventService).emit(new LoggedOut());
@@ -274,10 +271,10 @@ export class OpenIdService implements Service {
     } catch (e) {
       this.logger.error('OpenID: Cannot retrieve token after login', {error: e});
 
-      const notification = Notification.error('openid.errors.cannot_retrieve_token')
-        .withTitle('openid.errors.title')
-        .withParameters({error: e instanceof Error ? e.message : String(e), [NotificationParam.SHOULD_TOAST]: true});
-      notify(notification);
+      notify(
+        Notification.error(OpenIdCodes.TOKEN_RETRIEVAL_FAILED)
+          .withDetails({error: e instanceof Error ? e.message : String(e)})
+      );
 
       throw new OpenIdError('Cannot retrieve token after login');
     }

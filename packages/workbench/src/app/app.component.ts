@@ -17,7 +17,6 @@ import {
   ViewRestriction,
   WindowService,
 } from '@ontotext/workbench-api';
-import {NotificationProviderService} from './services/notification/notification-provider.service';
 import {YasguiComponentUtil} from './components/yasgui-component-facade/yasgui-component-util';
 import {WorkbenchRouteData} from './models/route/workbench-route';
 
@@ -38,7 +37,6 @@ export class AppComponent implements OnInit, OnDestroy {
   private readonly eventService = service(EventService);
   private readonly subscriptions = new Subscription();
   private readonly appLifecyleService = service(ApplicationLifecycleContextService);
-  private readonly notificationProviderService = inject(NotificationProviderService);
 
   private isFirstRepoChangeEvent = true;
   private isRepositorySyncPending = false;
@@ -60,7 +58,6 @@ export class AppComponent implements OnInit, OnDestroy {
   private updateGuideServices() {
     const guidesApi = service(GuideApi);
     guidesApi.YasguiComponentUtil = YasguiComponentUtil;
-    guidesApi.toastr = this.notificationProviderService;
   }
 
   ngOnDestroy(): void {

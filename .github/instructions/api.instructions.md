@@ -9,6 +9,8 @@ Source of truth: `docs/conventions/` (architecture, api-domain-layer, typescript
 
 ## Boundaries
 - `packages/api` knows nothing about UI: no view URLs, UI event names, component types or translated text.
+  Exception: the texts of the notification codes it raises, `notifications.<topic>.<code>` in its
+  `src/assets/i18n`. See `docs/conventions/notifications.md`.
 - Registries and generic base classes don't list their concrete entries; entries register from outside.
 - Browser globals (`window`, `location`, `crypto`) only through `WindowService`.
 - Never `new` a service or a class with logic; use `service()` and resolve collaborators once, as fields.

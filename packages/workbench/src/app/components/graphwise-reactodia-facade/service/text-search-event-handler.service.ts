@@ -1,14 +1,14 @@
-import {Injectable} from '@angular/core';
-import {translate} from '@jsverse/transloco';
+import {inject, Injectable} from '@angular/core';
 import {EventType} from 'graphwise-reactodia';
 import {
   AutocompleteContextService,
   GraphNavigatorContextService,
-  navigateTo,
-  OntoToastrService,
+  GraphNavigatorCodes,
+  Notification,
   service
 } from '@ontotext/workbench-api';
 import {GraphwiseReactodiaEventHandler} from '../models/graphwise-reactodia-event-handler';
+import {NotificationProviderService} from '../../../services/notification/notification-provider.service';
 
 const AUTOCOMPLETE_NAMESPACE = 'http://www.ontotext.com/plugins/autocomplete#';
 
@@ -19,7 +19,7 @@ const AUTOCOMPLETE_NAMESPACE = 'http://www.ontotext.com/plugins/autocomplete#';
 export class TextSearchEventHandler implements GraphwiseReactodiaEventHandler<EventType.TEXT_SEARCH> {
   private readonly autocompleteContextService = service(AutocompleteContextService);
   private readonly graphNavigatorContextService = service(GraphNavigatorContextService);
-  private readonly ontoToastrService = service(OntoToastrService);
+  private readonly notificationProviderService = inject(NotificationProviderService);
 
   canHandle(type: EventType): boolean {
     return type === EventType.TEXT_SEARCH;
@@ -33,11 +33,7 @@ export class TextSearchEventHandler implements GraphwiseReactodiaEventHandler<Ev
       return;
     }
     this.graphNavigatorContextService.updateAutocompleteWarned(true);
-    const message = translate('graph_navigator.warnings.autocomplete_is_off');
-    this.ontoToastrService.warning(`<a class="no-underline" style="font-weight: 500">${message}</a>`, {
-      onClick: navigateTo('autocomplete'),
-      removeOnClick: true
-    });
+    this.notificationProviderService.notify(Notification.warning(GraphNavigatorCodes.AUTOCOMPLETE_OFF).withLink('autocomplete'));
   }
 
   /**

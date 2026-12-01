@@ -214,16 +214,6 @@
       "dont-show-again": "Ne pas démarrer automatiquement"
     }
   },
-  "openid": {
-    "errors": {
-      "title": "Échec de l'authentification OpenID",
-      "unknown_flow": "Flux d'authentification inconnu: {{authFlow}}",
-      "invalid_pkce_state": "État PKCE invalide",
-      "cannot_retrieve_token": "Impossible de récupérer le jeton après la connexion: {{error}}",
-      "cannot_refresh_token": "Impossible de rafraîchir le jeton OpenID: {{error}}",
-      "user_no_access": "L'utilisateur n'a pas accès à GraphDB"
-    }
-  },
   "graph_explore_split_button": {
     "buttons": {
       "explore_visual_graph": {
@@ -238,6 +228,12 @@
       "missing_graph_configuration": "Aucune configuration avancée du graphe.",
       "create_graph_configuration": "En créer une",
       "create_graph_configuration_link": "ici"
+    }
+  },
+  "notifications": {
+    "fallback": "Notification sans texte. Sujet : {{topic}}, code : {{code}}.",
+    "autocomplete": {
+      "off": "L'autocomplétion est désactivée. Aller à Configuration -> Autocomplétion"
     }
   }
 }

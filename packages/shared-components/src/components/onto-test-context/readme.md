@@ -11,15 +11,15 @@ A component for managing test context in the application. Used only for testing
 
 ## Methods
 
-### `addNotification(notification: Notification) => Promise<void>`
+### `addNotification(data: TestNotification) => Promise<void>`
 
-Adds a notification to the application.
+Raises a notification.
 
 #### Parameters
 
-| Name           | Type           | Description                                                    |
-| -------------- | -------------- | -------------------------------------------------------------- |
-| `notification` | `Notification` | - The Notification object containing the notification details. |
+| Name   | Type               | Description                                                                    |
+| ------ | ------------------ | ------------------------------------------------------------------------------ |
+| `data` | `TestNotification` | - The severity, topic, code, parameters, details and link of the notification. |
 
 #### Returns
 
@@ -36,6 +36,23 @@ Opens a toast
 | Name    | Type           | Description       |
 | ------- | -------------- | ----------------- |
 | `toast` | `ToastMessage` | the toast to open |
+
+#### Returns
+
+Type: `Promise<void>`
+
+
+
+### `addTranslations(language: string, translations: TranslationBundle) => Promise<void>`
+
+Adds translations to the bundle of a language and applies the bundle.
+
+#### Parameters
+
+| Name           | Type                                                                | Description                                 |
+| -------------- | ------------------------------------------------------------------- | ------------------------------------------- |
+| `language`     | `string`                                                            | - The language code, such as `en`.          |
+| `translations` | `{ [key: string]: string \| TranslationBundle; language: string; }` | - The translations, merged into the bundle. |
 
 #### Returns
 
