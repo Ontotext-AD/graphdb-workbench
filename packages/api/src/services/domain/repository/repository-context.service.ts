@@ -38,7 +38,7 @@ export class RepositoryContextService extends ContextService<RepositoryContextFi
   updateSelectedRepository(repositoryReference?: RepositoryReference): Promise<void> {
     const storageService = service(RepositoryStorageService);
     const selectedRepository = this.findRepository(repositoryReference);
-    const canChangePromise = this.isSelectedAgain(selectedRepository)
+    const canChangePromise = isSameRepository(selectedRepository, this.getSelectedRepository())
       ? Promise.resolve(true)
       : this.validatePropertyChange(this.SELECTED_REPOSITORY, selectedRepository);
     return canChangePromise
@@ -107,16 +107,6 @@ export class RepositoryContextService extends ContextService<RepositoryContextFi
     return {
       [this.SELECTED_REPOSITORY]: this.deserializeRepository
     };
-  }
-
-  /**
-   * Whether the repository is the selected one: the same ID and location.
-   *
-   * @param [repository] - The repository to check.
-   * @returns `true` when the repository is already selected.
-   */
-  private isSelectedAgain(repository?: Repository): boolean {
-    return !!repository && isSameRepository(repository.toRepositoryReference(), this.getSelectedRepository()?.toRepositoryReference());
   }
 
   /**
