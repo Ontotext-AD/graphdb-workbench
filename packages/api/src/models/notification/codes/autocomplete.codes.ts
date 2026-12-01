@@ -19,4 +19,5 @@ export const AutocompleteCodes = registerNotificationCodes({
   IRI_INDEXING_TOGGLE_FAILED: notificationCode(NotificationTopic.AUTOCOMPLETE, 'iri-indexing-toggle-failed'),
   BUILD_FAILED: notificationCode(NotificationTopic.AUTOCOMPLETE, 'build-failed'),
   INTERRUPT_FAILED: notificationCode(NotificationTopic.AUTOCOMPLETE, 'interrupt-failed'),
+  LEGACY_OFF: notificationCode(NotificationTopic.AUTOCOMPLETE, 'legacy-off'),
 });
