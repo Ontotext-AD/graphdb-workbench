@@ -309,7 +309,8 @@
       "deleted-many": "Selected namespaces were deleted successfully.",
       "delete-failed": "Could not delete the namespace with prefix {{prefix}}.",
       "prefix-invalid": "Invalid prefix: {{prefix}}",
-      "namespace-missing": "Please provide namespace."
+      "namespace-missing": "Please provide namespace.",
+      "legacy-known-prefixes-add-failed": "Error! Could not add known prefixes"
     },
     "repositories": {
       "statements-count-failed": "Could not get repository size for: {{repositoryId}}",
@@ -356,7 +357,8 @@
       "ontop-properties-update-failed": "Could not save the database connection settings.",
       "ontop-properties-load-failed": "Could not load the database connection settings.",
       "ontop-drivers-load-failed": "Could not load the supported database drivers.",
-      "data-changed": "Repository data has changed. You can update the diagram by pressing the reload button."
+      "data-changed": "Repository data has changed. You can update the diagram by pressing the reload button.",
+      "legacy-statements-count-failed": "Could not get repository size for: {{repositoryId}}"
     },
     "locations": {
       "load-failed": "Error loading location",
@@ -631,7 +633,8 @@
       "disable-failed": "Could not disable autocomplete.",
       "iri-indexing-toggle-failed": "Could not change whether autocomplete indexes IRIs.",
       "build-failed": "Could not build the autocomplete index.",
-      "interrupt-failed": "Could not interrupt the autocomplete indexing."
+      "interrupt-failed": "Could not interrupt the autocomplete indexing.",
+      "legacy-off": "Autocomplete is OFF. Go to Setup -> Autocomplete"
     },
     "sparql-templates": {
       "list-load-failed": "Could not get SPARQL templates",
@@ -651,7 +654,9 @@
     "tracking": {
       "settings-load-failed": "Error getting settings",
       "settings-saved": "Settings have been saved",
-      "settings-save-failed": "Error saving settings"
+      "settings-save-failed": "Error saving settings",
+      "consent-apply-failed": "Could not load the license and apply the tracking consent.",
+      "cookie-consent-load-failed": "Could not load the cookie consent."
     },
     "saved-queries": {
       "list-load-failed": "Error! Could not get saved queries",
@@ -661,11 +666,25 @@
       "updated": "Query {{name}} was updated.",
       "save-failed": "Error! Cannot create saved query",
       "deleted": "Query {{name}} was deleted.",
-      "delete-failed": "Error! Cannot delete saved query"
+      "delete-failed": "Error! Cannot delete saved query",
+      "legacy-list-load-failed": "Error! Could not get saved queries",
+      "legacy-load-failed": "Could not get data for saved query: {{name}}",
+      "legacy-saved": "Saved query {{name}} was saved.",
+      "legacy-updated": "Saved query {{name}} was edited.",
+      "legacy-save-failed": "Error! Cannot create saved query",
+      "legacy-deleted": "Saved query: {{name}} was deleted.",
+      "legacy-delete-failed": "Error! Cannot delete saved query"
     },
     "sparql": {
       "results-download-failed": "Could not download the query results.",
-      "editor-message": "{{message}}"
+      "editor-message": "{{message}}",
+      "legacy-results-download-failed": "Could not download the query results.",
+      "legacy-editor-message": "{{message}}"
+    },
+    "resource-search": {
+      "previous-result-missing": "Could not find previous search element in menu!",
+      "legacy-input-empty": "Please fill the input field!",
+      "legacy-uri-invalid": "Invalid IRI"
     },
     "resources": {
       "details-load-failed": "Cannot get resource details",
@@ -675,7 +694,25 @@
     },
     "clipboard": {
       "url-copied": "URL copied successfully to clipboard.",
-      "copied": "Copied to clipboard"
+      "copied": "Copied to clipboard",
+      "query-copied": "Query copied successfully to clipboard.",
+      "copy-not-supported": "Your browser doesn't support \"copy\" operation.\nPress Ctrl-C / Cmd-C to copy URL manually.",
+      "legacy-url-copied": "URL copied successfully to clipboard."
+    },
+    "plugins": {
+      "list-load-failed": "Could not load the plugins.",
+      "toggle-failed": "Could not activate or deactivate the plugin {{plugin}}.",
+      "active-check-failed": "Could not check if plugin is active!",
+      "activate-failed": "Could not activate plugin!"
+    },
+    "query-monitoring": {
+      "abort-requested": "Abort request sent.",
+      "abort-failed": "Could not abort the query {{queryId}}."
+    },
+    "system-report": {
+      "info-load-failed": "Could not load the system information.",
+      "status-load-failed": "Could not load the status of the system report.",
+      "create-failed": "Could not create the system report."
     }
   }
 }

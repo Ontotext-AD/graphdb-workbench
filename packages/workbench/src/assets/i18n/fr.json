@@ -309,7 +309,8 @@
       "deleted-many": "Les espaces de noms sélectionnés ont été supprimés avec succès.",
       "delete-failed": "Impossible de supprimer l'espace de noms avec le préfixe {{prefix}}.",
       "prefix-invalid": "Préfixe invalide : {{prefix}}",
-      "namespace-missing": "S'il vous plaît fournir un espace de noms."
+      "namespace-missing": "S'il vous plaît fournir un espace de noms.",
+      "legacy-known-prefixes-add-failed": "Erreur! Impossible d'ajouter des préfixes connus"
     },
     "repositories": {
       "statements-count-failed": "Impossible de récupérer la taille du dépôt pour : {{repositoryId}}",
@@ -356,7 +357,8 @@
       "ontop-properties-update-failed": "Impossible d'enregistrer les paramètres de connexion à la base de données.",
       "ontop-properties-load-failed": "Impossible de charger les paramètres de connexion à la base de données.",
       "ontop-drivers-load-failed": "Impossible de charger les pilotes de base de données pris en charge.",
-      "data-changed": "Les données du dépôt ont changé. Vous pouvez mettre à jour le diagramme en appuyant sur le bouton de rechargement."
+      "data-changed": "Les données du dépôt ont changé. Vous pouvez mettre à jour le diagramme en appuyant sur le bouton de rechargement.",
+      "legacy-statements-count-failed": "Impossible de récupérer la taille du dépôt pour : {{repositoryId}}"
     },
     "locations": {
       "load-failed": "Erreur de chargement de l'emplacement",
@@ -631,7 +633,8 @@
       "disable-failed": "Impossible de désactiver l'autocomplétion.",
       "iri-indexing-toggle-failed": "Impossible de modifier si l'autocomplétion indexe les IRI.",
       "build-failed": "Impossible de construire l'index d'autocomplétion.",
-      "interrupt-failed": "Impossible d'interrompre l'indexation de l'autocomplétion."
+      "interrupt-failed": "Impossible d'interrompre l'indexation de l'autocomplétion.",
+      "legacy-off": "L'autocomplétion est désactivée. Aller à Configuration -> Autocomplétion"
     },
     "sparql-templates": {
       "list-load-failed": "Impossible de récupérer des modèles SPARQL",
@@ -651,7 +654,9 @@
     "tracking": {
       "settings-load-failed": "Erreur dans l'obtention des paramètres",
       "settings-saved": "Les paramètres ont été sauvegardés",
-      "settings-save-failed": "Erreur de sauvegarde des paramètres"
+      "settings-save-failed": "Erreur de sauvegarde des paramètres",
+      "consent-apply-failed": "Impossible de charger la licence et d'appliquer le consentement au suivi.",
+      "cookie-consent-load-failed": "Impossible de charger le consentement aux cookies."
     },
     "saved-queries": {
       "list-load-failed": "Erreur! Impossible de récupérer les requêtes sauvegardées",
@@ -661,11 +666,25 @@
       "updated": "La requête {{name}} a été mise à jour.",
       "save-failed": "Erreur! Impossible de créer la requête sauvegardée",
       "deleted": "La requête {{name}} a été supprimée.",
-      "delete-failed": "Erreur! Impossible de supprimer la requête sauvegardée"
+      "delete-failed": "Erreur! Impossible de supprimer la requête sauvegardée",
+      "legacy-list-load-failed": "Erreur ! Impossible de récupérer les requêtes sauvegardées",
+      "legacy-load-failed": "Impossible de récupérer des données pour la requête sauvegardée : {{name}}",
+      "legacy-saved": "La requête sauvegardée {{name}} a été sauvegardée.",
+      "legacy-updated": "La requête sauvegardée {{name}} a été modifiée.",
+      "legacy-save-failed": "Erreur ! Impossible de créer une requête sauvegardée",
+      "legacy-deleted": "La requête sauvegardée : {{name}} a été supprimée.",
+      "legacy-delete-failed": "Erreur ! Impossible de supprimer une requête sauvegardée"
     },
     "sparql": {
       "results-download-failed": "Impossible de télécharger les résultats de la requête.",
-      "editor-message": "{{message}}"
+      "editor-message": "{{message}}",
+      "legacy-results-download-failed": "Impossible de télécharger les résultats de la requête.",
+      "legacy-editor-message": "{{message}}"
+    },
+    "resource-search": {
+      "previous-result-missing": "Impossible de trouver l'élément de recherche précédent dans le menu!",
+      "legacy-input-empty": "S'il vous plaît remplir le champ de saisie!",
+      "legacy-uri-invalid": "IRI non valide"
     },
     "resources": {
       "details-load-failed": "Ne peut pas obtenir les détails des ressources",
@@ -675,7 +694,25 @@
     },
     "clipboard": {
       "url-copied": "URL copiée avec succès dans le presse-papiers.",
-      "copied": "Copié dans le presse-papier"
+      "copied": "Copié dans le presse-papier",
+      "query-copied": "Query copied successfully to clipboard.",
+      "copy-not-supported": "Votre navigateur ne prend pas en charge l'opération \"copier\".\nAppuyez sur Ctrl-C / Cmd-C pour copier l'URL manuellement.",
+      "legacy-url-copied": "L'URL a été copiée avec succès dans le presse-papiers."
+    },
+    "plugins": {
+      "list-load-failed": "Impossible de charger les plugins.",
+      "toggle-failed": "Impossible d'activer ou de désactiver le plugin {{plugin}}.",
+      "active-check-failed": "Impossible de vérifier si le plugin est actif !",
+      "activate-failed": "Impossible d'activer le plugin!"
+    },
+    "query-monitoring": {
+      "abort-requested": "Abandonner la demande envoyée.",
+      "abort-failed": "Impossible d'abandonner la requête {{queryId}}."
+    },
+    "system-report": {
+      "info-load-failed": "Impossible de charger les informations système.",
+      "status-load-failed": "Impossible de charger l'état du rapport système.",
+      "create-failed": "Impossible de créer le rapport système."
     }
   }
 }

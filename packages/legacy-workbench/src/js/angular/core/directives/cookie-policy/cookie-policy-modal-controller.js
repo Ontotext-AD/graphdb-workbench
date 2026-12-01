@@ -1,6 +1,6 @@
 import {ConsentTypes} from "../../../models/cookie-policy/cookie-consent";
 
-CookiePolicyModalController.$inject = ['$scope', '$translate', 'toastr', 'TrackingService', 'data'];
+CookiePolicyModalController.$inject = ['$scope', '$translate', 'TrackingService', 'data'];
 
 /**
  * Controller for managing cookie consent settings in a modal.
@@ -8,11 +8,10 @@ CookiePolicyModalController.$inject = ['$scope', '$translate', 'toastr', 'Tracki
  *
  * @param {Object} $scope - AngularJS scope for managing modal variables and functions.
  * @param {Object} $translate - Service for translating messages within the modal.
- * @param {Object} toastr - Service for displaying toast notifications.
  * @param {Object} TrackingService - Service responsible for tracking and managing consent data.
  * @param {Object} data - Passes data from parent.
  */
-export function CookiePolicyModalController($scope, $translate, toastr, TrackingService, data) {
+export function CookiePolicyModalController($scope, $translate, TrackingService, data) {
     let callCount = 0;
     // =========================
     // Public variables

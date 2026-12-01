@@ -3,12 +3,15 @@ import {
     AuthenticationService,
     AuthenticationStorageService,
     service,
+    notify,
+    Notification,
+    SystemReportCodes,
 } from '@ontotext/workbench-api';
 
-const adminInfoApp = angular.module('graphdb.framework.stats', ['toastr']);
+const adminInfoApp = angular.module('graphdb.framework.stats', []);
 
-adminInfoApp.controller('AdminInfoCtrl', ['$scope', '$http', 'toastr', '$timeout', '$jwtAuth', '$translate',
-    function($scope, $http, toastr, $timeout, $jwtAuth, $translate) {
+adminInfoApp.controller('AdminInfoCtrl', ['$scope', '$http', '$timeout', '$jwtAuth',
+    function($scope, $http, $timeout, $jwtAuth) {
         const authenticationService = service(AuthenticationService);
         const authenticationStorageService = service(AuthenticationStorageService);
 
@@ -17,8 +20,7 @@ adminInfoApp.controller('AdminInfoCtrl', ['$scope', '$http', 'toastr', '$timeout
                 $scope.info = data;
             })
             .error(function(data) {
-                const msg = getError(data);
-                toastr.error(msg, $translate.instant('common.error'));
+                notify(Notification.error(SystemReportCodes.INFO_LOAD_FAILED).withDetails({error: getError(data)}));
             });
 
 
@@ -36,8 +38,7 @@ adminInfoApp.controller('AdminInfoCtrl', ['$scope', '$http', 'toastr', '$timeout
                     }
                 })
                 .error(function(data) {
-                    const msg = getError(data);
-                    toastr.error(msg, $translate.instant('common.error'));
+                    notify(Notification.error(SystemReportCodes.STATUS_LOAD_FAILED).withDetails({error: getError(data)}));
                 });
         };
 
@@ -59,8 +60,7 @@ adminInfoApp.controller('AdminInfoCtrl', ['$scope', '$http', 'toastr', '$timeout
                     $timeout($scope.getReportStatus, 2000);
                 })
                 .error(function(data) {
-                    const msg = getError(data);
-                    toastr.error(msg, $translate.instant('common.error'));
+                    notify(Notification.error(SystemReportCodes.CREATE_FAILED).withDetails({error: getError(data)}));
                 });
         };
     }]);

@@ -3,6 +3,9 @@ import {NamespacesListModel} from "../../../models/namespaces/namespaces-list";
 import {
     AuthorizationService,
     service,
+    notify,
+    Notification,
+    NamespacesCodes,
 } from "@ontotext/workbench-api";
 
 const modules = ['graphdb.core.services.workbench-context', 'graphdb.framework.core.services.rdf4j.repositories'];
@@ -17,7 +20,6 @@ rdfResourceSearchDirective.$inject = [
     '$repositories',
     '$translate',
     '$jwtAuth',
-    'toastr',
     'WorkbenchContextService',
     'RDF4JRepositoriesService'];
 
@@ -28,7 +30,6 @@ function rdfResourceSearchDirective(
     $repositories,
     $translate,
     $jwtAuth,
-    toastr,
     WorkbenchContextService,
     RDF4JRepositoriesService) {
     return {
@@ -62,8 +63,11 @@ function rdfResourceSearchDirective(
                         $rootScope.$broadcast('rdfResourceSearchExpanded');
                     })
                     .catch((error) => {
-                        const msg = getError(error);
-                        toastr.error(msg, $translate.instant('error.getting.namespaces.for.repo'));
+                        notify(
+                            Notification.error(NamespacesCodes.LOAD_FAILED)
+                                .withParameters({repositoryId: $repositories.getActiveRepository()})
+                                .withDetails({error: getError(error)}),
+                        );
                     });
             };
 
