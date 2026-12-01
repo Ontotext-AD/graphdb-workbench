@@ -121,18 +121,7 @@
     "title": "Graph navigator",
     "helpInfo": "Explore RDF resources and their relationships visually. Start from selected resources or query results, expand connections, and save diagrams for later use.",
     "errors": {
-      "data-fetch": "Failed to load graph data.",
-      "missing-required-prop": "Cannot initialize the graph. A required setting is missing.",
-      "diagram-load": "Failed to load the diagram.",
-      "diagram-import": "Failed to import the diagram file.",
-      "local-diagram-read": "Failed to load the diagram from browser storage.",
-      "local-diagram-save": "Failed to save the diagram to browser storage.",
-      "unknown-ui-config": "The graph display settings have an unknown value, which is ignored.",
-      "graph_load_failed": "Failed to build the graph from the CONSTRUCT query.",
-      "default": "Something went wrong in Graph navigator."
-    },
-    "warnings": {
-      "autocomplete_is_off": "Autocomplete is OFF<br>Go to Setup -> Autocomplete"
+      "graph_load_failed": "Failed to build the graph from the CONSTRUCT query."
     },
     "confirmation": {
       "on_repository_change": {
@@ -296,6 +285,57 @@
       "invalid_repo_continue": "The repository \"{{repositoryId}}\" specified in the URL does not exist. You can continue with the current repository \"{{currentRepositoryId}}\" or select another repository.",
       "remote_location_repo_continue": "The repository \"{{repositoryId}}\" specified in the URL does not exist in current location. You can continue with the current repository \"{{currentRepositoryId}}\" or select it from the menu.",
       "change_active_repo": "Active repository will be changed to \"{{repositoryId}}\". Do you want to proceed?"
+    }
+  },
+  "notifications": {
+    "topics": {
+      "openid": "OpenID",
+      "authentication": "Authentication",
+      "namespaces": "Namespaces",
+      "repositories": "Repositories",
+      "locations": "Locations",
+      "import": "Import",
+      "export": "Export",
+      "graphs": "Graphs",
+      "visual-graph": "Visual graph",
+      "class-hierarchy": "Class hierarchy",
+      "class-relationships": "Class relationships",
+      "domain-range": "Domain-range graph",
+      "graph-navigator": "Graph navigator",
+      "cluster": "Cluster",
+      "security": "Security",
+      "users": "Users",
+      "acl": "Access control",
+      "ttyg": "Talk to Your Graph",
+      "graphql": "GraphQL",
+      "similarity": "Similarity",
+      "jdbc": "JDBC",
+      "connectors": "Connectors",
+      "rdf-rank": "RDF Rank",
+      "autocomplete": "Autocomplete",
+      "sparql-templates": "SPARQL templates",
+      "license": "License",
+      "tracking": "Statistics and cookies",
+      "saved-queries": "Saved queries",
+      "sparql": "SPARQL",
+      "resource-search": "Resource search",
+      "resources": "Resources",
+      "clipboard": "Clipboard",
+      "guides": "Guides",
+      "plugins": "Plugins",
+      "query-monitoring": "Query monitoring",
+      "system-report": "System report"
+    },
+    "graph-navigator": {
+      "required-setting-missing": "Cannot initialize the graph. A required setting is missing.",
+      "data-fetch-failed": "Failed to load graph data.",
+      "diagram-load-failed": "Failed to load the diagram.",
+      "diagram-import-failed": "Failed to import the diagram file.",
+      "local-diagram-read-failed": "Failed to load the diagram from browser storage.",
+      "local-diagram-save-failed": "Failed to save the diagram to browser storage.",
+      "autocomplete-off": "Autocomplete is OFF. Go to Setup -> Autocomplete",
+      "ui-config-unknown": "The graph display settings have an unknown value, which is ignored.",
+      "unexpected-error": "Something went wrong in Graph navigator."
     }
   }
 }

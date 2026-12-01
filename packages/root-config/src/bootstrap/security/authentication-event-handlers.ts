@@ -4,7 +4,8 @@ import {
   AuthenticationService,
   EventName,
   notify,
-  Notification, NotificationParam,
+  Notification,
+  AuthenticationCodes,
 } from '@ontotext/workbench-api';
 import {LoggerProvider} from '../../services/logger-provider';
 
@@ -27,12 +28,7 @@ export const registerAuthenticationEventHandlers = (): Promise<void> => {
       .catch((error) => LoggerProvider.logger.error('Could not sign out', error));
   });
   eventService.subscribe(EventName.LOGGED_OUT, () => {
-    notify(
-      Notification.success('logout.success')
-        .withParameters({
-          [NotificationParam.SHOULD_TOAST]: true,
-        }),
-    );
+    notify(Notification.success(AuthenticationCodes.SIGNED_OUT));
   });
   return Promise.resolve();
 };

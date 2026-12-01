@@ -121,18 +121,7 @@
     "title": "Navigateur de graphe",
     "helpInfo": "Explorez visuellement les ressources RDF et leurs relations. Partez de ressources sélectionnées ou de résultats de requête, développez les connexions et enregistrez les diagrammes pour une utilisation ultérieure.",
     "errors": {
-      "data-fetch": "Échec du chargement des données du graphe.",
-      "missing-required-prop": "Impossible d'initialiser le graphe. Un paramètre requis est manquant.",
-      "diagram-load": "Échec du chargement du diagramme.",
-      "diagram-import": "Échec de l'importation du fichier de diagramme.",
-      "local-diagram-read": "Échec du chargement du diagramme depuis le stockage du navigateur.",
-      "local-diagram-save": "Échec de l'enregistrement du diagramme dans le stockage du navigateur.",
-      "unknown-ui-config": "Les paramètres d'affichage du graphe contiennent une valeur inconnue, qui est ignorée.",
-      "graph_load_failed": "Échec de la construction du graphe à partir de la requête CONSTRUCT.",
-      "default": "Une erreur est survenue dans le Navigateur de graphe."
-    },
-    "warnings": {
-      "autocomplete_is_off": "L'autocomplétion est désactivée<br>Aller à Configuration -> Autocomplétion"
+      "graph_load_failed": "Échec de la construction du graphe à partir de la requête CONSTRUCT."
     },
     "confirmation": {
       "on_repository_change": {
@@ -296,6 +285,57 @@
       "invalid_repo_continue": "Le dépôt \"{{repositoryId}}\" spécifié dans l’URL n’existe pas. Vous pouvez continuer avec le dépôt actuel \"{{currentRepositoryId}}\" ou sélectionner un autre dépôt.",
       "remote_location_repo_continue": "Le dépôt \"{{repositoryId}}\" spécifié dans l’URL n’existe pas à l’emplacement actuel. Vous pouvez continuer avec le dépôt actuel \"{{currentRepositoryId}}\" ou le sélectionner dans le menu.",
       "change_active_repo": "Le dépôt actif sera remplacé par \"{{repositoryId}}\". Voulez-vous continuer?"
+    }
+  },
+  "notifications": {
+    "topics": {
+      "openid": "OpenID",
+      "authentication": "Authentification",
+      "namespaces": "Espaces de noms",
+      "repositories": "Dépôts",
+      "locations": "Emplacements",
+      "import": "Import",
+      "export": "Export",
+      "graphs": "Graphes",
+      "visual-graph": "Graphe visuel",
+      "class-hierarchy": "Hiérarchie des classes",
+      "class-relationships": "Relations entre classes",
+      "domain-range": "Graphe domaine-portée",
+      "graph-navigator": "Navigateur de graphe",
+      "cluster": "Cluster",
+      "security": "Sécurité",
+      "users": "Utilisateurs",
+      "acl": "Contrôle d'accès",
+      "ttyg": "Talk to Your Graph",
+      "graphql": "GraphQL",
+      "similarity": "Similarité",
+      "jdbc": "JDBC",
+      "connectors": "Connecteurs",
+      "rdf-rank": "RDF Rank",
+      "autocomplete": "Autocomplétion",
+      "sparql-templates": "Modèles SPARQL",
+      "license": "Licence",
+      "tracking": "Statistiques et cookies",
+      "saved-queries": "Requêtes enregistrées",
+      "sparql": "SPARQL",
+      "resource-search": "Recherche de ressources",
+      "resources": "Ressources",
+      "clipboard": "Presse-papiers",
+      "guides": "Guides",
+      "plugins": "Plugins",
+      "query-monitoring": "Suivi des requêtes",
+      "system-report": "Rapport système"
+    },
+    "graph-navigator": {
+      "required-setting-missing": "Impossible d'initialiser le graphe. Un paramètre requis est manquant.",
+      "data-fetch-failed": "Échec du chargement des données du graphe.",
+      "diagram-load-failed": "Échec du chargement du diagramme.",
+      "diagram-import-failed": "Échec de l'importation du fichier de diagramme.",
+      "local-diagram-read-failed": "Échec du chargement du diagramme depuis le stockage du navigateur.",
+      "local-diagram-save-failed": "Échec de l'enregistrement du diagramme dans le stockage du navigateur.",
+      "autocomplete-off": "L'autocomplétion est désactivée. Aller à Configuration -> Autocomplétion",
+      "ui-config-unknown": "Les paramètres d'affichage du graphe contiennent une valeur inconnue, qui est ignorée.",
+      "unexpected-error": "Une erreur est survenue dans le Navigateur de graphe."
     }
   }
 }

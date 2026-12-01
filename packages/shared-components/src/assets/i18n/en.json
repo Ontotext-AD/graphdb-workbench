@@ -214,16 +214,6 @@
       "dont-show-again": "Don't start automatically"
     }
   },
-  "openid": {
-    "errors": {
-      "title": "OpenID Authentication Failed",
-      "unknown_flow": "Unknown auth flow: {{authFlow}}",
-      "invalid_pkce_state": "Invalid PKCE state",
-      "cannot_retrieve_token": "Cannot retrieve token after login: {{error}}",
-      "cannot_refresh_token": "Could not refresh OpenID token: {{error}}",
-      "user_no_access": "User has no access to GraphDB"
-    }
-  },
   "graph_explore_split_button": {
     "buttons": {
       "explore_visual_graph": {
@@ -238,6 +228,12 @@
       "missing_graph_configuration": "No advanced graph configuration.",
       "create_graph_configuration": "Create one",
       "create_graph_configuration_link": "here"
+    }
+  },
+  "notifications": {
+    "fallback": "Notification without text. Topic: {{topic}}, code: {{code}}.",
+    "autocomplete": {
+      "off": "Autocomplete is OFF. Go to Setup -> Autocomplete"
     }
   }
 }

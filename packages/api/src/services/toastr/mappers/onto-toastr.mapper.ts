@@ -1,8 +1,6 @@
 import {NotificationType} from '../../../models/notification/notification-type';
 import {Notification} from '../../../models/notification';
 import {ToastMessage, ToastType} from '../../../models/toastr';
-import {TranslationParameter} from '../../../models/translation';
-import {NotificationParam} from '../../../models/notification/notification-param';
 import {ClassNotInitializableError} from '../../../error/class-not-initializable/class-not-initializable-error';
 
 const notificationToToastTypeMap: Record<NotificationType, ToastType> = {
@@ -22,31 +20,20 @@ export class OntoToastrMapper {
   }
 
   /**
-   * Maps OntoNotification to ToastMessage.
-   * @param notification - OntoNotification to be mapped.
+   * Maps a notification to a toast.
+   * @param notification - The notification to map.
+   * @param message - The translated text of the notification, as sanitised HTML.
+   * @returns The toast that shows the notification.
    */
-  static fromNotification(notification: Notification): ToastMessage {
+  static fromNotification(notification: Notification, message: string): ToastMessage {
     const type = this.notificationTypeToToastType(notification.type);
-    return new ToastMessage(type, notification.code, {
-      title: notification.title,
-      translationParams: this.toTranslationParams(notification.parameters)
+    return new ToastMessage(type, message, {
+      link: notification.link,
+      details: notification.details?.error
     });
   };
 
   private static notificationTypeToToastType(notificationType?: NotificationType): ToastType {
     return notificationType ? notificationToToastTypeMap[notificationType] : ToastType.INFO;
-  }
-
-  private static toTranslationParams(parameters?: Record<NotificationParam, unknown>): TranslationParameter[] {
-    if (!parameters) {
-      return [];
-    }
-
-    // convert the params to an array of TranslationParameter. All values are converted to string.
-    return Object.entries(parameters)
-      .map(([key, value]) => ({
-        key,
-        value: String(value)
-      }));
   }
 }

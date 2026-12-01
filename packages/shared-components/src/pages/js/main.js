@@ -36,6 +36,10 @@ const addNotification = (notification) => {
   testContext.addNotification(notification);
 };
 
+const addTranslations = (language, translations) => {
+  return testContext.addTranslations(language, translations);
+};
+
 const addToastr = (toastr) => {
   testContext.addToastr(toastr);
 };
