@@ -143,7 +143,7 @@ export class GraphNavigatorPageComponent implements OnInit, OnDestroy {
     return this.repositoryContextService.onSelectedRepositoryChanged((repository) => {
       const repositoryId = repository?.id;
       const repositoryReference = repository?.toRepositoryReference();
-      if (this.isSelectedAgain(repositoryReference)) {
+      if (this.isDiagramContextUnchanged(repositoryReference)) {
         return;
       }
       if (this.currentRepository()) {
@@ -171,7 +171,7 @@ export class GraphNavigatorPageComponent implements OnInit, OnDestroy {
    * @param repositoryReference The selected repository.
    * @returns `true` when the repository (the same ID and location) and the user of the diagram stay the same.
    */
-  private isSelectedAgain(repositoryReference?: RepositoryReference): boolean {
+  private isDiagramContextUnchanged(repositoryReference?: RepositoryReference): boolean {
     return !!repositoryReference && isSameRepository(repositoryReference, this.currentRepositoryReference()) && !this.isDiagramOfAnotherUser();
   }
 
