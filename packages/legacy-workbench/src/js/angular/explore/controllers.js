@@ -13,6 +13,11 @@ import {
     openInNewTab,
     SecurityContextService,
     service,
+    notify,
+    Notification,
+    NamespacesCodes,
+    ResourcesCodes,
+    ExportCodes,
 } from '@ontotext/workbench-api';
 import {ObjectUtils} from '../utils/object-utils';
 
@@ -26,7 +31,6 @@ const modules = [
     'ngCookies',
     'ngRoute',
     'ui.bootstrap',
-    'toastr',
     'graphdb.framework.core',
     'graphdb.framework.core.services.repositories',
     'graphdb.framework.explore.services',
@@ -43,7 +47,6 @@ angular
 ExploreCtrl.$inject = [
     '$scope',
     '$location',
-    'toastr',
     '$routeParams',
     '$repositories',
     '$uibModal',
@@ -59,7 +62,6 @@ ExploreCtrl.$inject = [
 function ExploreCtrl(
     $scope,
     $location,
-    toastr,
     $routeParams,
     $repositories,
     $uibModal,
@@ -176,7 +178,7 @@ WHERE {
                     $scope.resourceInfo.details.encodeURI = encodeURIComponent($scope.resourceInfo.details.uri);
                 }
             })
-            .error((data) => toastr.error($translate.instant('explore.error.resource.details', {data: getError(data)})));
+            .error((data) => notify(Notification.error(ResourcesCodes.DETAILS_LOAD_FAILED).withDetails({error: getError(data)})));
 
         $scope.exploreResource();
     };
@@ -237,7 +239,7 @@ WHERE {
                 }
             })
             .catch((error) => {
-                toastr.error(getError(error), $translate.instant('common.error'));
+                notify(Notification.error(ExportCodes.STATEMENTS_DOWNLOAD_FAILED).withDetails({error: getError(error)}));
             })
             .finally(() => {
                 toggleOntoLoader(false);
@@ -306,8 +308,7 @@ WHERE {
                     saveAs(file, 'statements' + format.extension);
                 }
             }).catch(function(data) {
-                const msg = getError(data);
-                toastr.error(msg, $translate.instant('common.error'));
+                notify(Notification.error(ExportCodes.STATEMENTS_DOWNLOAD_FAILED).withDetails({error: getError(data)}));
             });
     };
 
@@ -366,7 +367,11 @@ WHERE {
                 $scope.loadResource();
             })
             .catch((error) => {
-                toastr.error($translate.instant('get.namespaces.error.msg', {error: getError(error)}));
+                notify(
+                    Notification.error(NamespacesCodes.LOAD_FAILED)
+                        .withParameters({repositoryId: $repositories.getActiveRepository()})
+                        .withDetails({error: getError(error)}),
+                );
             });
     };
 
@@ -433,7 +438,7 @@ WHERE {
                 updateYasguiConfiguration({sparqlResponse: data});
             })
             .catch((error) => {
-                toastr.error($translate.instant('explore.error.resource', {data: getError(error)}));
+                notify(Notification.error(ResourcesCodes.LOAD_FAILED).withDetails({error: getError(error)}));
             })
             .finally(() => {
                 toggleOntoLoader(false);
@@ -468,9 +473,9 @@ WHERE {
     }));
 }
 
-EditResourceCtrl.$inject = ['$scope', '$http', '$location', 'toastr', '$repositories', '$uibModal', '$timeout', 'ClassInstanceDetailsService', 'StatementsService', 'RDF4JRepositoriesRestService', '$translate'];
+EditResourceCtrl.$inject = ['$scope', '$http', '$location', '$repositories', '$uibModal', '$timeout', 'ClassInstanceDetailsService', 'StatementsService', 'RDF4JRepositoriesRestService', '$translate'];
 
-function EditResourceCtrl($scope, $http, $location, toastr, $repositories, $uibModal, $timeout, ClassInstanceDetailsService, StatementsService, RDF4JRepositoriesRestService, $translate) {
+function EditResourceCtrl($scope, $http, $location, $repositories, $uibModal, $timeout, ClassInstanceDetailsService, StatementsService, RDF4JRepositoriesRestService, $translate) {
     $scope.uriParam = $location.search().uri;
     $scope.newRow = {
         subject: $scope.uriParam,
@@ -506,8 +511,11 @@ function EditResourceCtrl($scope, $http, $location, toastr, $repositories, $uibM
                 });
                 $scope.loader = false;
             }).error(function(data) {
-            const msg = getError(data);
-            toastr.error(msg, $translate.instant('common.error'));
+            notify(
+                Notification.warning(NamespacesCodes.LOAD_FAILED)
+                    .withParameters({repositoryId: $scope.activeRepository()})
+                    .withDetails({error: getError(data)}),
+            );
             $scope.loader = false;
         });
 
@@ -516,7 +524,7 @@ function EditResourceCtrl($scope, $http, $location, toastr, $repositories, $uibM
                 $scope.details = data;
                 $scope.details.encodeURI = encodeURIComponent($scope.details.uri);
             }).error(function(data) {
-            toastr.error($translate.instant('explore.error.resource.details', {data: getError(data)}));
+            notify(Notification.error(ResourcesCodes.DETAILS_LOAD_FAILED).withDetails({error: getError(data)}));
         });
 
         ClassInstanceDetailsService.getGraph($scope.uriParam)
@@ -630,7 +638,7 @@ function EditResourceCtrl($scope, $http, $location, toastr, $repositories, $uibM
             },
             data: StatementsService.transformToTrig($scope.statements),
         }).success(function() {
-            toastr.success($translate.instant('explore.resource.saved'));
+            notify(Notification.success(ResourcesCodes.SAVED).withParameters({resource: $scope.uriParam}));
             const timer = $timeout(function() {
                 $location.path('resource').search('uri', $scope.uriParam);
             }, 500);
@@ -638,7 +646,7 @@ function EditResourceCtrl($scope, $http, $location, toastr, $repositories, $uibM
                 $timeout.cancel(timer);
             });
         }).error(function(data) {
-            toastr.error(getError(data));
+            notify(Notification.error(ResourcesCodes.SAVE_FAILED).withParameters({resource: $scope.uriParam}).withDetails({error: getError(data)}));
         });
     }
 }

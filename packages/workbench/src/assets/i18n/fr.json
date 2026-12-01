@@ -355,13 +355,101 @@
       "ontop-file-update-failed": "Impossible d'enregistrer le fichier {{fileName}}.",
       "ontop-properties-update-failed": "Impossible d'enregistrer les paramètres de connexion à la base de données.",
       "ontop-properties-load-failed": "Impossible de charger les paramètres de connexion à la base de données.",
-      "ontop-drivers-load-failed": "Impossible de charger les pilotes de base de données pris en charge."
+      "ontop-drivers-load-failed": "Impossible de charger les pilotes de base de données pris en charge.",
+      "data-changed": "Les données du dépôt ont changé. Vous pouvez mettre à jour le diagramme en appuyant sur le bouton de rechargement."
     },
     "locations": {
       "load-failed": "Erreur de chargement de l'emplacement",
       "add-failed": "Impossible d'attacher l'emplacement {{location}}.",
       "edit-failed": "Impossible d'éditer l'emplacement {{location}}.",
       "delete-failed": "Impossible de détacher l'emplacement {{location}}."
+    },
+    "import": {
+      "stop-failed": "Impossible d'arrêter l'importation",
+      "default-settings-load-failed": "Impossible de récupérer les paramètres par défaut",
+      "files-load-failed": "Impossible de récupérer des fichiers",
+      "status-clear-failed": "Impossible d'effacer le statut",
+      "upload-limit-load-failed": "Impossible de charger la taille maximale des fichiers à téléverser.",
+      "server-files-import-failed": "Impossible d'envoyer le fichier à importer",
+      "file-not-found": "Aucun fichier de ce type; {{name}}",
+      "file-too-large": "Fichier {{name}} trop grand {{size}}. Utilisez l'importation de fichiers du serveur.",
+      "bzip2-not-supported": "Impossible de télécharger le fichier {{name}}. Les archives BZip2 ne sont pas prises en charge.",
+      "file-upload-failed": "Impossible de télécharger un fichier",
+      "upload-failed": "Échec du téléchargement du fichier.",
+      "text-import-failed": "Impossible d'envoyer des données pour l'importation",
+      "text-update-failed": "Impossible de mettre à jour le texte importé",
+      "url-import-failed": "Impossible d'envoyer l'url pour l'importation",
+      "graph-already-listed": "Ce graphe est déjà dans la liste."
+    },
+    "export": {
+      "download-failed": "Impossible d'exporter le graphe. Consultez les journaux de GraphDB pour plus de détails.",
+      "statements-download-failed": "Impossible de télécharger les déclarations."
+    },
+    "graphs": {
+      "list-load-failed": "Erreur dans l'obtention des graphes",
+      "repository-cleared": "Dépositaire effacé {{repositoryId}}",
+      "repository-clear-failed": "Échec de l'effacement du dépôt {{repositoryId}}",
+      "repository-clear-history-conflict": "Effacer toutes les déclarations du dépôt est incompatible avec l'histoire de la collecte",
+      "graph-cleared": "Effacé le {{graph}}",
+      "graphs-cleared": "Effacé les graphes sélectionnés",
+      "graph-clear-failed": "Impossible d'effacer le {{graph}}",
+      "list-truncated": "La liste est limitée à {{limit}} graphes pour optimiser les performances."
+    },
+    "visual-graph": {
+      "configs-load-failed": "Impossible de récupérer la configuration des graphes.",
+      "config-load-failed": "Impossible de charger la configuration {{name}}.",
+      "config-created": "Sauvegarde de la nouvelle configuration du graphe",
+      "config-create-failed": "Erreur ! Impossible de créer une configuration de graphe",
+      "config-saved": "Sauvegarde de la configuration du graphe",
+      "config-save-failed": "Erreur ! Impossible de sauvegarder la configuration du graphe",
+      "config-delete-failed": "Impossible d'effacer la configuration de graphe",
+      "config-samples-load-failed": "Impossible de récupérer la configuration des graphes. Vous ne pouvez pas voir d'exemples de valeurs",
+      "config-name-missing": "Veuillez fournir le nom de la configuration.",
+      "start-node-missing": "Veuillez sélectionner le nœud de départ.",
+      "start-query-missing": "Veuillez fournir la requête du graphe de départ.",
+      "query-invalid": "La requête n'est pas valide.",
+      "query-explain-not-supported": "Explain ne fonctionne qu'avec les requêtes SELECT, CONSTRUCT ou DESCRIBE.",
+      "query-update-not-allowed": "Impossible d'exécuter les mises à jour depuis cet éditeur.",
+      "graph-load-failed": "Impossible de charger le graphique visuel",
+      "query-graph-load-failed": "Impossible de charger le graphe visuel !",
+      "config-graph-load-failed": "Impossible de charger le graphe à partir de la configuration.",
+      "links-limit-invalid": "Limite de liens invalide. La plage de limites valables est de {{min}} à {{max}}",
+      "iri-required": "Saisissez un IRI absolu complet ou préfixé",
+      "tag-iri-required": "{{category}}: Saisissez un IRI absolu complet ou préfixé",
+      "iri-or-wildcard-required": "{{category}}: Saisissez un IRI absolu complet ou préfixé, se terminant éventuellement par *.",
+      "wildcard-not-allowed": "{{category}}: Les caractères génériques ne sont pas autorisés ici",
+      "wildcard-not-last": "{{category}}: Le caractère générique n'est autorisé que comme dernier caractère",
+      "node-links-limit-reached": "Le noeud a déjà atteint le nombre maximum de liens à afficher. Augmenter la limite pour voir plus de connexions et réessayer",
+      "node-no-new-links": "{{count}} connexions sont affichées pour ce noeud. Augmente le paramètre « Nombre maximal de liens » dans Configurer l’affichage pour en afficher davantage (si disponible).",
+      "node-expand-failed": "Erreur d'exploration du noeud",
+      "node-properties-load-failed": "Impossible de charger les propriétés du nœud.",
+      "saved-graphs-load-failed": "Erreur ! Impossible de récupérer les graphes enregistrés",
+      "saved-graph-open-failed": "Erreur ! Impossible d'ouvrir le graphe enregistré",
+      "saved-graph-saved": "Le graphe sauvegardé {{name}} a été enregistré.",
+      "saved-graph-save-failed": "Erreur ! Impossible de créer un graphe enregistré",
+      "saved-graph-edited": "Le graphe enregistré {{name}} a été modifié.",
+      "saved-graph-edit-failed": "Erreur ! Impossible de modifier le graphe enregistré",
+      "saved-graph-deleted": "Le graphe enregistré {{name}} a été supprimé.",
+      "saved-graph-delete-failed": "Erreur ! Impossible de supprimer un graphe enregistré"
+    },
+    "class-hierarchy": {
+      "load-failed": "La demande de hiérarchie de classes RDF a échoué !",
+      "animations-disabled": "Désactivation des animations pour plus de {{classLimit}} classes.",
+      "browser-slow": "Les performances de {{browser}} sont médiocres lorsque le nombre de classes dépasse {{classLimit}}. Veuillez envisager d'utiliser Chrome pour des performances optimales.",
+      "class-count-reduced": "Le nombre de classes est réduit à {{count}} pour un chargement initial plus rapide. Utilisez le curseur pour voir toutes les classes.",
+      "class-count-reduced-ie": "Le nombre de classes est réduit à {{count}} pour un chargement plus rapide dans IE. Si vous souhaitez de meilleures performances, changez de navigateur.",
+      "label-load-failed": "Erreur dans l'obtention de rdfs:label et rdfs:comment",
+      "instances-load-failed": "La demande d'instances de classe pour a échoué !"
+    },
+    "class-relationships": {
+      "load-failed": "Impossible de récupérer le nombre de dépendances",
+      "status-load-failed": "Impossible de récupérer le nombre de dépendances - statut !",
+      "calculation-failed": "Une erreur s'est produite lors du calcul des dépendances",
+      "force-count-failed": "Impossible de forcer le nombre de dépendances"
+    },
+    "domain-range": {
+      "load-failed": "La demande de {{name}} a échoué !",
+      "no-data": "Aucune donnée de domaine disponible pour '{{name}}'."
     },
     "graph-navigator": {
       "required-setting-missing": "Impossible d'initialiser le graphe. Un paramètre requis est manquant.",
@@ -395,8 +483,15 @@
       "results-download-failed": "Impossible de télécharger les résultats de la requête.",
       "editor-message": "{{message}}"
     },
+    "resources": {
+      "details-load-failed": "Ne peut pas obtenir les détails des ressources",
+      "load-failed": "Ne pouvait pas obtenir de ressources",
+      "saved": "Ressource sauvegardée",
+      "save-failed": "Impossible de sauvegarder la ressource {{resource}}."
+    },
     "clipboard": {
-      "url-copied": "URL copiée avec succès dans le presse-papiers."
+      "url-copied": "URL copiée avec succès dans le presse-papiers.",
+      "copied": "Copié dans le presse-papier"
     }
   }
 }

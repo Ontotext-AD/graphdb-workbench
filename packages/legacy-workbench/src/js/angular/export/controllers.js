@@ -13,12 +13,15 @@ import {
     AuthenticationStorageService,
     REPOSITORY_ID_PARAM,
     RdfVersionUtil,
+    notify,
+    Notification,
+    ExportCodes,
+    GraphsCodes,
 } from '@ontotext/workbench-api';
 
 const modules = [
     'ngCookies',
     'ui.bootstrap',
-    'toastr',
     'graphdb.framework.core.services.repositories',
     'graphdb.framework.core.services.jwtauth',
     'graphdb.workbench.utils.filetypes',
@@ -28,9 +31,9 @@ const modules = [
 const exportCtrl = angular.module('graphdb.framework.impex.export.controllers', modules);
 
 exportCtrl.controller('ExportCtrl',
-  ['$scope', '$http', '$location', '$timeout', 'ModalService', 'filterFilter', '$repositories', 'toastr', 'ExportRestService', 'RDF4JRepositoriesRestService',
+  ['$scope', '$http', '$location', '$timeout', 'ModalService', 'filterFilter', '$repositories', 'ExportRestService', 'RDF4JRepositoriesRestService',
       'FileTypes', '$translate', '$uibModal', 'RDF4JRepositoriesService',
-      function($scope, $http, $location, $timeout, ModalService, filterFilter, $repositories, toastr, ExportRestService, RDF4JRepositoriesRestService,
+      function($scope, $http, $location, $timeout, ModalService, filterFilter, $repositories, ExportRestService, RDF4JRepositoriesRestService,
         FileTypes, $translate, $uibModal, RDF4JRepositoriesService) {
             const authStorageService = service(AuthenticationStorageService);
 
@@ -136,7 +139,7 @@ exportCtrl.controller('ExportCtrl',
                         const msg = getError(data, status);
                         if (msg === 'There is no active location!') {
                             $repositories.setRepository('');
-                            toastr.error(msg, $translate.instant('common.error'));
+                            notify(Notification.error(GraphsCodes.LIST_LOAD_FAILED).withDetails({error: msg}));
                         }
                         $scope.loader = false;
                     });
@@ -169,7 +172,7 @@ exportCtrl.controller('ExportCtrl',
                 $timeout(function() {
                     if (!win.closed && win.location.href !== 'about:blank') {
                         win.close();
-                        toastr.error('Could not export graph. Check GraphDB logs for detailed reason.');
+                        notify(Notification.error(ExportCodes.DOWNLOAD_FAILED).withParameters({repositoryId: $repositories.getActiveRepository()}));
                     }
                 }, 100);
             };
@@ -198,11 +201,9 @@ exportCtrl.controller('ExportCtrl',
                         // data is received as blob
                         res.data.text()
                             .then((message) => {
-                                if (res.status === 431) {
-                                    toastr.error(res.statusText, $translate.instant('common.error'));
-                                } else {
-                                    toastr.error(message, $translate.instant('common.error'));
-                                }
+                                notify(Notification.error(ExportCodes.DOWNLOAD_FAILED)
+                                    .withParameters({repositoryId: repo.id})
+                                    .withDetails({error: res.status === 431 ? res.statusText : message}));
                             });
                     });
             }
@@ -250,11 +251,9 @@ exportCtrl.controller('ExportCtrl',
                       // data is received as blob
                       res.data.text()
                           .then((message) => {
-                              if (res.status === 431) {
-                                  toastr.error(res.statusText, $translate.instant('common.error'));
-                              } else {
-                                  toastr.error(message, $translate.instant('common.error'));
-                              }
+                              notify(Notification.error(ExportCodes.DOWNLOAD_FAILED)
+                                  .withParameters({repositoryId: $scope.getActiveRepository()})
+                                  .withDetails({error: res.status === 431 ? res.statusText : message}));
                           });
                   });
           };
@@ -434,16 +433,18 @@ exportCtrl.controller('ExportCtrl',
                             RDF4JRepositoriesRestService.addStatements($repositories.getActiveRepository(), 'update=CLEAR ALL')
                                 .then(function() {
                                     $scope.deleting['*'] = false;
-                                    toastr.success($translate.instant('export.cleared.repo', {repo: $repositories.getActiveRepository()}));
+                                    notify(Notification.success(GraphsCodes.REPOSITORY_CLEARED).withParameters({repositoryId: $repositories.getActiveRepository()}));
                                     $scope.getGraphs();
                                 }, function(err) {
                                     $scope.deleting['*'] = false;
                                     const errMsg = err.data;
                                     if (typeof errMsg === "string" && errMsg.indexOf("Clearing all statements in the " +
                                         "repository is incompatible with collecting history") > -1) {
-                                        toastr.error($translate.instant('export.clearing.statements.warning'));
+                                        notify(Notification.error(GraphsCodes.REPOSITORY_CLEAR_HISTORY_CONFLICT).withParameters({repositoryId: $repositories.getActiveRepository()}));
                                     } else {
-                                        toastr.error($translate.instant('export.cleared.repo.failed.msg', {repo: $repositories.getActiveRepository()}), err);
+                                        notify(Notification.error(GraphsCodes.REPOSITORY_CLEAR_FAILED)
+                                            .withParameters({repositoryId: $repositories.getActiveRepository()})
+                                            .withDetails({error: getError(err, err.status)}));
                                     }
                                 });
                         }, 100);
@@ -464,7 +465,7 @@ exportCtrl.controller('ExportCtrl',
                             RDF4JRepositoriesRestService.addStatements($repositories.getActiveRepository(), data)
                                 .then(function() {
                                     $scope.deleting[ctx] = false;
-                                    toastr.success($translate.instant('export.cleared.graph', {longName: longName}));
+                                    notify(Notification.success(GraphsCodes.GRAPH_CLEARED).withParameters({graph: longName}));
                                     $scope.getGraphs();
                                     $scope.exportFilter = '';
                                     $scope.filteredGraphs.length = 0;
@@ -472,7 +473,9 @@ exportCtrl.controller('ExportCtrl',
                                     $scope.changePageSize($scope.pageSize);
                                 }, function(err) {
                                     $scope.deleting[ctx] = false;
-                                    toastr.error($translate.instant('export.clear.graph.msg', {longName: longName}), getError(err, err.status));
+                                    notify(Notification.error(GraphsCodes.GRAPH_CLEAR_FAILED)
+                                        .withParameters({graph: longName})
+                                        .withDetails({error: getError(err, err.status)}));
                                 });
                         }, 100);
                     }, function() {
@@ -512,12 +515,14 @@ exportCtrl.controller('ExportCtrl',
                                             $scope.getGraphs();
                                             $scope.updateResults();
                                             $scope.changePageSize($scope.pageSize);
-                                            toastr.success($translate.instant('export.cleared.graph.msg'));
+                                            notify(Notification.success(GraphsCodes.GRAPHS_CLEARED));
                                             $scope.loader = false;
                                         }
                                     }, function(err) {
                                         const longName = $scope.graphsByValue[contextID].longName;
-                                        toastr.error($translate.instant('export.clear.graph.msg', {longName: longName}), getError(err, err.status));
+                                        notify(Notification.error(GraphsCodes.GRAPH_CLEAR_FAILED)
+                                            .withParameters({graph: longName})
+                                            .withDetails({error: getError(err, err.status)}));
                                         $scope.selectedAll = false;
                                     });
                             });

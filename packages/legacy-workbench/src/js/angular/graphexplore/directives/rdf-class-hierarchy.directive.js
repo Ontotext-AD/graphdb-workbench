@@ -5,7 +5,14 @@ import D3 from 'lib/common/d3-utils';
 import * as d3 from 'd3';
 import SVG from 'lib/common/svg-export';
 import 'angular/utils/local-storage-adapter';
-import {service, LicenseContextService} from '@ontotext/workbench-api';
+import {
+    service,
+    LicenseContextService,
+    notify,
+    Notification,
+    ClassHierarchyCodes,
+    RepositoriesCodes,
+} from '@ontotext/workbench-api';
 
 angular
     .module('graphdb.framework.graphexplore.directives.class', [
@@ -16,9 +23,9 @@ angular
     .constant("ROOT_OBJ_NAME", "RDF Class Hierarchy")
     .directive('rdfClassHierarchy', classHierarchyDirective);
 
-classHierarchyDirective.$inject = ['$rootScope', '$location', 'GraphDataRestService', '$window', '$timeout', '$repositories', 'toastr', 'ZOOM_DURATION', 'ROOT_OBJ_NAME', 'LocalStorageAdapter', 'LSKeys', '$translate'];
+classHierarchyDirective.$inject = ['$rootScope', '$location', 'GraphDataRestService', '$window', '$timeout', '$repositories', 'ZOOM_DURATION', 'ROOT_OBJ_NAME', 'LocalStorageAdapter', 'LSKeys', '$translate'];
 
-function classHierarchyDirective($rootScope, $location, GraphDataRestService, $window, $timeout, $repositories, toastr, ZOOM_DURATION, ROOT_OBJ_NAME, LocalStorageAdapter, LSKeys, $translate) {
+function classHierarchyDirective($rootScope, $location, GraphDataRestService, $window, $timeout, $repositories, ZOOM_DURATION, ROOT_OBJ_NAME, LocalStorageAdapter, LSKeys, $translate) {
     return {
         restrict: 'AE',
         template: '<div id="classChart"></div>',
@@ -123,10 +130,8 @@ function classHierarchyDirective($rootScope, $location, GraphDataRestService, $w
                 .success(function(response, status) {
                     $rootScope.loader = false;
                     if (status === 207) {
-                        toastr.warning(
-                            $translate.instant('graphexplore.update.diagram'),
-                            $translate.instant('graphexplore.repository.data.changed'),
-                        );
+                        notify(Notification.info(RepositoriesCodes.DATA_CHANGED)
+                            .withParameters({repositoryId: $repositories.getActiveRepository()}));
                     }
                     scope.classHierarchyData = response;
                     d3.select("#download-svg").on("mouseover", prepareForSVGImageExport);
@@ -134,12 +139,7 @@ function classHierarchyDirective($rootScope, $location, GraphDataRestService, $w
                 .error(function(response) {
                     $rootScope.loader = false;
                     $rootScope.hierarchyError = getError(response);
-                    toastr.error(
-                        $translate.instant('graphexplore.error.request.failed', {
-                            name: ROOT_OBJ_NAME,
-                            error: getError(response),
-                        }),
-                    );
+                    notify(Notification.error(ClassHierarchyCodes.LOAD_FAILED).withDetails({error: getError(response)}));
                 });
         }
 

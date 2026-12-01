@@ -13,7 +13,6 @@ import {HtmlUtil} from "../../utils/html-util";
 import {
     EventName,
     EventService,
-    OntoToastrService,
     ParentWindowMessageService,
     RepositoryContextService,
     SecurityContextService,
@@ -23,13 +22,17 @@ import {
     service,
     GuidesService,
     RuntimeConfigurationContextService,
+    notify,
+    Notification,
+    NamespacesCodes,
+    VisualGraphCodes,
+    ClipboardCodes,
 } from "@ontotext/workbench-api";
 import {VISGRAPH_OPERATION, VISGRAPH_OPERATION_TYPE} from '../constants';
 
 const modules = [
     'ui.scroll.jqlite',
     'ui.scroll',
-    'toastr',
     'ui.bootstrap',
     'ngTagsInput',
     'graphdb.framework.utils.localstorageadapter',
@@ -50,7 +53,6 @@ GraphsVisualizationsCtrl.$inject = [
     "$scope",
     "$rootScope",
     "$repositories",
-    "toastr",
     "$timeout",
     "ClassInstanceDetailsService",
     "$q",
@@ -77,7 +79,6 @@ function GraphsVisualizationsCtrl(
     $scope,
     $rootScope,
     $repositories,
-    toastr,
     $timeout,
     ClassInstanceDetailsService,
     $q,
@@ -101,7 +102,6 @@ function GraphsVisualizationsCtrl(
     const parentWindowMessageService = service(ParentWindowMessageService);
     const HIGHLIGHT_COLOR = 'var(--gw-focus-ring-color)';
     const guidesService = service(GuidesService);
-    const ontoToastrService = service(OntoToastrService);
     const runtimeConfigContextService = service(RuntimeConfigurationContextService);
     const eventService = service(EventService);
     // Multiplier to calculate the height of the labels element based on the font size.
@@ -382,7 +382,7 @@ function GraphsVisualizationsCtrl(
                     graphCallback();
                 }
             }).error(function(data) {
-            toastr.error(getError(data), $translate.instant('graphexplore.error.graph.configs.short.msg'));
+            notify(Notification.error(VisualGraphCodes.CONFIGS_LOAD_FAILED).withDetails({error: getError(data)}));
         });
     };
 
@@ -416,7 +416,9 @@ function GraphsVisualizationsCtrl(
                         $scope.getGraphConfigs();
                         $scope.refreshSavedGraphs();
                     }).error(function(data) {
-                    toastr.error(getError(data), $translate.instant('graphexplore.error.cannot.delete.config'));
+                    notify(Notification.error(VisualGraphCodes.CONFIG_DELETE_FAILED)
+                        .withParameters({name: config.name})
+                        .withDetails({error: getError(data)}));
                 });
             });
     };
@@ -450,8 +452,11 @@ function GraphsVisualizationsCtrl(
                 $scope.namespaces = repositoryNamespaces.namespaces;
             })
             .catch((error) => {
-                const msg = getError(error);
-                toastr.error(msg, $translate.instant('error.getting.namespaces.for.repo'));
+                notify(
+                    Notification.warning(NamespacesCodes.LOAD_FAILED)
+                        .withParameters({repositoryId: repository.id})
+                        .withDetails({error: getError(error)}),
+                );
             });
     };
 
@@ -648,10 +653,8 @@ function GraphsVisualizationsCtrl(
         const parsedLinkLimit = Number.parseInt(linksLimitParam, 10);
         if (Number.isNaN(parsedLinkLimit) || parsedLinkLimit < MIN_LINKS_LIMIT || parsedLinkLimit > MAX_LINKS_LIMIT) {
             // An invalid link limit was provided in the URL. Use the default value and update the url for consistency
-            toastr.error(
-                $translate.instant('visual.links.invalid.limit.tooltip', {MIN_LINKS_LIMIT, MAX_LINKS_LIMIT}),
-                $translate.instant('visual.links.invalid.limit.title'),
-            );
+            notify(Notification.error(VisualGraphCodes.LINKS_LIMIT_INVALID)
+                .withParameters({min: MIN_LINKS_LIMIT, max: MAX_LINKS_LIMIT}));
             $location.search('linksLimit', $scope.linksLimit.value);
             $location.state({skipOnPopState: true});
             return;
@@ -749,7 +752,7 @@ function GraphsVisualizationsCtrl(
                         expandNode(rootNode, true);
                     }).catch(function(err) {
                         $scope.loading = false;
-                        toastr.error(getError(err), $translate.instant('graphexplore.error.could.not.load.graph'));
+                        notify(Notification.error(VisualGraphCodes.GRAPH_LOAD_FAILED).withDetails({error: getError(err)}));
                     });
                 }
             });
@@ -765,8 +768,7 @@ function GraphsVisualizationsCtrl(
                     $scope.loadSavedGraph(data);
                 })
                 .error(function(data) {
-                    const msg = getError(data);
-                    toastr.error(msg, $translate.instant('graphexplore.error.could.not.open'));
+                    notify(Notification.error(VisualGraphCodes.SAVED_GRAPH_OPEN_FAILED).withDetails({error: getError(data)}));
                 });
         }
     };
@@ -787,7 +789,7 @@ function GraphsVisualizationsCtrl(
             initGraphFromResponse(response);
         }, function(response) {
             $scope.loading = false;
-            toastr.error(getError(response.data), $translate.instant('graphexplore.error.cannot.load.graph'));
+            notify(Notification.error(VisualGraphCodes.QUERY_GRAPH_LOAD_FAILED).withDetails({error: getError(response.data)}));
         });
     };
 
@@ -944,7 +946,9 @@ function GraphsVisualizationsCtrl(
                     successCallback();
                 })
                 .catch((data) => {
-                    toastr.error(getError(data), $translate.instant('graphexplore.error.could.not.load.config', {configId: configId}));
+                    notify(Notification.error(VisualGraphCodes.CONFIG_LOAD_FAILED)
+                        .withParameters({name: configId})
+                        .withDetails({error: getError(data)}));
                 });
         }
     };
@@ -965,7 +969,7 @@ function GraphsVisualizationsCtrl(
                     initGraphFromResponse(response);
                 }, function(data) {
                     $scope.loading = false;
-                    toastr.error(getError(data), $translate.instant('graphexplore.error.graph.load'));
+                    notify(Notification.error(VisualGraphCodes.CONFIG_GRAPH_LOAD_FAILED).withDetails({error: getError(data)}));
                 });
         }
     };
@@ -1441,7 +1445,7 @@ function GraphsVisualizationsCtrl(
 
     $scope.addedTag = function(tag) {
         if (tag.text.indexOf(':') < 0) {
-            toastr.warning($translate.instant('graphexplore.absolute.prefixed.iri'));
+            notify(Notification.error(VisualGraphCodes.IRI_REQUIRED));
             return null;
         }
         tag.text = expandPrefix(tag.text, $scope.namespaces);
@@ -1452,19 +1456,19 @@ function GraphsVisualizationsCtrl(
     $scope.validateTag = function(tag, category, wildcardOK) {
         if (tag.text.indexOf(':') < 0) {
             if (wildcardOK) {
-                toastr.warning($translate.instant('graphexplore.absolute.prefixed.iri.option'), category);
+                notify(Notification.error(VisualGraphCodes.IRI_OR_WILDCARD_REQUIRED).withParameters({category}));
             } else {
-                toastr.warning($translate.instant('graphexplore.absolute.prefixed.iri'), category);
+                notify(Notification.error(VisualGraphCodes.TAG_IRI_REQUIRED).withParameters({category}));
             }
             return false;
         }
         const wildcardPos = tag.text.indexOf('*');
         if (wildcardPos >= 0) {
             if (!wildcardOK) {
-                toastr.warning($translate.instant('graphexplore.wildcards.not.allowed'), category);
+                notify(Notification.error(VisualGraphCodes.WILDCARD_NOT_ALLOWED).withParameters({category}));
                 return false;
             } else if (wildcardPos < tag.text.length - 1) {
-                toastr.warning($translate.instant('graphexplore.wildcards.last.char'), category);
+                notify(Notification.error(VisualGraphCodes.WILDCARD_NOT_LAST).withParameters({category}));
                 return false;
             }
         }
@@ -1799,7 +1803,7 @@ function GraphsVisualizationsCtrl(
             if (shownLinks <= $scope.linksLimit.value) {
                 expandNode(d, false, parent);
             } else {
-                toastr.info($translate.instant('graphexplore.increase.limit'), $translate.instant('graphexplore.node.at.max'));
+                notify(Notification.info(VisualGraphCodes.NODE_LINKS_LIMIT_REACHED));
             }
             $scope.closeInfoPanel();
         };
@@ -2271,10 +2275,8 @@ function GraphsVisualizationsCtrl(
         if (newNodes.length === 0) {
             // All nodes from links minus 1 gives number of connections
             const connectionsCount = nodesFromLinks.length > 0 ? nodesFromLinks.length - 1 : 0;
-            if (isStartNode) {
-                toastr.info($translate.instant('graphexplore.error.node.connections', {count: connectionsCount}));
-            } else if (linksFound.length === 0) {
-                toastr.info($translate.instant('graphexplore.error.node.connections', {count: connectionsCount}));
+            if (isStartNode || linksFound.length === 0) {
+                notify(Notification.info(VisualGraphCodes.NODE_NO_NEW_LINKS).withParameters({count: connectionsCount}));
             }
 
             graph.addAndMatchLinks(linksFound);
@@ -2340,8 +2342,8 @@ function GraphsVisualizationsCtrl(
 
                 // Show unique error messages if any nodes failed
                 if (failedErrors.size > 0) {
-                    const msg = Array.from(failedErrors).join('\n ');
-                    toastr.error(msg, $translate.instant('graphexplore.error.exploring.node'));
+                    notify(Notification.error(VisualGraphCodes.NODE_EXPAND_FAILED)
+                        .withDetails({error: Array.from(failedErrors).join('\n ')}));
                 }
             }).finally(function() {
                 $scope.loading = false;
@@ -2373,8 +2375,7 @@ function GraphsVisualizationsCtrl(
         }).then(function(response) {
             renderGraphFromResponse(response, d, isStartNode);
         }, function(response) {
-            const msg = getError(response.data);
-            toastr.error(msg, $translate.instant('graphexplore.error.exploring.node'));
+            notify(Notification.error(VisualGraphCodes.NODE_EXPAND_FAILED).withDetails({error: getError(response.data)}));
             $scope.loading = false;
             loader.setLoadingState(false);
         });
@@ -2762,7 +2763,7 @@ function GraphsVisualizationsCtrl(
                 $timeout(() => $scope.adapterContainer.adapter.reload(), 500);
             }
         }, function(response) {
-            toastr.warning(getError(response.data), "Error");
+            notify(Notification.error(VisualGraphCodes.NODE_PROPERTIES_LOAD_FAILED).withDetails({error: getError(response.data)}));
         });
     }
 
@@ -2924,7 +2925,7 @@ function GraphsVisualizationsCtrl(
     };
 
     const showFeedback = () => {
-        ontoToastrService.success($translate.instant('common.messages.copied_to_clipboard'));
+        notify(Notification.success(ClipboardCodes.COPIED));
     };
 
     $scope.copyPredicateIri = function(event, iri) {
@@ -3295,14 +3296,15 @@ function GraphsVisualizationsCtrl(
                 $scope.lastSavedGraphId = headers()['x-saved-graph-id'];
                 $scope.shared = graph.shared;
                 $scope.refreshSavedGraphs();
-                toastr.success($translate.instant('graphexplore.saved.graph', {name: graph.name}));
+                notify(Notification.success(VisualGraphCodes.SAVED_GRAPH_SAVED).withParameters({name: graph.name}));
             })
             .error(function(data, status) {
                 if (status === 422) {
                     $scope.saveGraphModal('new', graph, true);
                 } else {
-                    const msg = getError(data);
-                    toastr.error(msg, $translate.instant('graphexplore.error.cannot.create.graph'));
+                    notify(Notification.error(VisualGraphCodes.SAVED_GRAPH_SAVE_FAILED)
+                        .withParameters({name: graph.name})
+                        .withDetails({error: getError(data)}));
                 }
             });
     }
@@ -3339,11 +3341,12 @@ function GraphsVisualizationsCtrl(
                 $scope.lastSavedGraphName = savedGraph.name;
                 $scope.shared = savedGraph.shared;
                 $scope.refreshSavedGraphs();
-                toastr.success($translate.instant('graphexplore.saved.graph.was.edited', {name: savedGraph.name}));
+                notify(Notification.success(VisualGraphCodes.SAVED_GRAPH_EDITED).withParameters({name: savedGraph.name}));
             })
             .error(function(data) {
-                const msg = getError(data);
-                toastr.error(msg, $translate.instant('graphexplore.error.cannot.edit'));
+                notify(Notification.error(VisualGraphCodes.SAVED_GRAPH_EDIT_FAILED)
+                    .withParameters({name: savedGraph.name})
+                    .withDetails({error: getError(data)}));
             });
     };
 
@@ -3397,8 +3400,7 @@ function GraphsVisualizationsCtrl(
                 $scope.savedGraphs = data;
             })
             .error(function(data) {
-                const msg = getError(data);
-                toastr.error(msg, $translate.instant('graphexplore.error.getting.saved.graphs'));
+                notify(Notification.error(VisualGraphCodes.SAVED_GRAPHS_LOAD_FAILED).withDetails({error: getError(data)}));
             });
     };
 
@@ -3441,11 +3443,12 @@ function GraphsVisualizationsCtrl(
         SavedGraphsRestService.deleteSavedGraph(savedGraph)
             .success(function() {
                 $scope.refreshSavedGraphs();
-                toastr.success($translate.instant('graphexplore.saved.graph.was.deleted', {name: savedGraph.name}));
+                notify(Notification.success(VisualGraphCodes.SAVED_GRAPH_DELETED).withParameters({name: savedGraph.name}));
             })
             .error(function(data) {
-                const msg = getError(data);
-                toastr.error(msg, $translate.instant('graphexplore.error.cannot.delete'));
+                notify(Notification.error(VisualGraphCodes.SAVED_GRAPH_DELETE_FAILED)
+                    .withParameters({name: savedGraph.name})
+                    .withDetails({error: getError(data)}));
             });
     }
 
