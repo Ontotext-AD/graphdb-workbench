@@ -20,7 +20,11 @@ export class HeaderSteps {
             .click({force: true});
     }
 
+    static getLoginButton() {
+        return HeaderSteps.getHeader().getByTestId('onto-user-login-btn');
+    }
+
     static login() {
-        this.getHeader().find('.onto-user-login').click();
+        HeaderSteps.getLoginButton().click();
     }
 }
