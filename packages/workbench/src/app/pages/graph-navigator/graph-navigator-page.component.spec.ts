@@ -6,6 +6,7 @@ import {mockResizeObserverForTesting} from '../../../testing-utils/resize-observ
 import {
   AuthenticatedUser,
   AuthorizationService,
+  EventService,
   GraphExploreLink,
   GraphExploreService,
   GraphNavigatorContextService,
@@ -14,6 +15,7 @@ import {
   GraphNavigatorSettingsError,
   GraphNavigatorSettingsUploadError,
   LanguageContextService,
+  Logout,
   OntoToastrService,
   Repository,
   RepositoryContextService,
@@ -122,6 +124,14 @@ describe('GraphNavigatorPageComponent', () => {
   const selectRepository = async (repository: Repository) => {
     await repositoryContextService.updateSelectedRepository(repository);
     fixture.detectChanges();
+  };
+
+  /**
+   * Loads the repositories again, as after a sign in or a sign out: the selected repository comes with the rights of the
+   * new user, so it differs from the one selected before.
+   */
+  const reloadRepositories = () => {
+    repositoryContextService.updateRepositoryList(new RepositoryList([new Repository({...REPOSITORY_A, writable: false}), REPOSITORY_B]));
   };
 
   const settle = async () => {
@@ -600,6 +610,50 @@ describe('GraphNavigatorPageComponent', () => {
       expect(getStoredDiagramRepositoryId()).toBe(REPOSITORY_B.id);
     });
 
+    it('should keep the diagram without asking when the same repository is selected again', async () => {
+      // GIVEN: the signed in user drew a diagram.
+      signIn('alice');
+      storeDiagram(REPOSITORY_A.id, 'alice');
+      fixture.detectChanges();
+      await selectRepository(REPOSITORY_A);
+      await settle();
+      getSettingsSpy.mockClear();
+
+      // WHEN: the same repository is selected again, as when the repositories are loaded again after a sign in.
+      reloadRepositories();
+      await selectRepository(REPOSITORY_A);
+      await settle();
+
+      // THEN: the user is not asked, and the diagram is kept and rendered.
+      expect(confirmSpy).not.toHaveBeenCalled();
+      expect(getStoredDiagram()).not.toBeNull();
+      expect(getFacade()).not.toBeNull();
+      // AND: the settings are not loaded again.
+      expect(getSettingsSpy).not.toHaveBeenCalled();
+    });
+
+    it('should ask before switching to a repository with the same ID at another location', async () => {
+      // GIVEN: the signed in user drew a diagram, and a remote location has a repository with the same ID.
+      const remoteRepositoryA = new Repository({...REPOSITORY_A, location: 'http://remote:7200'});
+      repositoryContextService.updateRepositoryList(new RepositoryList([REPOSITORY_A, remoteRepositoryA, REPOSITORY_B]));
+      signIn('alice');
+      storeDiagram(REPOSITORY_A.id, 'alice');
+      fixture.detectChanges();
+      await selectRepository(REPOSITORY_A);
+      await settle();
+      getSettingsSpy.mockClear();
+
+      // WHEN: the repository at the remote location is selected.
+      await selectRepository(remoteRepositoryA);
+      await settle();
+
+      // THEN: the user is asked, and the diagram is cleared.
+      expect(confirmSpy).toHaveBeenCalledTimes(1);
+      expect(getStoredDiagram()).toBeNull();
+      // AND: the settings of the remote repository are loaded.
+      expect(getSettingsSpy).toHaveBeenCalledWith(REPOSITORY_A.id);
+    });
+
     it('should keep the repository, the seed and the URL when the switch is rejected', async () => {
       // GIVEN: the diagram is seeded from the URL for the first repository.
       activatedRouteStub.snapshot.queryParams = {uri: 'urn:a'};
@@ -615,6 +669,159 @@ describe('GraphNavigatorPageComponent', () => {
       expect(navigateSpy).not.toHaveBeenCalled();
       expect(component.currentRepository()).toBe(REPOSITORY_A.id);
       expect(component.seedIris()).toEqual(['urn:a']);
+    });
+  });
+
+  describe('sign out', () => {
+    let hasFreeAccessSpy: jest.SpyInstance;
+
+    beforeEach(() => {
+      hasFreeAccessSpy = jest.spyOn(ServiceProvider.get(AuthorizationService), 'hasFreeAccess').mockReturnValue(true);
+    });
+
+    /**
+     * Opens the page in the first repository, signed in as alice, with the diagram she drew there stored.
+     */
+    const openWithDiagram = async () => {
+      signIn('alice');
+      storeDiagram(REPOSITORY_A.id, 'alice');
+      fixture.detectChanges();
+      await selectRepository(REPOSITORY_A);
+      await settle();
+      confirmSpy.mockClear();
+    };
+
+    /**
+     * @returns A Promise that resolves to `true` when the sign out is canceled.
+     */
+    const signOut = () => ServiceProvider.get(EventService).emit(new Logout());
+
+    it('should ask before signing out with free access when a diagram is drawn', async () => {
+      // GIVEN: free access is on and a diagram is drawn.
+      await openWithDiagram();
+
+      // WHEN: the user signs out.
+      await signOut();
+
+      // THEN: the user is asked first, because the page stays open for the free access user and the diagram is cleared.
+      expect(confirmSpy).toHaveBeenCalledTimes(1);
+      expect((confirmSpy.mock.calls[0][0] as ConfirmationConfig).header).toBe('Confirm sign out');
+    });
+
+    it('should cancel the sign out and keep the diagram when the user cancels', async () => {
+      // GIVEN: a diagram is drawn, and the user cancels the sign out to export it first.
+      await openWithDiagram();
+      confirmSpy.mockImplementation((config: ConfirmationConfig) => config.rejectHandler?.());
+
+      // WHEN: the user signs out.
+      const canceled = await signOut();
+
+      // THEN: the sign out is canceled and the diagram is kept.
+      expect(canceled).toBe(true);
+      expect(getStoredDiagram()).not.toBeNull();
+    });
+
+    it('should clear the diagram and sign out when the user confirms', async () => {
+      // GIVEN: a diagram is drawn, and the user confirms the sign out.
+      await openWithDiagram();
+
+      // WHEN: the user signs out.
+      const canceled = await signOut();
+
+      // THEN: the user is signed out and the diagram is removed.
+      expect(canceled).toBe(false);
+      expect(getStoredDiagram()).toBeNull();
+    });
+
+    it('should sign out without asking when nothing is drawn', async () => {
+      // GIVEN: the canvas is empty, so no diagram is stored.
+      await openWithDiagram();
+      localStorage.removeItem(DIAGRAM_KEY);
+
+      // WHEN: the user signs out.
+      const canceled = await signOut();
+
+      // THEN: the user is signed out without a question.
+      expect(confirmSpy).not.toHaveBeenCalled();
+      expect(canceled).toBe(false);
+    });
+
+    it('should sign out without asking and keep the diagram when free access is off', async () => {
+      // GIVEN: free access is off, so the sign out leaves the page and the diagram is restored at the next sign in.
+      hasFreeAccessSpy.mockReturnValue(false);
+      await openWithDiagram();
+
+      // WHEN: the user signs out.
+      const canceled = await signOut();
+
+      // THEN: the user is signed out without a question, and the diagram is kept.
+      expect(confirmSpy).not.toHaveBeenCalled();
+      expect(canceled).toBe(false);
+      expect(getStoredDiagram()).not.toBeNull();
+    });
+
+    it('should not ask about the repository change that follows the sign out', async () => {
+      // GIVEN: the user signed out, and the free access user is signed in.
+      await openWithDiagram();
+      await signOut();
+      signIn('');
+      confirmSpy.mockClear();
+
+      // WHEN: the repository is selected again for the free access user.
+      await selectRepository(REPOSITORY_B);
+      await settle();
+
+      // THEN: the user is not asked about the repository change, and the free access user gets an empty diagram.
+      expect(confirmSpy).not.toHaveBeenCalled();
+      expect(component.currentRepository()).toBe(REPOSITORY_B.id);
+      expect(getStoredDiagram()).toBeNull();
+      expect(getStoredDiagramUsername()).toBe('');
+    });
+
+    it('should not ask about the repository change that follows the sign out when nothing is drawn', async () => {
+      // GIVEN: the canvas is empty, and the user signed out without a question.
+      await openWithDiagram();
+      localStorage.removeItem(DIAGRAM_KEY);
+      await signOut();
+      signIn('');
+
+      // WHEN: the repository is selected again for the free access user.
+      await selectRepository(REPOSITORY_B);
+      await settle();
+
+      // THEN: the user is not asked about the repository change either.
+      expect(confirmSpy).not.toHaveBeenCalled();
+      expect(component.currentRepository()).toBe(REPOSITORY_B.id);
+    });
+
+    it('should clear the diagram when the same repository is selected again after the sign out', async () => {
+      // GIVEN: the user signed out, and the free access user is signed in.
+      await openWithDiagram();
+      await signOut();
+      signIn('');
+      confirmSpy.mockClear();
+
+      // WHEN: the same repository is selected again for the free access user, loaded with the rights of that user.
+      reloadRepositories();
+      await selectRepository(REPOSITORY_A);
+      await settle();
+
+      // THEN: the user is not asked, and the free access user gets an empty diagram.
+      expect(confirmSpy).not.toHaveBeenCalled();
+      expect(getStoredDiagram()).toBeNull();
+      expect(getStoredDiagramUsername()).toBe('');
+    });
+
+    it('should still ask about a repository change of the signed in user', async () => {
+      // GIVEN: free access is on, and the signed in user drew a diagram.
+      await openWithDiagram();
+
+      // WHEN: the user switches the repository.
+      await selectRepository(REPOSITORY_B);
+
+      // THEN: the user is asked, because the diagram is cleared.
+      expect(confirmSpy).toHaveBeenCalledTimes(1);
+      expect((confirmSpy.mock.calls[0][0] as ConfirmationConfig).header).toBe('Confirm selected repository change');
     });
   });
 
