@@ -8,6 +8,10 @@ import {
     RoutingUtil,
     NavigationContextService,
     navigate,
+    notify,
+    Notification,
+    LicenseCodes,
+    TrackingCodes,
 } from '@ontotext/workbench-api';
 
 angular
@@ -15,7 +19,6 @@ angular
         'ngCookies',
         'ui.bootstrap',
         'graphdb.framework.core.services.jwtauth',
-        'toastr',
     ])
     .controller('ActiveLocationSettingsCtrl', ActiveLocationSettingsCtrl)
     .controller('ValidateLicenseModalCtrl', ValidateLicenseModalCtrl)
@@ -23,9 +26,9 @@ angular
     .controller('RegisterLicenseCtrl', RegisterLicenseCtrl)
     .controller('LoaderSamplesCtrl', LoaderSamplesCtrl);
 
-ActiveLocationSettingsCtrl.$inject = ['$scope', 'toastr', '$uibModalInstance', 'LicenseRestService', '$translate'];
+ActiveLocationSettingsCtrl.$inject = ['$scope', '$uibModalInstance', 'LicenseRestService'];
 
-function ActiveLocationSettingsCtrl($scope, toastr, $uibModalInstance, LicenseRestService, $translate) {
+function ActiveLocationSettingsCtrl($scope, $uibModalInstance, LicenseRestService) {
     $scope.supportsStatistics = true;
     $scope.settings = {statistics: false};
     $scope.getSettings = getSettings;
@@ -39,8 +42,7 @@ function ActiveLocationSettingsCtrl($scope, toastr, $uibModalInstance, LicenseRe
             if (response.status === 404) {
                 $scope.supportsStatistics = false;
             } else {
-                const msg = getError(response.data);
-                toastr.error(msg, $translate.instant('error.getting.settings'));
+                notify(Notification.error(TrackingCodes.SETTINGS_LOAD_FAILED).withDetails({error: getError(response.data)}));
             }
         });
     }
@@ -51,10 +53,9 @@ function ActiveLocationSettingsCtrl($scope, toastr, $uibModalInstance, LicenseRe
         $scope.loader = true;
         LicenseRestService.toggleStatistics($scope.settings.statistics).then(function() {
             $uibModalInstance.close();
-            toastr.success($translate.instant('saving.settings.success'));
+            notify(Notification.success(TrackingCodes.SETTINGS_SAVED));
         }, function(response) {
-            const msg = getError(response.data);
-            toastr.error(msg, $translate.instant('saving.settings.error'));
+            notify(Notification.error(TrackingCodes.SETTINGS_SAVE_FAILED).withDetails({error: getError(response.data)}));
         });
     };
 
@@ -67,9 +68,9 @@ function ActiveLocationSettingsCtrl($scope, toastr, $uibModalInstance, LicenseRe
     };
 }
 
-LicenseCtrl.$inject = ['$scope', 'toastr', '$rootScope', 'ModalService', '$translate', 'TrackingService'];
+LicenseCtrl.$inject = ['$scope', '$rootScope', 'ModalService', '$translate', 'TrackingService'];
 
-function LicenseCtrl($scope, toastr, $rootScope, ModalService, $translate, TrackingService) {
+function LicenseCtrl($scope, $rootScope, ModalService, $translate, TrackingService) {
     // =========================
     // Private variables
     // =========================
@@ -91,8 +92,7 @@ function LicenseCtrl($scope, toastr, $rootScope, ModalService, $translate, Track
             .then(() => licenseService.updateLicenseStatus())
             .then(() => TrackingService.applyTrackingConsent())
             .catch((error) => {
-                const msg = getError(error.data, error.status);
-                toastr.error(msg, $translate.instant('common.error'));
+                notify(Notification.error(LicenseCodes.REMOVE_FAILED).withDetails({error: getError(error.data, error.status)}));
             });
     };
 
@@ -104,9 +104,9 @@ function LicenseCtrl($scope, toastr, $rootScope, ModalService, $translate, Track
     });
 }
 
-RegisterLicenseCtrl.$inject = ['$scope', '$location', '$uibModal', 'toastr', '$window', '$jwtAuth', '$translate'];
+RegisterLicenseCtrl.$inject = ['$scope', '$location', '$uibModal', '$window', '$jwtAuth'];
 
-function RegisterLicenseCtrl($scope, $location, $uibModal, toastr, $window, $jwtAuth, $translate) {
+function RegisterLicenseCtrl($scope, $location, $uibModal, $window, $jwtAuth) {
     // =========================
     // Private variables
     // =========================
@@ -141,7 +141,7 @@ function RegisterLicenseCtrl($scope, $location, $uibModal, toastr, $window, $jwt
                     validateAndActivateLicense(licenseCode);
                 })
                 .catch((() => {
-                    toastr.error($translate.instant('could.not.upload.file.error'));
+                    notify(Notification.error(LicenseCodes.FILE_READ_FAILED));
                 }));
         }
     });
@@ -164,11 +164,11 @@ function RegisterLicenseCtrl($scope, $location, $uibModal, toastr, $window, $jwt
                     // clear textarea on invalid license
                     textAreaSel.val('');
                     // show error
-                    toastr.error(license.message);
+                    notify(Notification.error(LicenseCodes.INVALID).withDetails({error: license.message}));
                 }
             })
             .catch(() => {
-                toastr.error($translate.instant('invalid.license'));
+                notify(Notification.error(LicenseCodes.INVALID));
             });
     };
 
@@ -207,11 +207,10 @@ function RegisterLicenseCtrl($scope, $location, $uibModal, toastr, $window, $jwt
                     navigate(previousRoute ?? './');
                 })
                 .catch((error) => {
-                    const msg = getError(error);
-                    toastr.error(msg, $translate.instant('license.register.error'));
+                    notify(Notification.error(LicenseCodes.REGISTER_FAILED).withDetails({error: getError(error)}));
                 });
         } else {
-            toastr.error($translate.instant('no.license.code.error'));
+            notify(Notification.error(LicenseCodes.CODE_MISSING));
         }
     }
 }

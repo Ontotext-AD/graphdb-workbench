@@ -28,11 +28,13 @@ import {ContinueChatRun} from "../../models/ttyg/chat-answer";
 import {ChatMessageModel} from "../../models/ttyg/chat-message";
 import {
     AuthorizationService,
+    Notification,
+    notify,
     service,
+    TtygCodes,
 } from '@ontotext/workbench-api';
 
 const modules = [
-    'toastr',
     'graphdb.framework.utils.localstorageadapter',
     'graphdb.framework.core.services.ttyg-service',
     'graphdb.framework.ttyg.services.ttygcontext',
@@ -61,12 +63,26 @@ TTYGViewCtrl.$inject = [
     '$translate',
     '$uibModal',
     '$repositories',
-    'toastr',
     'ModalService',
     'LocalStorageAdapter',
     'TTYGService',
     'TTYGContextService',
     'TTYGStorageService'];
+
+const LLM_API_KEY_PROPERTIES = ['graphdb.llm.api-key', 'graphdb.openai.api-key'];
+
+/**
+ * Raises the notification for a failed agents load: a missing LLM API key, or the general failure.
+ * The guide plugin `end-on-api-key-error` finds the missing key by the property name in the toast.
+ * @param {*} error
+ */
+const notifyAgentsLoadFailed = (error) => {
+    const message = getError(error);
+    const code = LLM_API_KEY_PROPERTIES.some((property) => message.includes(property))
+        ? TtygCodes.LLM_API_KEY_MISSING
+        : TtygCodes.AGENTS_LOAD_FAILED;
+    notify(Notification.error(code).withDetails({error: getError(error, 0, TTYG_ERROR_MSG_LENGTH)}));
+};
 
 function TTYGViewCtrl(
     $jwtAuth,
@@ -78,7 +94,6 @@ function TTYGViewCtrl(
     $translate,
     $uibModal,
     $repositories,
-    toastr,
     ModalService,
     LocalStorageAdapter,
     TTYGService,
@@ -290,7 +305,7 @@ function TTYGViewCtrl(
                 $uibModal.open(options).result.then(reloadAgents);
             })
             .catch((error) => {
-                toastr.error(getError(error, 0, TTYG_ERROR_MSG_LENGTH));
+                notify(Notification.error(TtygCodes.AGENT_DEFAULTS_LOAD_FAILED).withDetails({error: getError(error, 0, TTYG_ERROR_MSG_LENGTH)}));
             });
     };
 
@@ -337,7 +352,7 @@ function TTYGViewCtrl(
                     });
             })
             .catch((error) => {
-                toastr.error(getError(error, 0, TTYG_ERROR_MSG_LENGTH));
+                notify(Notification.error(TtygCodes.AGENT_DEFAULTS_LOAD_FAILED).withDetails({error: getError(error, 0, TTYG_ERROR_MSG_LENGTH)}));
             });
     };
 
@@ -378,7 +393,7 @@ function TTYGViewCtrl(
                     reloadAgents();
                 });
         }).catch((error) => {
-            toastr.error(getError(error, 0, TTYG_ERROR_MSG_LENGTH));
+            notify(Notification.error(TtygCodes.AGENT_DEFAULTS_LOAD_FAILED).withDetails({error: getError(error, 0, TTYG_ERROR_MSG_LENGTH)}));
         });
     };
 
@@ -393,7 +408,7 @@ function TTYGViewCtrl(
                 return TTYGContextService.updateChats(chats);
             })
             .catch((error) => {
-                toastr.error(getError(error, 0, TTYG_ERROR_MSG_LENGTH));
+                notify(Notification.error(TtygCodes.CHATS_LOAD_FAILED).withDetails({error: getError(error, 0, TTYG_ERROR_MSG_LENGTH)}));
                 setupChatListPanel(new ChatsListModel());
             })
             .finally(() => {
@@ -413,7 +428,7 @@ function TTYGViewCtrl(
                 return TTYGContextService.updateAgents(mapAgentListModelToAgentViewListModel(agents, authorizationService));
             })
             .catch((error) => {
-                toastr.error(getError(error, 0, TTYG_ERROR_MSG_LENGTH));
+                notifyAgentsLoadFailed(error);
             })
             .finally(() => {
                 $scope.loadingAgents = false;
@@ -432,7 +447,7 @@ function TTYGViewCtrl(
                 return TTYGContextService.updateAgents(mapAgentListModelToAgentViewListModel(agents, authorizationService));
             })
             .catch((error) => {
-                toastr.error(getError(error, 0, TTYG_ERROR_MSG_LENGTH));
+                notifyAgentsLoadFailed(error);
             })
             .finally(() => {
                 $scope.reloadingAgents = false;
@@ -461,7 +476,7 @@ function TTYGViewCtrl(
             TTYGContextService.emit(TTYGEventName.ASK_QUESTION, chatItem);
         }).catch((error) => {
                 TTYGContextService.emit(TTYGEventName.CREATE_CHAT_FAILURE, chatItem.chatId);
-                toastr.error(getError(error, 0, TTYG_ERROR_MSG_LENGTH));
+                notify(Notification.error(TtygCodes.CHAT_CREATE_FAILED).withDetails({error: getError(error, 0, TTYG_ERROR_MSG_LENGTH)}));
             });
     };
 
@@ -491,7 +506,7 @@ function TTYGViewCtrl(
             })
             .catch((error) => {
                 TTYGContextService.emit(TTYGEventName.ASK_QUESTION_FAILURE, chatItem.chatId);
-                toastr.error(getError(error, 0, TTYG_ERROR_MSG_LENGTH));
+                notify(Notification.error(TtygCodes.QUESTION_FAILED).withDetails({error: getError(error, 0, TTYG_ERROR_MSG_LENGTH)}));
             });
     };
 
@@ -511,8 +526,7 @@ function TTYGViewCtrl(
             .catch((error) => {
                 // TODO failure event
                 TTYGContextService.emit(TTYGEventName.ASK_QUESTION_FAILURE, continueData.chatId);
-                toastr.error(getError(error, 0, TTYG_ERROR_MSG_LENGTH));
-                toastr.error(getError(error, 0, TTYG_ERROR_MSG_LENGTH));
+                notify(Notification.error(TtygCodes.QUESTION_FAILED).withDetails({error: getError(error, 0, TTYG_ERROR_MSG_LENGTH)}));
             });
     };
 
@@ -580,9 +594,9 @@ function TTYGViewCtrl(
                 TTYGContextService.emit(TTYGEventName.RENAME_CHAT_SUCCESSFUL);
                 TTYGContextService.emit(TTYGEventName.LOAD_CHATS);
             })
-            .catch(() => {
+            .catch((error) => {
                 TTYGContextService.emit(TTYGEventName.RENAME_CHAT_FAILURE);
-                toastr.error($translate.instant('ttyg.chat.messages.rename_failure'));
+                notify(Notification.error(TtygCodes.CHAT_RENAME_FAILED).withParameters({chatName: chat.name}).withDetails({error: getError(error)}));
             });
     };
 
@@ -625,9 +639,9 @@ function TTYGViewCtrl(
                 chats.deleteChat(chat);
                 TTYGContextService.updateChats(chats);
             })
-            .catch(() => {
+            .catch((error) => {
                 TTYGContextService.emit(TTYGEventName.DELETE_CHAT_FAILURE);
-                toastr.error($translate.instant('ttyg.chat.messages.delete_failure'));
+                notify(Notification.error(TtygCodes.CHAT_DELETE_FAILED).withParameters({chatName: chat.name}).withDetails({error: getError(error)}));
             })
             .finally(() => TTYGContextService.emit(TTYGEventName.DELETING_CHAT, {chatId: chat.id, inProgress: false}));
     };
@@ -655,9 +669,9 @@ function TTYGViewCtrl(
                 saveAs(data, filename);
                 TTYGContextService.emit(TTYGEventName.CHAT_EXPORT_SUCCESSFUL, chat);
             })
-            .catch(() => {
+            .catch((error) => {
                 TTYGContextService.emit(TTYGEventName.CHAT_EXPORT_FAILURE);
-                toastr.error($translate.instant('ttyg.chat.messages.export_failure'));
+                notify(Notification.error(TtygCodes.CHAT_EXPORT_FAILED).withParameters({chatName: chat.name}).withDetails({error: getError(error)}));
             });
     };
 
@@ -686,7 +700,7 @@ function TTYGViewCtrl(
                 }
             })
             .catch((error) => {
-                toastr.error(getError(error, 0, TTYG_ERROR_MSG_LENGTH));
+                notify(Notification.error(TtygCodes.AGENT_DELETE_FAILED).withParameters({agentName: agent.name}).withDetails({error: getError(error, 0, TTYG_ERROR_MSG_LENGTH)}));
             })
             .finally(() => {
                 TTYGContextService.emit(TTYGEventName.DELETING_AGENT, {agentId: agent.id, inProgress: false});

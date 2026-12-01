@@ -1,6 +1,5 @@
 import 'angular/core/services/repositories.service';
 import 'angular/rest/monitoring.rest.service';
-import 'angular/utils/notifications';
 import 'angular/core/services';
 import 'angular/core/services/event-emitter-service';
 import {JdbcConfigurationInfo} from '../models/jdbc/jdbc-configuration-info';
@@ -9,29 +8,26 @@ import {JdbcConfigurationError} from '../models/jdbc/jdbc-configuration-error';
 import {RenderingMode} from '../models/ontotext-yasgui/rendering-mode';
 import {toJDBCColumns, updateColumn} from '../models/jdbc/jdbc-column';
 import {DISABLE_YASQE_BUTTONS_CONFIGURATION, YasguiComponentDirectiveUtil} from '../core/directives/yasgui-component/yasgui-component-directive.util';
-import {decodeHTML} from '../../../app';
-import {RepositoryContextService, service} from '@ontotext/workbench-api';
+import {JdbcCodes, notify, Notification, RepositoryContextService, service} from '@ontotext/workbench-api';
 import {LoggerProvider} from '../core/services/logger-provider';
 
 const modules = [
     'ui.bootstrap',
     'graphdb.framework.core.services.repositories',
     'graphdb.framework.rest.monitoring.service',
-    'toastr',
     'graphdb.framework.utils.event-emitter-service',
 ];
 
 angular.module('graphdb.framework.jdbc.controllers', modules, [
-    'graphdb.framework.utils.notifications',
 ])
     .controller('JdbcListCtrl', JdbcListCtrl)
     .controller('JdbcCreateCtrl', JdbcCreateCtrl);
 
-JdbcListCtrl.$inject = ['$scope', '$repositories', 'JdbcRestService', 'toastr', 'ModalService', '$translate'];
+JdbcListCtrl.$inject = ['$scope', '$repositories', 'JdbcRestService', 'ModalService', '$translate'];
 
 const logger = LoggerProvider.logger;
 
-function JdbcListCtrl($scope, $repositories, JdbcRestService, toastr, ModalService, $translate) {
+function JdbcListCtrl($scope, $repositories, JdbcRestService, ModalService, $translate) {
     $scope.getSqlConfigurations = function() {
         // Only do this if there is an active repo that isn't an Ontop or FedX repo.
         // Ontop and FedX repos don't support JDBC.
@@ -41,8 +37,7 @@ function JdbcListCtrl($scope, $repositories, JdbcRestService, toastr, ModalServi
             JdbcRestService.getJdbcConfigurations().success(function(data) {
                 $scope.jdbcConfigurations = data;
             }).error(function(data) {
-                const msg = getError(data);
-                toastr.error(msg, $translate.instant('jdbc.not.get.SQL.msg'));
+                notify(Notification.error(JdbcCodes.CONFIGS_LOAD_FAILED).withDetails({error: getError(data)}));
             });
         } else {
             $scope.jdbcConfigurations = [];
@@ -65,7 +60,7 @@ function JdbcListCtrl($scope, $repositories, JdbcRestService, toastr, ModalServi
                 JdbcRestService.deleteJdbcConfiguration(name).success(function() {
                     $scope.getSqlConfigurations();
                 }).error(function(e) {
-                    toastr.error(getError(e), $translate.instant('jdbc.not.delete.sql.msg'));
+                    notify(Notification.error(JdbcCodes.CONFIG_DELETE_FAILED).withParameters({name}).withDetails({error: getError(e)}));
                 });
             });
     };
@@ -76,7 +71,6 @@ JdbcCreateCtrl.$inject = [
     '$scope',
     '$rootScope',
     '$location',
-    'toastr',
     '$repositories',
     '$window',
     '$timeout',
@@ -94,7 +88,6 @@ function JdbcCreateCtrl(
     $scope,
     $rootScope,
     $location,
-    toastr,
     $repositories,
     $window,
     $timeout,
@@ -155,8 +148,9 @@ function JdbcCreateCtrl(
             .then(saveOrUpdate)
             .catch((error) => {
                 if (!(error instanceof JdbcConfigurationError)) {
-                    const msg = getError(error);
-                    toastr.error(msg, $translate.instant('jdbc.not.saved.configuration'));
+                    notify(Notification.error(JdbcCodes.CONFIG_SAVE_FAILED)
+                        .withParameters({name: $scope.jdbcConfigurationInfo.jdbcConfigurationName})
+                        .withDetails({error: getError(error)}));
                 }
             });
     };
@@ -179,7 +173,7 @@ function JdbcCreateCtrl(
                 let render = RenderingMode.YASGUI;
                 if (!hasResult) {
                     render = RenderingMode.YASQE;
-                    toastr.info($translate.instant('jdbc.table.definition'), $translate.instant('jdbc.preview.sql'));
+                    notify(Notification.info(JdbcCodes.PREVIEW_EMPTY));
                 }
                 updateYasguiConfiguration({
                     render,
@@ -189,7 +183,7 @@ function JdbcCreateCtrl(
             })
             .catch((error) => {
                 if (!(error instanceof JdbcConfigurationError)) {
-                    toastr.error(getError(error, 0, 100), $translate.instant('jdbc.not.show.preview'));
+                    notify(Notification.error(JdbcCodes.PREVIEW_FAILED).withDetails({error: getError(error, 0, 100)}));
                 } else {
                     if (error.jdbcConfigurationInfo && (error.jdbcConfigurationInfo.isColumnsEmpty || error.jdbcConfigurationInfo.hasUndefinedColumns)) {
                         getSuggestions();
@@ -242,7 +236,9 @@ function JdbcCreateCtrl(
                     notifyColumnTypeChanged(column.column_type, prevColumnType);
                 })
                 .catch((error) => {
-                    toastr.error(getError(error), $translate.instant('jdbc.not.suggest.column.type'));
+                    notify(Notification.error(JdbcCodes.COLUMN_TYPE_SUGGESTION_FAILED)
+                        .withParameters({column: columnName})
+                        .withDetails({error: getError(error)}));
                 });
         }
     };
@@ -312,13 +308,8 @@ function JdbcCreateCtrl(
     };
 
     const notifyColumnTypeChanged = (currentColumnType, prevColumnType) => {
-        if (currentColumnType === prevColumnType) {
-            toastr.info(decodeHTML($translate.instant('jdbc.same.suggested.sql.type', {type: currentColumnType})),
-                $translate.instant('jdbc.suggest.sql.type'), {allowHtml: true});
-        } else {
-            toastr.success(decodeHTML($translate.instant('jdbc.suggested.sql.type', {type: currentColumnType})),
-                $translate.instant('jdbc.suggest.sql.type'), {allowHtml: true});
-        }
+        const code = currentColumnType === prevColumnType ? JdbcCodes.COLUMN_TYPE_UNCHANGED : JdbcCodes.COLUMN_TYPE_SUGGESTED;
+        notify(Notification.success(code).withParameters({type: currentColumnType}));
     };
 
     const init = (prefixes, jdbcConfiguration = new JdbcConfigurationInfo()) => {
@@ -342,7 +333,7 @@ function JdbcCreateCtrl(
             .then(() => {
                 $scope.isDirty = false;
                 $scope.jdbcConfigurationInfo.isNewConfiguration = false;
-                toastr.success($translate.instant('jdbc.saved.configuration'));
+                notify(Notification.success(JdbcCodes.CONFIG_SAVED).withParameters({name: configuration.name}));
                 goBack();
             });
     };
@@ -357,7 +348,7 @@ function JdbcCreateCtrl(
             .then(() => {
                 $scope.isDirty = false;
                 $scope.jdbcConfigurationInfo.isNewConfiguration = false;
-                toastr.success($translate.instant('jdbc.configuration.updated'));
+                notify(Notification.success(JdbcCodes.CONFIG_UPDATED).withParameters({name: configuration.name}));
                 goBack();
             });
     };
@@ -430,7 +421,7 @@ function JdbcCreateCtrl(
     const validateColumns = (jdbcConfiguration) => {
         if (!jdbcConfiguration.columns || jdbcConfiguration.columns.length === 0) {
             jdbcConfiguration.isColumnsEmpty = true;
-            toastr.error($translate.instant('jdbc.warning.one.column.msg'));
+            notify(Notification.error(JdbcCodes.COLUMNS_MISSING));
             return Promise.reject(new JdbcConfigurationError('There are not defined columns.', jdbcConfiguration));
         }
         const unknownColumn = $scope.jdbcConfigurationInfo.columns && $scope.jdbcConfigurationInfo.columns
@@ -458,7 +449,7 @@ function JdbcCreateCtrl(
         return JdbcRestService.getColumnNames(jdbcConfigurationInfo.query)
             .then((response) => [jdbcConfigurationInfo, response.data])
             .catch(function(e) {
-                toastr.error(getError(e), $translate.instant('jdbc.not.suggest.column.names'));
+                notify(Notification.error(JdbcCodes.COLUMN_NAMES_SUGGESTION_FAILED).withDetails({error: getError(e)}));
             });
     };
 
@@ -470,7 +461,7 @@ function JdbcCreateCtrl(
                 $scope.setDirty();
                 return jdbcConfigurationInfo;
             }).catch(function(e) {
-                toastr.error(getError(e), $translate.instant('jdbc.not.suggest.column.types'));
+                notify(Notification.error(JdbcCodes.COLUMN_TYPES_SUGGESTION_FAILED).withDetails({error: getError(e)}));
             });
     };
 

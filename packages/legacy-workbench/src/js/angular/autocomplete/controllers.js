@@ -1,11 +1,17 @@
 import 'angular/rest/autocomplete.rest.service';
 import {mapNamespacesResponse} from "../rest/mappers/namespaces-mapper";
-import {decodeHTML} from "../../../app";
 import 'angular/core/directives/validate-url.directive';
-import {AutocompleteContextService, LicenseContextService, service} from "@ontotext/workbench-api";
+import {
+    AutocompleteContextService,
+    LicenseContextService,
+    service,
+    notify,
+    Notification,
+    NamespacesCodes,
+    AutocompleteCodes,
+} from "@ontotext/workbench-api";
 
 const modules = [
-    'toastr',
     'graphdb.framework.rest.autocomplete.service',
     'graphdb.framework.core.directives.validate-url'
 ];
@@ -18,7 +24,6 @@ angular
 AutocompleteCtrl.$inject = [
     '$scope',
     '$interval',
-    'toastr',
     '$repositories',
     '$uibModal',
     '$timeout',
@@ -31,7 +36,6 @@ AutocompleteCtrl.$inject = [
 function AutocompleteCtrl(
     $scope,
     $interval,
-    toastr,
     $repositories,
     $uibModal,
     $timeout,
@@ -66,7 +70,7 @@ function AutocompleteCtrl(
                 WorkbenchContextService.setAutocompleteEnabled(autocompleteEnabled);
             })
             .catch((error) => {
-                toastr.error(getError(error));
+                notify(Notification.error(AutocompleteCodes.STATUS_LOAD_FAILED).withDetails({error: getError(error)}));
             });
     };
 
@@ -75,7 +79,7 @@ function AutocompleteCtrl(
             .success(function (data) {
                 $scope.shouldIndexIRIs = data;
             }).error(function (data) {
-            toastr.error(getError(data));
+            notify(Notification.error(AutocompleteCodes.IRI_INDEXING_STATUS_LOAD_FAILED).withDetails({error: getError(data)}));
         });
     };
 
@@ -85,7 +89,7 @@ function AutocompleteCtrl(
                 $scope.indexStatus = data;
             })
             .error(function (data) {
-                toastr.error(getError(data));
+                notify(Notification.error(AutocompleteCodes.INDEX_STATUS_LOAD_FAILED).withDetails({error: getError(data)}));
             });
     };
 
@@ -94,7 +98,7 @@ function AutocompleteCtrl(
             .success(function (data) {
                 $scope.labelConfig = data;
             }).error(function (data) {
-            toastr.error(getError(data));
+            notify(Notification.error(AutocompleteCodes.LABEL_CONFIG_LOAD_FAILED).withDetails({error: getError(data)}));
         });
     };
 
@@ -110,20 +114,17 @@ function AutocompleteCtrl(
     }
 
     function showInvalidIriError(labelIri) {
-        const errorMessage = decodeHTML(
-            $translate.instant('not.valid.iri', { value: labelIri.toString() })
-        );
-        toastr.error(errorMessage);
+        notify(Notification.error(AutocompleteCodes.LABEL_IRI_INVALID).withParameters({value: labelIri.toString()}));
     }
 
-    function handleLabelConfigResponse(promise) {
+    function handleLabelConfigResponse(promise, labelIri) {
         promise
             .then(() => {
                 refreshLabelConfig();
                 refreshIndexStatus();
             })
             .catch((error) => {
-                toastr.error(getError(error));
+                notify(Notification.error(AutocompleteCodes.LABEL_CONFIG_SAVE_FAILED).withParameters({labelIri}).withDetails({error: getError(error)}));
             })
             .finally(() => {
                 $scope.setLoader(false);
@@ -135,7 +136,7 @@ function AutocompleteCtrl(
 
         if (validateAndNormalizeLabelIri(updatedLabel, $scope.namespaces)) {
             const response = AutocompleteService.addLabelConfig(updatedLabel);
-            handleLabelConfigResponse(response);
+            handleLabelConfigResponse(response, updatedLabel.labelIri);
         } else {
             showInvalidIriError(updatedLabel.labelIri);
             $scope.setLoader(false);
@@ -147,7 +148,7 @@ function AutocompleteCtrl(
 
         if (validateAndNormalizeLabelIri(updatedLabel, $scope.namespaces)) {
             const response = AutocompleteService.editLabelConfig(updatedLabel, originalLabel);
-            handleLabelConfigResponse(response);
+            handleLabelConfigResponse(response, updatedLabel.labelIri);
         } else {
             showInvalidIriError(updatedLabel.labelIri);
             $scope.setLoader(false);
@@ -162,7 +163,7 @@ function AutocompleteCtrl(
                 refreshLabelConfig();
                 refreshIndexStatus();
             }).error(function (data) {
-            toastr.error(getError(data));
+            notify(Notification.error(AutocompleteCodes.LABEL_CONFIG_REMOVE_FAILED).withParameters({labelIri: label.labelIri}).withDetails({error: getError(data)}));
         }).finally(function () {
             $scope.setLoader(false);
         });
@@ -187,7 +188,7 @@ function AutocompleteCtrl(
                     $scope.loading = false;
                 }
             }).error(function (data) {
-            toastr.error(getError(data));
+            notify(Notification.error(AutocompleteCodes.PLUGIN_CHECK_FAILED).withDetails({error: getError(data)}));
         }).finally(function () {
             $scope.setLoader(false);
         });
@@ -247,7 +248,8 @@ function AutocompleteCtrl(
                 refreshIndexStatus();
                 service(AutocompleteContextService).updateAutocompleteEnabled(newValue);
             }).error(function (data) {
-            toastr.error(getError(data));
+            const code = newValue ? AutocompleteCodes.ENABLE_FAILED : AutocompleteCodes.DISABLE_FAILED;
+            notify(Notification.error(code).withDetails({error: getError(data)}));
         }).finally(function () {
             $scope.setLoader(false);
         });
@@ -261,7 +263,7 @@ function AutocompleteCtrl(
                 refreshIndexIRIs();
                 refreshIndexStatus();
             }).error(function (data) {
-            toastr.error(getError(data));
+            notify(Notification.error(AutocompleteCodes.IRI_INDEXING_TOGGLE_FAILED).withDetails({error: getError(data)}));
         }).finally(function () {
             $scope.setLoader(false);
         });
@@ -274,7 +276,7 @@ function AutocompleteCtrl(
             .success(function () {
                 $scope.indexStatus = 'BUILDING';
             }).error(function (data) {
-            toastr.error(getError(data));
+            notify(Notification.error(AutocompleteCodes.BUILD_FAILED).withDetails({error: getError(data)}));
         }).finally(function () {
             $scope.setLoader(false);
         });
@@ -287,7 +289,7 @@ function AutocompleteCtrl(
             .success(function () {
                 refreshIndexStatus();
             }).error(function (data) {
-            toastr.error(getError(data));
+            notify(Notification.error(AutocompleteCodes.INTERRUPT_FAILED).withDetails({error: getError(data)}));
         }).finally(function () {
             $scope.setLoader(false);
         });
@@ -340,8 +342,11 @@ function AutocompleteCtrl(
                 $scope.namespaces = namespacesModel;
             })
             .catch((response) => {
-                const msg = getError(response);
-                toastr.error(msg, $translate.instant('error.getting.namespaces.for.repo'));
+                notify(
+                    Notification.warning(NamespacesCodes.LOAD_FAILED)
+                        .withParameters({repositoryId: $repositories.getActiveRepository()})
+                        .withDetails({error: getError(response)}),
+                );
             });
     };
 

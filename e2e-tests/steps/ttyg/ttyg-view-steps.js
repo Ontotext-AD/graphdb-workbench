@@ -1,4 +1,5 @@
 import {BaseSteps} from "../base-steps";
+import {ToasterSteps} from "../toaster-steps";
 
 export class TTYGViewSteps extends BaseSteps {
     static visit() {
@@ -30,7 +31,7 @@ export class TTYGViewSteps extends BaseSteps {
     }
 
     static getMissingApiKeyToastMessage() {
-        return cy.get('.toast.toast-error');
+        return ToasterSteps.getToast('error');
     }
 
     static getTtygViewContent() {
