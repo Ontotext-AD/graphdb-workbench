@@ -23,6 +23,10 @@ import {
     BroadcastService,
     BroadcastMessage,
     MessageType,
+    notify,
+    Notification,
+    RepositoriesCodes,
+    LocationsCodes,
 } from "@ontotext/workbench-api";
 
 const modules = [
@@ -30,15 +34,14 @@ const modules = [
     'graphdb.framework.rest.repositories.service',
     'graphdb.framework.rest.locations.service',
     'graphdb.framework.rest.license.service',
-    'toastr',
     'graphdb.framework.utils.event-emitter-service',
 ];
 
 const repositories = angular.module('graphdb.framework.core.services.repositories', modules);
 
-repositories.service('$repositories', ['toastr', '$rootScope', '$timeout', '$location', 'productInfo', '$jwtAuth',
+repositories.service('$repositories', ['$rootScope', '$timeout', '$location', 'productInfo', '$jwtAuth',
     'RepositoriesRestService', 'LocationsRestService', 'LicenseRestService', '$translate', '$q', 'EventEmitterService', 'RDF4JRepositoriesRestService',
-    function(toastr, $rootScope, $timeout, $location, productInfo, $jwtAuth,
+    function($rootScope, $timeout, $location, productInfo, $jwtAuth,
         RepositoriesRestService, LocationsRestService, LicenseRestService, $translate, $q, eventEmitterService, RDF4JRepositoriesRestService) {
         this.location = {uri: '', label: 'Local', local: true};
         this.locationError = '';
@@ -68,11 +71,11 @@ repositories.service('$repositories', ['toastr', '$rootScope', '$timeout', '$loc
                 that.setRepository('');
 
                 // notify user
+                const notification = Notification.error(LocationsCodes.LOAD_FAILED);
                 if (err.statusText) {
-                    toastr.error(err.statusText, $translate.instant('repositories.service.error.loading.location'));
-                } else {
-                    toastr.error($translate.instant('repositories.service.error.loading.location'));
+                    notification.withDetails({error: err.statusText});
                 }
+                notify(notification);
             }
         };
 
@@ -419,7 +422,7 @@ repositories.service('$repositories', ['toastr', '$rootScope', '$timeout', '$loc
 
         this.setDefaultRepository = function(repo) {
             if (!this.hasActiveLocation()) {
-                toastr.error($translate.instant('repositories.service.no.active.location'), $translate.instant('common.error'));
+                notify(Notification.error(RepositoriesCodes.ACTIVE_LOCATION_MISSING));
                 return;
             }
             const that = this;
@@ -429,8 +432,7 @@ repositories.service('$repositories', ['toastr', '$rootScope', '$timeout', '$loc
                     that.location.defaultRepository = repo;
                 })
                 .error(function(data) {
-                    const msg = getError(data);
-                    toastr.error(msg, $translate.instant('common.error'));
+                    notify(Notification.error(RepositoriesCodes.DEFAULT_SET_FAILED).withDetails({error: getError(data)}));
                 });
         };
 
@@ -447,8 +449,9 @@ repositories.service('$repositories', ['toastr', '$rootScope', '$timeout', '$loc
                     // Deleting a location removes its repositories from the list
                     broadcastService.sendMessage(new BroadcastMessage(MessageType.REPOSITORIES_UPDATED));
                 }).error(function(data) {
-                const msg = getError(data);
-                toastr.error(msg, $translate.instant('common.error'));
+                notify(Notification.error(LocationsCodes.DELETE_FAILED)
+                    .withParameters({location: uri})
+                    .withDetails({error: getError(data)}));
             });
         };
 
@@ -458,8 +461,9 @@ repositories.service('$repositories', ['toastr', '$rootScope', '$timeout', '$loc
                     that.init();
                     broadcastService.sendMessage(new BroadcastMessage(MessageType.REPOSITORIES_UPDATED));
                 }).error(function(data) {
-                    const msg = getError(data);
-                    toastr.error(msg, $translate.instant('common.error'));
+                    notify(Notification.error(RepositoriesCodes.DELETE_FAILED)
+                        .withParameters({repositoryId: repo.id})
+                        .withDetails({error: getError(data)}));
                 })
                 .finally(() => {
                     const activeRepo = that.getActiveRepositoryObject();
@@ -472,12 +476,13 @@ repositories.service('$repositories', ['toastr', '$rootScope', '$timeout', '$loc
         this.restartRepository = function(repository) {
             return RepositoriesRestService.restartRepository(repository)
                 .success(function() {
-                    toastr.success($translate.instant('repositories.service.restarting.repo', {repositoryId: repository.id}));
+                    notify(Notification.success(RepositoriesCodes.RESTARTING).withParameters({repositoryId: repository.id}));
                     // This provides immediate visual feedback by updating the status
                     that.initQuick();
                 }).error(function(data) {
-                const msg = getError(data);
-                toastr.error(msg, $translate.instant('common.error'));
+                notify(Notification.error(RepositoriesCodes.RESTART_FAILED)
+                    .withParameters({repositoryId: repository.id})
+                    .withDetails({error: getError(data)}));
             });
         };
 

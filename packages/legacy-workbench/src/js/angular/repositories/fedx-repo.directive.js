@@ -1,15 +1,18 @@
 import {
     service,
     AuthorizationService,
+    notify,
+    Notification,
+    RepositoriesCodes,
 } from '@ontotext/workbench-api';
 
 angular
     .module('graphdb.framework.repositories.fedx-repo.directive', [])
     .directive('fedxRepo', fedxRepoDirective);
 
-fedxRepoDirective.$inject = ['$uibModal', 'RepositoriesRestService', 'toastr', '$translate'];
+fedxRepoDirective.$inject = ['$uibModal', 'RepositoriesRestService', '$translate'];
 
-function fedxRepoDirective($uibModal, RepositoriesRestService, toastr, $translate) {
+function fedxRepoDirective($uibModal, RepositoriesRestService, $translate) {
     return {
         restrict: 'E',
         scope: true,
@@ -40,8 +43,7 @@ function fedxRepoDirective($uibModal, RepositoriesRestService, toastr, $translat
                     });
                     $scope.allAttachedRepos = _.cloneDeep(repos);
                 }).error(function(response) {
-                    const msg = getError(response);
-                    toastr.error(msg, $translate.instant('common.error'));
+                    notify(Notification.error(RepositoriesCodes.LIST_LOAD_FAILED).withDetails({error: getError(response)}));
                 });
         }
 
@@ -284,7 +286,7 @@ function fedxRepoDirective($uibModal, RepositoriesRestService, toastr, $translat
                 if (checkEditMode() && $scope.fedxMembers.some((el) => el.repositoryName === member.repositoryName
                     && el.repositoryServer === member.repositoryServer)) {
                     const resolvedName = $scope.resolveName(member);
-                    toastr.error($translate.instant('fedx.repo.already.added.member.error', {name: resolvedName}));
+                    notify(Notification.error(RepositoriesCodes.FEDX_MEMBER_DUPLICATE).withParameters({name: resolvedName}));
                     $scope.$uibModalInstance.close();
                     return;
                 }
@@ -302,7 +304,7 @@ function fedxRepoDirective($uibModal, RepositoriesRestService, toastr, $translat
 
                 if (checkEditMode() && $scope.fedxMembers.some((el) => el.endpoint === member.endpoint)) {
                     const resolvedName = $scope.resolveName(member);
-                    toastr.error($translate.instant('fedx.repo.already.added.sparql.endpoint.error', {name: resolvedName}));
+                    notify(Notification.error(RepositoriesCodes.FEDX_ENDPOINT_DUPLICATE).withParameters({name: resolvedName}));
                     $scope.$uibModalInstance.close();
                     return;
                 }
