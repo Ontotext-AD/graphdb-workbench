@@ -16,6 +16,7 @@ import {
   getPathName,
   RepositoryService,
   RepositorySizeInfo,
+  SecurityContextService,
 } from '@ontotext/workbench-api';
 import {NgClass} from '@angular/common';
 import {TableModule} from 'primeng/table';
@@ -61,6 +62,7 @@ const REPOSITORY_INFO_DELAY = 300;
 export class RepositoryPickerListComponent implements OnInit, OnDestroy {
   private readonly repositoryContextService = service(RepositoryContextService);
   private readonly licenseContextService = service(LicenseContextService);
+  private readonly securityContextService = service(SecurityContextService);
   private readonly authorizationService = service(AuthorizationService);
   private readonly repositoryService = service(RepositoryService);
 
@@ -130,16 +132,12 @@ export class RepositoryPickerListComponent implements OnInit, OnDestroy {
   private hideRepositoryInfoTimeout?: ReturnType<typeof setTimeout>;
 
   ngOnInit(): void {
-    this.vm.update((vm) => {
-      vm.repositoryList = this.getAllowedRepositories();
-      vm.license = this.licenseContextService.getLicenseSnapshot();
-      vm.canManageRepositories = this.authorizationService.isRepoManager();
-      return vm;
-    });
-
+    // The repositories, the license and the user's rights decide what is offered, so the view model is updated when any
+    // of them changes, e.g. after a logout with free access.
     this.subscriptions.addAll([
-      this.repositoryContextService.onRepositoryListChanged(
-        () => this.onRepositoryListChanged()),
+      this.repositoryContextService.onRepositoryListChanged(() => this.updateViewModel()),
+      this.licenseContextService.onLicenseChanged(() => this.updateViewModel()),
+      this.securityContextService.onAuthenticatedUserChanged(() => this.updateViewModel()),
     ]);
   }
 
@@ -328,14 +326,13 @@ export class RepositoryPickerListComponent implements OnInit, OnDestroy {
   }
 
   /**
-   * Returns the repositories accessible to the current user after applying
-   * the configured write-access, type, and permission restrictions.
-   *
-   * @returns The filtered collection of accessible repositories.
+   * Updates the view model with the allowed repositories, the license and whether the user can manage repositories.
    */
-  private onRepositoryListChanged(): void {
+  private updateViewModel(): void {
     this.vm.update((vm) => {
       vm.repositoryList = this.getAllowedRepositories();
+      vm.license = this.licenseContextService.getLicenseSnapshot();
+      vm.canManageRepositories = this.authorizationService.isRepoManager();
       return vm;
     });
   }
