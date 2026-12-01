@@ -140,6 +140,10 @@
         "title": "Confirmer le changement de dépôt sélectionné",
         "message": "<div class=\"alert alert-warning\">Le diagramme sera effacé. Pour en garder une copie, annulez et exportez-le d'abord avec « Exporter en JSON » dans le menu du diagramme.</div><div>Voulez-vous vraiment changer le dépôt sélectionné ?</div>"
       },
+      "on_logout": {
+        "title": "Confirmer la déconnexion",
+        "message": "<div class=\"alert alert-warning\">Le diagramme sera effacé. Pour en garder une copie, annulez et exportez-le d'abord avec « Exporter en JSON » dans le menu du diagramme.</div><div>Êtes-vous sûr de vouloir vous déconnecter ?</div>"
+      },
       "diagram_of_another_repository": {
         "title": "Diagramme d'un autre dépôt",
         "message": "<div class=\"alert alert-warning\">Le diagramme enregistré a été dessiné dans le dépôt <b>{{repositoryId}}</b>. Si vous le conservez, il est affiché avec les données du dépôt sélectionné.</div><div>Voulez-vous supprimer le diagramme ?</div>",
