@@ -78,7 +78,6 @@ const providers = [
     '$routeProvider',
     '$locationProvider',
     '$menuItemsProvider',
-    'toastrConfig',
     'localStorageServiceProvider',
     '$uibTooltipProvider',
     '$httpProvider',
@@ -97,7 +96,7 @@ const moduleDefinition = function(translations) {
     const productInfo = productInfoContextService.getProductInfo();
 
     workbench.config([...providers,
-        function($routeProvider, $locationProvider, $menuItemsProvider, toastrConfig, localStorageServiceProvider,
+        function($routeProvider, $locationProvider, $menuItemsProvider, localStorageServiceProvider,
                   $uibTooltipProvider, $httpProvider, $templateRequestProvider, $translateProvider, $languageServiceProvider, tagsInputConfigProvider) {
             tagsInputConfigProvider.setActiveInterpolation('tagsInput', {placeholder: true});
 
@@ -121,14 +120,6 @@ const moduleDefinition = function(translations) {
                 $translateProvider.preferredLanguage($languageServiceProvider.getDefaultLanguage());
             }
             $translateProvider.useSanitizeValueStrategy('escape');
-
-            // configure toastr
-            angular.extend(toastrConfig, {
-                timeOut: 5000,
-                positionClass: 'toast-bottom-right',
-                tapToDismiss: false,
-                extendedTimeOut: 5000,
-            });
 
             localStorageServiceProvider
                 .setStorageType('localStorage')
@@ -226,12 +217,10 @@ const moduleDefinition = function(translations) {
     workbench.constant('productInfo', productInfo);
 
     // we need to inject $jwtAuth here in order to init the service before everything else
-    workbench.run(['$rootScope', '$route', 'toastr', '$sce', '$translate', '$languageService', 'GuidesService',
-        function($rootScope, $route, toastr, $sce, $translate, $languageService, GuidesService) {
+    workbench.run(['$rootScope', '$route', '$sce', '$translate', '$languageService', 'GuidesService',
+        function($rootScope, $route, $sce, $translate, $languageService, GuidesService) {
             const routeChangeUnsubscribe = $rootScope.$on('$routeChangeSuccess', function() {
                 updateTitleAndHelpInfo();
-
-                toastr.clear();
             });
 
             const translateChangeUnsubscribe = $rootScope.$on('$translateChangeSuccess', function() {

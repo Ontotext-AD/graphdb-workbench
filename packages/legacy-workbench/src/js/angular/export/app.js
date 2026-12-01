@@ -7,7 +7,6 @@ import 'lib/FileSaver-patch';
 
 const modules = [
     'ui.bootstrap',
-    'toastr',
     'ngRoute',
     'ngCookies',
     'graphdb.framework.impex.export.controllers',

@@ -6,7 +6,6 @@ import 'angular/core/services/jwt-auth.service';
 import 'ng-tags-input/build/ng-tags-input.min';
 
 const modules = [
-    'toastr',
     'ui.bootstrap',
     'ngRoute',
     'graphdb.framework.security.controllers',
