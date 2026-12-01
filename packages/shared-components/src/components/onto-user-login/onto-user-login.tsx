@@ -18,7 +18,7 @@ export class OntoUserLogin {
   render() {
     return (
       <section class="onto-user-login">
-        <button onClick={this.navigateToLogin()}>
+        <button data-test="onto-user-login-btn" onClick={this.navigateToLogin()}>
           <i class="ri-arrow-right-circle-line"></i>
           <translate-label
             class="user-login-label label-base-regular"

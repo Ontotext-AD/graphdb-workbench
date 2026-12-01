@@ -1,6 +1,7 @@
 import {BaseSteps} from "./base-steps.js";
 
 const VIEW_URL = '/graph-navigator';
+const DIAGRAM_STORAGE_KEY = 'ontotext.gdb.graphNavigator.diagram';
 
 export class GraphNavigatorSteps extends BaseSteps {
 
@@ -155,6 +156,13 @@ export class GraphNavigatorSteps extends BaseSteps {
      */
     static keepDiagramOfAnotherRepository() {
         GraphNavigatorSteps.cancelDialog();
+    }
+
+    /**
+     * Waits until the diagram on the canvas is saved, which happens shortly after each change.
+     */
+    static verifyDiagramSaved() {
+        cy.window().its('localStorage').invoke('getItem', DIAGRAM_STORAGE_KEY).should('not.be.null');
     }
 
     static verifyFileDownloaded(fileName) {
