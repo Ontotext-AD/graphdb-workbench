@@ -1,7 +1,7 @@
 {
     "enabled": false,
     "authorities": [
-        "READ_REPO_configurations@http://localhost:7202"
+        "READ_REPO_test"
     ],
     "appSettings": {
         "DEFAULT_INFERENCE": true,
