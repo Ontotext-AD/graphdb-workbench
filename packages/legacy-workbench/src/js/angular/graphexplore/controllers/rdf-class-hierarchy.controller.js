@@ -1,6 +1,16 @@
 import 'angular/utils/local-storage-adapter';
 import {NumberUtils} from "../../utils/number-utils";
-import {service, LicenseContextService, REPOSITORY_ID_PARAM} from "@ontotext/workbench-api";
+import {
+    service,
+    LicenseContextService,
+    REPOSITORY_ID_PARAM,
+    notify,
+    Notification,
+    ClassHierarchyCodes,
+    DomainRangeCodes,
+    GraphsCodes,
+    RepositoriesCodes,
+} from "@ontotext/workbench-api";
 
 const modules = [
     'pageslide-directive',
@@ -9,7 +19,6 @@ const modules = [
     'ui.scroll',
     'angucomplete-alt',
     'rzSlider',
-    'toastr',
     'graphdb.framework.utils.localstorageadapter'
 ];
 
@@ -22,9 +31,9 @@ angular
     .module('graphdb.framework.graphexplore.controllers.class', modules)
     .controller('RdfClassHierarchyCtlr', RdfClassHierarchyCtlr);
 
-RdfClassHierarchyCtlr.$inject = ["$scope", "$rootScope", "$location", "$repositories", "$window", "toastr", "GraphDataRestService", "UiScrollService", "RdfsLabelCommentService", "$timeout", "ModalService", "bowser", "LocalStorageAdapter", "LSKeys", "RDF4JRepositoriesRestService", "$translate"];
+RdfClassHierarchyCtlr.$inject = ["$scope", "$rootScope", "$location", "$repositories", "$window", "GraphDataRestService", "UiScrollService", "RdfsLabelCommentService", "$timeout", "ModalService", "bowser", "LocalStorageAdapter", "LSKeys", "RDF4JRepositoriesRestService", "$translate"];
 
-function RdfClassHierarchyCtlr($scope, $rootScope, $location, $repositories, $window, toastr, GraphDataRestService, UiScrollService, RdfsLabelCommentService, $timeout, ModalService, bowser, LocalStorageAdapter, LSKeys, RDF4JRepositoriesRestService, $translate) {
+function RdfClassHierarchyCtlr($scope, $rootScope, $location, $repositories, $window, GraphDataRestService, UiScrollService, RdfsLabelCommentService, $timeout, ModalService, bowser, LocalStorageAdapter, LSKeys, RDF4JRepositoriesRestService, $translate) {
     // =========================
     // Private variables
     // =========================
@@ -62,7 +71,8 @@ function RdfClassHierarchyCtlr($scope, $rootScope, $location, $repositories, $wi
 
     $scope.graphsDropdownToggled = (isOpen) => {
         if ($scope.hasMoreGraphs && isOpen) {
-            toastr.warning($translate.instant('dependencies.graphs.too.many.warning', {graphsLimit: NumberUtils.formatNumberToLocaleString(MAX_LOADED_GRAPHS, $translate.use())}))
+            notify(Notification.warning(GraphsCodes.LIST_TRUNCATED)
+                .withParameters({limit: NumberUtils.formatNumberToLocaleString(MAX_LOADED_GRAPHS, $translate.use())}));
         }
     }
 
@@ -97,7 +107,7 @@ function RdfClassHierarchyCtlr($scope, $rootScope, $location, $repositories, $wi
                 setSelectedGraphFromCache();
             }).error(function (data) {
             $scope.repositoryError = getError(data);
-            toastr.error(getError(data), $translate.instant('graphexplore.error.getting.graphs'));
+            notify(Notification.error(GraphsCodes.LIST_LOAD_FAILED).withDetails({error: getError(data)}));
         });
     };
 
@@ -211,11 +221,9 @@ function RdfClassHierarchyCtlr($scope, $rootScope, $location, $repositories, $wi
 
         const showBrowserCompatibleClassLimitWarning = function (classLimit) {
             if (bowser.chrome) {
-                toastr.warning($translate.instant('graphexplore.disabling.animations', {classLimit: classLimit}),
-                    $translate.instant('graphexplore.reducing.visual.effects'));
+                notify(Notification.warning(ClassHierarchyCodes.ANIMATIONS_DISABLED).withParameters({classLimit}));
             } else {
-                toastr.warning($translate.instant('graphexplore.browser.performance', {browser: bowser.name, classLimit: classLimit}),
-                    $translate.instant('graphexplore.reducing.visual.effects'));
+                notify(Notification.warning(ClassHierarchyCodes.BROWSER_SLOW).withParameters({browser: bowser.name, classLimit}));
             }
         };
 
@@ -251,13 +259,13 @@ function RdfClassHierarchyCtlr($scope, $rootScope, $location, $repositories, $wi
             $scope.classCountSlider.value = currentSliderValue;
         } else if (classCount >= CLASS_COUNT_THRESHOLD) {
             $scope.classCountSlider.value = CLASS_COUNT_THRESHOLD;
-            toastr.warning($translate.instant('graphexplore.class.count.slider', {count: CLASS_COUNT_THRESHOLD}), $translate.instant('graphexplore.reducing.class.count'));
+            notify(Notification.warning(ClassHierarchyCodes.CLASS_COUNT_REDUCED).withParameters({count: CLASS_COUNT_THRESHOLD}));
         }
 
         if (classCount >= CLASS_COUNT_THRESHOLD_IE && (!(window.ActiveXObject) && "ActiveXObject" in window) && !$scope.isWarningShowed) {
             $scope.classCountSlider.value = CLASS_COUNT_THRESHOLD_IE;
             $scope.isWarningShowed = true;
-            toastr.warning($translate.instant('graphexplore.class.count.browser', {count: CLASS_COUNT_THRESHOLD_IE}), $translate.instant('graphexplore.reducing.class.count'));
+            notify(Notification.warning(ClassHierarchyCodes.CLASS_COUNT_REDUCED_IE).withParameters({count: CLASS_COUNT_THRESHOLD_IE}));
         }
 
         $timeout(function () {
@@ -311,7 +319,7 @@ function RdfClassHierarchyCtlr($scope, $rootScope, $location, $repositories, $wi
         GraphDataRestService.checkDomainRangeData(uri)
             .success(function (response, status) {
                 if (status === 204) {
-                    toastr.warning($translate.instant('graphexplore.no.domain.range', {name: name}));
+                    notify(Notification.warning(DomainRangeCodes.NO_DATA).withParameters({name}));
                 } else {
                     LocalStorageAdapter.set(LSKeys.CLASS_HIERARCHY_LAST_SELECTED_CLASS, $location.hash());
                     $location
@@ -320,8 +328,8 @@ function RdfClassHierarchyCtlr($scope, $rootScope, $location, $repositories, $wi
                         .search("uri", uri)
                         .search("name", name);
                 }
-            }).error(function () {
-                toastr.error($translate.instant('graphexplore.error.request.failed', {name: name}));
+            }).error(function (data) {
+                notify(Notification.error(DomainRangeCodes.LOAD_FAILED).withParameters({name}).withDetails({error: getError(data)}));
             });
     }
 
@@ -363,8 +371,8 @@ function RdfClassHierarchyCtlr($scope, $rootScope, $location, $repositories, $wi
                 $scope.rdfsComment = response.comment;
                 $scope.expanded = false;
             })
-            .error(function () {
-                toastr.error("Error getting rdfs:label and rdfs:comment");
+            .error(function (data) {
+                notify(Notification.error(ClassHierarchyCodes.LABEL_LOAD_FAILED).withParameters({name}).withDetails({error: getError(data)}));
             });
 
         // clear instances search input field when changing classes
@@ -389,8 +397,8 @@ function RdfClassHierarchyCtlr($scope, $rootScope, $location, $repositories, $wi
                 $scope.instancesSearchPlaceholder = getPlaceholderText();
                 $scope.instancesNotFiltered = $scope.instancesObj.items;
             })
-            .error(function () {
-                toastr.error($translate.instant('graphexplore.error.instances.request'));
+            .error(function (data) {
+                notify(Notification.error(ClassHierarchyCodes.INSTANCES_LOAD_FAILED).withParameters({name}).withDetails({error: getError(data)}));
             });
 
     }
@@ -475,7 +483,7 @@ function RdfClassHierarchyCtlr($scope, $rootScope, $location, $repositories, $wi
             .error(function (response) {
                 $scope.loader = false;
                 $scope.hierarchyError = getError(response);
-                toastr.error(getError(response), $translate.instant('graphexplore.error.rdf.class.request'));
+                notify(Notification.error(ClassHierarchyCodes.LOAD_FAILED).withDetails({error: getError(response)}));
             });
     }
 
@@ -522,13 +530,14 @@ function RdfClassHierarchyCtlr($scope, $rootScope, $location, $repositories, $wi
                     $scope.loader = false;
                     $scope.classHierarchyData = response;
                     if (status === 207) {
-                        toastr.warning($translate.instant('graphexplore.update.diagram'), $translate.instant('graphexplore.repository.data.changed'));
+                        notify(Notification.info(RepositoriesCodes.DATA_CHANGED)
+                            .withParameters({repositoryId: $repositories.getActiveRepository()}));
                     }
                     fixToolbar();
                 }).error(function (response) {
                 $scope.loader = false;
                 $scope.hierarchyError = getError(response);
-                toastr.error(getError(response), $translate.instant('graphexplore.error.rdf.class.request'));
+                notify(Notification.error(ClassHierarchyCodes.LOAD_FAILED).withDetails({error: getError(response)}));
             });
         }
     }

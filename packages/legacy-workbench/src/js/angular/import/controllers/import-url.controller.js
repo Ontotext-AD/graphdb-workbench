@@ -2,7 +2,7 @@ angular
     .module('graphdb.framework.impex.import.controllers.import-url', [])
     .controller('ImportUrlController', ImportUrlController);
 
-ImportUrlController.$inject = ['$scope', '$uibModalInstance', 'toastr'];
+ImportUrlController.$inject = ['$scope', '$uibModalInstance'];
 
 function ImportUrlController($scope, $uibModalInstance) {
 

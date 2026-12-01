@@ -18,12 +18,11 @@ import {FilePrefixRegistry} from "../services/file-prefix-registry";
 import {SortingType} from "../../models/import/sorting-type";
 import {ImportResourceStatus} from "../../models/import/import-resource-status";
 import {TABS} from "../services/import-context.service";
-import {service, GuidesService} from "@ontotext/workbench-api";
+import {service, GuidesService, notify, Notification, ImportCodes} from "@ontotext/workbench-api";
 import {SettingsModalActions} from "./settings-modal.controller";
 
 const modules = [
     'ui.bootstrap',
-    'toastr',
     'graphdb.framework.core.services.repositories',
     'graphdb.framework.utils.localstorageadapter',
     'graphdb.framework.utils.uriutils',
@@ -54,8 +53,8 @@ const USER_DATA_TYPE = {
     URL: 'url',
 };
 
-importViewModule.controller('ImportViewCtrl', ['$scope', 'toastr', '$interval', '$repositories', '$uibModal', '$filter', '$jwtAuth', '$location', '$translate', 'LicenseRestService', 'ModalService', 'ImportRestService', 'ImportContextService',
-    function($scope, toastr, $interval, $repositories, $uibModal, $filter, $jwtAuth, $location, $translate, LicenseRestService, ModalService, ImportRestService, ImportContextService) { // NOSONAR
+importViewModule.controller('ImportViewCtrl', ['$scope', '$interval', '$repositories', '$uibModal', '$filter', '$jwtAuth', '$location', '$translate', 'LicenseRestService', 'ModalService', 'ImportRestService', 'ImportContextService',
+    function($scope, $interval, $repositories, $uibModal, $filter, $jwtAuth, $location, $translate, LicenseRestService, ModalService, ImportRestService, ImportContextService) { // NOSONAR
         const guidesService = service(GuidesService);
 
         // =========================
@@ -262,7 +261,7 @@ importViewModule.controller('ImportViewCtrl', ['$scope', 'toastr', '$interval', 
                 .success(function() {
                     $scope.updateList();
                 }).error(function(data) {
-                toastr.warning($translate.instant('import.error.could.not.stop', {data: getError(data)}));
+                notify(Notification.error(ImportCodes.STOP_FAILED).withParameters({name: file.name}).withDetails({error: getError(data)}));
                 $scope.updateList();
             });
         };
@@ -337,7 +336,7 @@ importViewModule.controller('ImportViewCtrl', ['$scope', 'toastr', '$interval', 
                     defaultSettings = data;
                     return defaultSettings;
                 }).error(function(data) {
-                    toastr.warning($translate.instant('import.error.default.settings', {data: getError(data)}));
+                    notify(Notification.error(ImportCodes.DEFAULT_SETTINGS_LOAD_FAILED).withDetails({error: getError(data)}));
                 });
         };
 
@@ -448,7 +447,7 @@ importViewModule.controller('ImportViewCtrl', ['$scope', 'toastr', '$interval', 
 
                 $scope.savedSettings = _.mapKeys(_.filter($scope.files, 'parserSettings'), 'name');
             }).error(function(data) {
-                toastr.warning($translate.instant('import.error.could.not.get.files', {data: getError(data)}));
+                notify(Notification.error(ImportCodes.FILES_LOAD_FAILED).withDetails({error: getError(data)}));
             });
         };
 
@@ -460,7 +459,7 @@ importViewModule.controller('ImportViewCtrl', ['$scope', 'toastr', '$interval', 
             resetService($repositories.getActiveRepository(), names, remove).success(function() {
                 $scope.updateList(true);
             }).error(function(data) {
-                toastr.warning($translate.instant('import.error.could.not.clear', {data: getError(data)}));
+                notify(Notification.error(ImportCodes.STATUS_CLEAR_FAILED).withDetails({error: getError(data)}));
                 $scope.updateList(true);
             });
         };
@@ -477,8 +476,7 @@ importViewModule.controller('ImportViewCtrl', ['$scope', 'toastr', '$interval', 
                 }
                 $scope.maxUploadFileSizeBytes = $scope.appData.properties['graphdb.workbench.maxUploadSize'].value;
             }).error(function(data) {
-                const msg = getError(data);
-                toastr.error(msg, $translate.instant('common.error'));
+                notify(Notification.error(ImportCodes.UPLOAD_LIMIT_LOAD_FAILED).withDetails({error: getError(data)}));
             });
         };
 
@@ -513,7 +511,7 @@ importViewModule.controller('ImportViewCtrl', ['$scope', 'toastr', '$interval', 
         };
     }]);
 
-importViewModule.controller('ImportCtrl', ['$scope', 'toastr', '$controller', '$translate', '$repositories', 'ImportRestService', 'ImportContextService', function($scope, toastr, $controller, $translate, $repositories, ImportRestService, ImportContextService) {
+importViewModule.controller('ImportCtrl', ['$scope', '$controller', '$translate', '$repositories', 'ImportRestService', 'ImportContextService', function($scope, $controller, $translate, $repositories, ImportRestService, ImportContextService) {
     // =========================
     // Private variables
     // =========================
@@ -566,7 +564,7 @@ importViewModule.controller('ImportCtrl', ['$scope', 'toastr', '$controller', '$
             $scope.updateList();
             $scope.fileChecked = {};
         }).error(function(data) {
-            toastr.error($translate.instant('import.could.not.send.file', {data: getError(data)}));
+            notify(Notification.error(ImportCodes.SERVER_FILES_IMPORT_FAILED).withDetails({error: getError(data)}));
         });
     };
 
@@ -579,7 +577,7 @@ importViewModule.controller('ImportCtrl', ['$scope', 'toastr', '$controller', '$
     }
 }]);
 
-importViewModule.controller('UploadCtrl', ['$scope', 'toastr', '$controller', '$uibModal', '$translate', '$repositories', 'ImportRestService', 'UploadRestService', 'ModalService', 'ImportContextService', 'EventEmitterService', '$filter', function($scope, toastr, $controller, $uibModal, $translate, $repositories, ImportRestService, UploadRestService, ModalService, ImportContextService, EventEmitterService, $filter) {
+importViewModule.controller('UploadCtrl', ['$scope', '$controller', '$uibModal', '$translate', '$repositories', 'ImportRestService', 'UploadRestService', 'ModalService', 'ImportContextService', 'EventEmitterService', '$filter', function($scope, $controller, $uibModal, $translate, $repositories, ImportRestService, UploadRestService, ModalService, ImportContextService, EventEmitterService, $filter) {
     // =========================
     // Private variables
     // =========================
@@ -669,7 +667,7 @@ importViewModule.controller('UploadCtrl', ['$scope', 'toastr', '$controller', '$
     $scope.importFile = (fileName, startImport, nextCallback) => {
         const file = $scope.files.find((currentFile) => currentFile.name === fileName);
         if (!file) {
-            toastr.warning($translate.instant('import.no.such.file', {name: fileName}));
+            notify(Notification.error(ImportCodes.FILE_NOT_FOUND).withParameters({name: fileName}));
         } else {
             if (file.type === USER_DATA_TYPE.TEXT) {
                 importTextSnippet(file, startImport, nextCallback);
@@ -761,7 +759,7 @@ importViewModule.controller('UploadCtrl', ['$scope', 'toastr', '$controller', '$
     const notifyForTooLargeFiles = (invalidFiles) => {
         if (invalidFiles.length > 0) {
             invalidFiles.forEach(function(file) {
-                toastr.warning($translate.instant('import.large.file', {
+                notify(Notification.error(ImportCodes.FILE_TOO_LARGE).withParameters({
                     name: file.name,
                     size: $filter('bytes')(file.size),
                 }));
@@ -781,7 +779,7 @@ importViewModule.controller('UploadCtrl', ['$scope', 'toastr', '$controller', '$
             .success(function() {
                 $scope.updateList();
             }).error(function(data) {
-            toastr.error($translate.instant('import.could.not.send.data', {data: getError(data)}));
+            notify(Notification.error(ImportCodes.TEXT_IMPORT_FAILED).withParameters({name: file.name}).withDetails({error: getError(data)}));
             file.status = ImportResourceStatus.ERROR;
             file.message = getError(data);
         }).finally(nextCallback || function() {});
@@ -792,7 +790,7 @@ importViewModule.controller('UploadCtrl', ['$scope', 'toastr', '$controller', '$
         return ImportRestService.updateTextSnippet($repositories.getActiveRepository(), settings).success(function(data) {
             // it's updated
         }).error(function(data) {
-            toastr.error($translate.instant('import.could.not.update.text', {data: getError(data)}));
+            notify(Notification.error(ImportCodes.TEXT_UPDATE_FAILED).withParameters({name: settings.name}).withDetails({error: getError(data)}));
         }).finally(function() {
             $scope.updating = false;
         });
@@ -809,7 +807,7 @@ importViewModule.controller('UploadCtrl', ['$scope', 'toastr', '$controller', '$
         importer($repositories.getActiveRepository(), $scope.settings).success(function() {
             $scope.updateList();
         }).error(function(data) {
-            toastr.error($translate.instant('import.could.not.send.url', {data: getError(data)}));
+            notify(Notification.error(ImportCodes.URL_IMPORT_FAILED).withParameters({url: file.name}).withDetails({error: getError(data)}));
         }).finally(nextCallback || function() {});
     };
 
@@ -877,7 +875,9 @@ importViewModule.controller('UploadCtrl', ['$scope', 'toastr', '$controller', '$
                 } else {
                     errorMessage = $translate.instant('import.upload.file.failure');
                 }
-                toastr.error(errorMessage);
+                notify(error
+                    ? Notification.error(ImportCodes.FILE_UPLOAD_FAILED).withDetails({error: getError(error)})
+                    : Notification.error(ImportCodes.UPLOAD_FAILED));
 
                 file.status = ImportResourceStatus.ERROR;
                 file.message = errorMessage;
@@ -915,7 +915,7 @@ importViewModule.controller('UploadCtrl', ['$scope', 'toastr', '$controller', '$
                 if (fileIdx > -1) {
                     files.splice(fileIdx, 1);
                 }
-                toastr.error($translate.instant('import.could.not.upload', {name: f.name}));
+                notify(Notification.error(ImportCodes.BZIP2_NOT_SUPPORTED).withParameters({name: f.name}));
             }
         });
     };

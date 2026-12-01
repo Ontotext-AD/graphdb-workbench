@@ -355,13 +355,101 @@
       "ontop-file-update-failed": "Could not save the file {{fileName}}.",
       "ontop-properties-update-failed": "Could not save the database connection settings.",
       "ontop-properties-load-failed": "Could not load the database connection settings.",
-      "ontop-drivers-load-failed": "Could not load the supported database drivers."
+      "ontop-drivers-load-failed": "Could not load the supported database drivers.",
+      "data-changed": "Repository data has changed. You can update the diagram by pressing the reload button."
     },
     "locations": {
       "load-failed": "Error loading location",
       "add-failed": "Could not attach the location {{location}}.",
       "edit-failed": "Could not edit the location {{location}}.",
       "delete-failed": "Could not detach the location {{location}}."
+    },
+    "import": {
+      "stop-failed": "Could not stop import",
+      "default-settings-load-failed": "Could not get default settings",
+      "files-load-failed": "Could not get files",
+      "status-clear-failed": "Could not clear status",
+      "upload-limit-load-failed": "Could not load the maximum upload file size.",
+      "server-files-import-failed": "Could not send file for import",
+      "file-not-found": "No such file; {{name}}",
+      "file-too-large": "File {{name}} too big {{size}}. Use Server Files import.",
+      "bzip2-not-supported": "Could not upload file {{name}}. BZip2 archives are not supported.",
+      "file-upload-failed": "Could not upload file",
+      "upload-failed": "File upload failed.",
+      "text-import-failed": "Could not send data for import",
+      "text-update-failed": "Could not update text import",
+      "url-import-failed": "Could not send url for import",
+      "graph-already-listed": "This graph is already in the list."
+    },
+    "export": {
+      "download-failed": "Could not export graph. Check GraphDB logs for detailed reason.",
+      "statements-download-failed": "Could not download the statements."
+    },
+    "graphs": {
+      "list-load-failed": "Error getting graphs",
+      "repository-cleared": "Cleared repository {{repositoryId}}",
+      "repository-clear-failed": "Failed to clear repository {{repositoryId}}",
+      "repository-clear-history-conflict": "Clearing all statements in the repository is incompatible with collecting history",
+      "graph-cleared": "Cleared the {{graph}}",
+      "graphs-cleared": "Cleared the selected graphs",
+      "graph-clear-failed": "Failed to clear the {{graph}}",
+      "list-truncated": "The list is limited to {{limit}} graphs to optimize the performance"
+    },
+    "visual-graph": {
+      "configs-load-failed": "Could not get graph configs",
+      "config-load-failed": "Could not load config {{name}}",
+      "config-created": "Saved new graph config",
+      "config-create-failed": "Error! Could not create graph config",
+      "config-saved": "Graph config saved",
+      "config-save-failed": "Error! Could not save graph config",
+      "config-delete-failed": "Could not delete graph config",
+      "config-samples-load-failed": "Could not get graph configs. You may not see sample values",
+      "config-name-missing": "Please provide config name.",
+      "start-node-missing": "Please select start node.",
+      "start-query-missing": "Please provide start graph query.",
+      "query-invalid": "The query is not valid.",
+      "query-explain-not-supported": "Explain only works with SELECT, CONSTRUCT and DESCRIBE queries.",
+      "query-update-not-allowed": "Cannot execute updates from this editor.",
+      "graph-load-failed": "Could not load visual graph",
+      "query-graph-load-failed": "Cannot load visual graph!",
+      "config-graph-load-failed": "Could not load graph from config",
+      "links-limit-invalid": "Invalid links limit. The valid limit range is {{min}}-{{max}}",
+      "iri-required": "Enter an absolute full or prefixed IRI",
+      "tag-iri-required": "{{category}}: Enter an absolute full or prefixed IRI",
+      "iri-or-wildcard-required": "{{category}}: Enter an absolute full or prefixed IRI, optionally ending in *",
+      "wildcard-not-allowed": "{{category}}: Wildcards not allowed here",
+      "wildcard-not-last": "{{category}}: Wildcard allowed only as the last character",
+      "node-links-limit-reached": "Node already expanded to predefined maximum links to show. Increase limit to see more connections and try again",
+      "node-no-new-links": "{{count}} connections are shown for this node. Increase the “Maximum links to show” setting in Configure view to display more (if available).",
+      "node-expand-failed": "Error exploring node",
+      "node-properties-load-failed": "Could not load the node properties.",
+      "saved-graphs-load-failed": "Error! Could not get saved graphs",
+      "saved-graph-open-failed": "Error! Could not open saved graph",
+      "saved-graph-saved": "Saved graph {{name}} was saved.",
+      "saved-graph-save-failed": "Error! Cannot create saved graph",
+      "saved-graph-edited": "Saved graph {{name}} was edited.",
+      "saved-graph-edit-failed": "Error! Cannot edit saved graph",
+      "saved-graph-deleted": "Saved graph {{name}} was deleted.",
+      "saved-graph-delete-failed": "Error! Cannot delete saved graph"
+    },
+    "class-hierarchy": {
+      "load-failed": "Request for RDF Class Hierarchy failed!",
+      "animations-disabled": "Disabling animations for more than {{classLimit}} classes.",
+      "browser-slow": "{{browser}} performs poorly with more than {{classLimit}} classes. Please consider using Chrome for more optimal performance.",
+      "class-count-reduced": "Class count is reduced to {{count}} for faster initial load. Use the slider to see all classes.",
+      "class-count-reduced-ie": "Class count is reduced to {{count}} for faster load in IE. If you want better performance please switch to different browser.",
+      "label-load-failed": "Error getting rdfs:label and rdfs:comment",
+      "instances-load-failed": "Request for class instances for failed!"
+    },
+    "class-relationships": {
+      "load-failed": "Could not get dependencies count",
+      "status-load-failed": "Could not get dependencies count status!",
+      "calculation-failed": "There was an error while calculating dependencies",
+      "force-count-failed": "Could not force dependencies count"
+    },
+    "domain-range": {
+      "load-failed": "Request for {{name}} failed!",
+      "no-data": "No domain-range data available for '{{name}}'"
     },
     "graph-navigator": {
       "required-setting-missing": "Cannot initialize the graph. A required setting is missing.",
@@ -395,8 +483,15 @@
       "results-download-failed": "Could not download the query results.",
       "editor-message": "{{message}}"
     },
+    "resources": {
+      "details-load-failed": "Cannot get resource details",
+      "load-failed": "Could not get resource",
+      "saved": "Resource saved",
+      "save-failed": "Could not save the resource {{resource}}."
+    },
     "clipboard": {
-      "url-copied": "URL copied successfully to clipboard."
+      "url-copied": "URL copied successfully to clipboard.",
+      "copied": "Copied to clipboard"
     }
   }
 }

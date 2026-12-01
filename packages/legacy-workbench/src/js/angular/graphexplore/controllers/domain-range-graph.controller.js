@@ -1,4 +1,5 @@
 import 'angular/utils/local-storage-adapter';
+import {notify, Notification, ClassHierarchyCodes} from '@ontotext/workbench-api';
 
 angular
     .module('graphdb.framework.graphexplore.controllers.domainrange', [
@@ -9,9 +10,9 @@ angular
     ])
     .controller('DomainRangeGraphCtlr', DomainRangeGraphCtlr);
 
-DomainRangeGraphCtlr.$inject = ['$scope', '$location', '$rootScope', '$timeout', '$repositories', '$window', 'LocalStorageAdapter', 'LSKeys', 'GraphDataRestService', 'UiScrollService', 'ModalService', 'toastr', '$translate'];
+DomainRangeGraphCtlr.$inject = ['$scope', '$location', '$rootScope', '$timeout', '$repositories', '$window', 'LocalStorageAdapter', 'LSKeys', 'GraphDataRestService', 'UiScrollService', 'ModalService', '$translate'];
 
-function DomainRangeGraphCtlr($scope, $location, $rootScope, $timeout, $repositories, $window, LocalStorageAdapter, LSKeys, GraphDataRestService, UiScrollService, ModalService, toastr, $translate) {
+function DomainRangeGraphCtlr($scope, $location, $rootScope, $timeout, $repositories, $window, LocalStorageAdapter, LSKeys, GraphDataRestService, UiScrollService, ModalService, $translate) {
     $scope.predicatesObj = {};
     $scope.predicatesQueryObj = {};
     $scope.predicatesObj.items = [];
@@ -115,8 +116,10 @@ function DomainRangeGraphCtlr($scope, $location, $rootScope, $timeout, $reposito
                     $scope.rdfsLabel = response.label;
                     $scope.rdfsComment = response.comment;
                 })
-                .error(function () {
-                    toastr.error($translate.instant('domain.range.error.get.label.comment'));
+                .error(function (data) {
+                    notify(Notification.error(ClassHierarchyCodes.LABEL_LOAD_FAILED)
+                        .withParameters({name: $scope.sourceTargetObjectNodeName})
+                        .withDetails({error: getError(data)}));
                 });
         } else {
             $scope.rdfsComment = undefined;

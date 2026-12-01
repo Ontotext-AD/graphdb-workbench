@@ -183,7 +183,7 @@ class ClassViewsSteps extends BaseSteps {
     }
 
     static verifyDataChangedWarning() {
-        ToasterSteps.verifyTitle('Repository data has changed');
+        ToasterSteps.getToast('info').should('be.visible').and('contain', 'Repository data has changed');
     }
 
     static confirmReload() {
