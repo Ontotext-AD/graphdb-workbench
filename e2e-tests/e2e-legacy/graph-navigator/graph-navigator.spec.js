@@ -268,7 +268,7 @@ describe('Graph Navigator', () => {
             GraphNavigatorSteps.confirmDialog();
 
             // Then I expect the errors under the file.
-            ToasterSteps.verifyNewToasterError('Could not upload the settings');
+            ToasterSteps.verifyError('Could not upload the settings');
             GraphNavigatorSteps.getSelectedSettingsFile(INVALID_SETTINGS_FILE_NAME).should('exist');
             GraphNavigatorSteps.getUploadErrors().should('be.visible')
                 .and('contain', '3 validation errors')

@@ -1,9 +1,5 @@
 {
   "common": {
-    "errors": {
-      "error": "Error",
-      "server_error": "Server error"
-    },
     "warnings": {
       "warning": "Warning"
     }
@@ -104,13 +100,7 @@
     "username_placeholder": "Your name",
     "password": "Password",
     "password_placeholder": "Your password",
-    "sign_in_openid": "Login with OpenID",
-    "error": "Login error",
-    "errors": {
-      "no_rights": "User has no access rights or configuration error.",
-      "auth_token_expired": "Your authentication token has expired. Please login again.",
-      "wrong_credentials": "Wrong credentials!"
-    }
+    "sign_in_openid": "Login with OpenID"
   },
   "not_found_page": {
     "warning": "404 That’s an error!",
@@ -120,9 +110,6 @@
   "graph_navigator": {
     "title": "Graph navigator",
     "helpInfo": "Explore RDF resources and their relationships visually. Start from selected resources or query results, expand connections, and save diagrams for later use.",
-    "errors": {
-      "graph_load_failed": "Failed to build the graph from the CONSTRUCT query."
-    },
     "confirmation": {
       "on_repository_change": {
         "title": "Confirm selected repository change",
@@ -169,14 +156,6 @@
           "title": "Confirm reset",
           "message": "<div class=\"alert alert-warning\">The diagram might behave unexpectedly with the default settings.</div><div>Do you want to proceed?</div>"
         }
-      },
-      "messages": {
-        "load_failed": "The diagram settings could not be loaded for this repository.",
-        "upload_success": "The settings were uploaded",
-        "upload_failed": "Could not upload the settings",
-        "reset_success": "The settings were reset to the defaults",
-        "reset_failed": "Could not reset the settings",
-        "export_failed": "Could not export the settings"
       }
     }
   },
@@ -184,21 +163,9 @@
     "title": "SPARQL Query & Update",
     "helpInfo": "The SPARQL Query & Update view is a unified editor for queries and updates. Enter any SPARQL query or update and click Run to execute it. The view also allows you to save queries for future retrieval and execution in the SPARQL editor.",
     "errors": {
-      "saved_query_load_failed": "Could not get data for saved query: {{savedQueryName}}; {{error}}",
-      "shared_query_load_failed": "Could not get data for shared query: {{sharedQueryName}}; {{error}}",
-      "saved_queries_load_failed": "Error! Could not get saved queries",
-      "query_save_failed": "Error! Cannot create saved query",
-      "query_delete_failed": "Error! Cannot delete saved query",
-      "get_repo_size_error": "Could not get repository size for: {{repo}}; {{error}}",
-      "add_known_prefixes_failed": "Error! Could not add known prefixes"
+      "query_save_failed": "Error! Cannot create saved query"
     },
     "warnings": {
-    },
-    "success": {
-      "query_was_saved": "Query {{name}} was saved.",
-      "query_was_updated": "Query {{name}} was updated.",
-      "query_was_deleted": "Query {{savedQueryName}} was deleted.",
-      "url_was_copied": "URL copied successfully to clipboard."
     },
     "confirmation": {
       "on_auto_execute_query": {
@@ -326,6 +293,18 @@
       "query-monitoring": "Query monitoring",
       "system-report": "System report"
     },
+    "authentication": {
+      "wrong-credentials": "Wrong credentials!",
+      "no-access": "User has no access rights or configuration error.",
+      "token-expired": "Your authentication token has expired. Please login again.",
+      "login-failed": "Could not log in."
+    },
+    "namespaces": {
+      "known-prefixes-add-failed": "Error! Could not add known prefixes"
+    },
+    "repositories": {
+      "statements-count-failed": "Could not get repository size for: {{repositoryId}}"
+    },
     "graph-navigator": {
       "required-setting-missing": "Cannot initialize the graph. A required setting is missing.",
       "data-fetch-failed": "Failed to load graph data.",
@@ -335,7 +314,31 @@
       "local-diagram-save-failed": "Failed to save the diagram to browser storage.",
       "autocomplete-off": "Autocomplete is OFF. Go to Setup -> Autocomplete",
       "ui-config-unknown": "The graph display settings have an unknown value, which is ignored.",
-      "unexpected-error": "Something went wrong in Graph navigator."
+      "unexpected-error": "Something went wrong in Graph navigator.",
+      "settings-load-failed": "The diagram settings could not be loaded for this repository.",
+      "settings-uploaded": "The settings were uploaded",
+      "settings-upload-failed": "Could not upload the settings",
+      "settings-reset": "The settings were reset to the defaults",
+      "settings-reset-failed": "Could not reset the settings",
+      "settings-export-failed": "Could not export the settings",
+      "graph-load-failed": "Failed to build the graph from the CONSTRUCT query."
+    },
+    "saved-queries": {
+      "list-load-failed": "Error! Could not get saved queries",
+      "load-failed": "Could not get data for saved query: {{name}}",
+      "shared-load-failed": "Could not get data for shared query: {{name}}",
+      "saved": "Query {{name}} was saved.",
+      "updated": "Query {{name}} was updated.",
+      "save-failed": "Error! Cannot create saved query",
+      "deleted": "Query {{name}} was deleted.",
+      "delete-failed": "Error! Cannot delete saved query"
+    },
+    "sparql": {
+      "results-download-failed": "Could not download the query results.",
+      "editor-message": "{{message}}"
+    },
+    "clipboard": {
+      "url-copied": "URL copied successfully to clipboard."
     }
   }
 }
