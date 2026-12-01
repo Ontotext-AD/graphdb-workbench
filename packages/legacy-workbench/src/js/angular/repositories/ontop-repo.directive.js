@@ -7,6 +7,7 @@ import {OntopDriverData} from "../models/ontop/ontop-driver-data";
 import {JdbcDriverType} from "../models/ontop/jdbc-driver-type";
 import {LoggerProvider} from "../core/services/logger-provider";
 import {RepositoryReference} from '../models/repository/repository';
+import {notify, Notification, RepositoriesCodes} from '@ontotext/workbench-api';
 
 const logger = LoggerProvider.logger;
 // A link to Ontop's website with all Ontop configuration keys
@@ -16,9 +17,9 @@ angular
     .module('graphdb.framework.repositories.ontop-repo.directive', [])
     .directive('ontopRepo', ontopRepoDirective);
 
-ontopRepoDirective.$inject = ['$uibModal', 'RepositoriesRestService', 'toastr', 'Upload', '$translate'];
+ontopRepoDirective.$inject = ['$uibModal', 'RepositoriesRestService', 'Upload', '$translate'];
 
-function ontopRepoDirective($uibModal, RepositoriesRestService, toastr, Upload, $translate) {
+function ontopRepoDirective($uibModal, RepositoriesRestService, Upload, $translate) {
     return {
         restrict: 'E',
         scope: false,
@@ -153,12 +154,12 @@ function ontopRepoDirective($uibModal, RepositoriesRestService, toastr, Upload, 
                 .then(validateUrl)
                 .then(updatePropertiesFile)
                 .then(() => RepositoriesRestService.validateOntopPropertiesConnection($scope.repositoryInfo))
-                .then(() => toastr.success($translate.instant('ontop.repo.successful.connection.msg')))
+                .then(() => notify(Notification.success(RepositoriesCodes.ONTOP_CONNECTION_SUCCEEDED)))
                 .catch((error) => {
                     if (error instanceof OntopRepositoryError) {
-                        toastr.error(error.message);
+                        notify(error.notification);
                     } else {
-                        showErrorMsg($translate.instant('ontop.repo.failed.to.connect'), error);
+                        notify(Notification.error(RepositoriesCodes.ONTOP_CONNECTION_FAILED).withDetails({error: getError(error)}));
                     }
                 });
         };
@@ -196,7 +197,9 @@ function ontopRepoDirective($uibModal, RepositoriesRestService, toastr, Upload, 
                         ontopFileInfo.fileName = getFileName(result.fileLocation);
                         $scope.repositoryInfo.params[ontopFileInfo.type].value = result.fileLocation;
                     }).error((error) => {
-                    showErrorMsg($translate.instant('common.error'), error);
+                    notify(Notification.error(RepositoriesCodes.ONTOP_FILE_UPDATE_FAILED)
+                        .withParameters({fileName})
+                        .withDetails({error: getError(error)}));
                 });
             });
         };
@@ -216,14 +219,18 @@ function ontopRepoDirective($uibModal, RepositoriesRestService, toastr, Upload, 
                 Upload.upload(uploadData)
                     .success((data) => {
                         if (!data.success) {
-                            toastr.error(data.errorMessage);
+                            notify(Notification.error(RepositoriesCodes.ONTOP_FILE_UPLOAD_FAILED)
+                                .withParameters({fileName: uploadFile.name})
+                                .withDetails({error: data.errorMessage}));
                         } else {
                             ontopFileInfo.fileName = uploadFile.name;
                             $scope.repositoryInfo.params[ontopFileInfo.type].value = data.fileLocation;
                         }
                     })
                     .error((data) => {
-                        showErrorMsg($translate.instant('common.error'), data);
+                        notify(Notification.error(RepositoriesCodes.ONTOP_FILE_UPLOAD_FAILED)
+                            .withParameters({fileName: uploadFile.name})
+                            .withDetails({error: getError(data)}));
                         $scope.uploadFile = '';
                     })
                     .finally(() => {
@@ -245,7 +252,7 @@ function ontopRepoDirective($uibModal, RepositoriesRestService, toastr, Upload, 
                 .then(createOrUpdate)
                 .catch((error) => {
                     if (error instanceof OntopRepositoryError) {
-                        toastr.error(error.message);
+                        notify(error.notification);
                     } else {
                         logger.info(error);
                     }
@@ -373,7 +380,7 @@ function ontopRepoDirective($uibModal, RepositoriesRestService, toastr, Upload, 
                 .success((response) => {
                     $scope.supportedDriversData = response;
                 }).error((response) => {
-                    showErrorMsg($translate.instant('common.error'), response);
+                    notify(Notification.error(RepositoriesCodes.ONTOP_DRIVERS_LOAD_FAILED).withDetails({error: getError(response)}));
                 });
         };
 
@@ -435,7 +442,7 @@ function ontopRepoDirective($uibModal, RepositoriesRestService, toastr, Upload, 
                     $scope.currentOntopRepoInfo = _.cloneDeep($scope.formData);
                 })
                 .error((data) => {
-                    showErrorMsg($translate.instant('common.error'), data);
+                    notify(Notification.error(RepositoriesCodes.ONTOP_PROPERTIES_LOAD_FAILED).withDetails({error: getError(data)}));
                 })
                 .finally(() => {
                     setLoading(false);
@@ -462,20 +469,15 @@ function ontopRepoDirective($uibModal, RepositoriesRestService, toastr, Upload, 
                 .success((data) => {
                     $scope.repositoryInfo.params.propertiesFile.value = data.fileLocation;
                 }).error((data) => {
-                    showErrorMsg($translate.instant('common.error'), data);
+                    notify(Notification.error(RepositoriesCodes.ONTOP_PROPERTIES_UPDATE_FAILED).withDetails({error: getError(data)}));
                 })
                 .finally(() => setLoading(false));
-        };
-
-        const showErrorMsg = (title, data) => {
-            const msg = getError(data);
-            toastr.error(msg, title);
         };
 
         const validateHostName = () => {
             if (!OntopDriverData.isGenericDriver($scope.selectedDriver.driverType)) {
                 if (!$scope.formData.connectionInformation.hostName) {
-                    return Promise.reject(new OntopRepositoryError($translate.instant('missing.required.field', {fieldName: $translate.instant('ontop.repo.database.host_name')})));
+                    return Promise.reject(new OntopRepositoryError(Notification.error(RepositoriesCodes.ONTOP_FIELD_MISSING).withParameters({fieldName: $translate.instant('ontop.repo.database.host_name')})));
                 }
             }
             return Promise.resolve();
@@ -484,7 +486,7 @@ function ontopRepoDirective($uibModal, RepositoriesRestService, toastr, Upload, 
         const validateDatabaseName = () => {
             if (!OntopDriverData.isGenericDriver($scope.selectedDriver.driverType)) {
                 if (!$scope.formData.connectionInformation.databaseName) {
-                    return Promise.reject(new OntopRepositoryError($translate.instant('missing.required.field', {fieldName: $translate.instant('ontop.repo.database.database_name')})));
+                    return Promise.reject(new OntopRepositoryError(Notification.error(RepositoriesCodes.ONTOP_FIELD_MISSING).withParameters({fieldName: $translate.instant('ontop.repo.database.database_name')})));
                 }
             }
             return Promise.resolve();
@@ -492,35 +494,35 @@ function ontopRepoDirective($uibModal, RepositoriesRestService, toastr, Upload, 
 
         const validateDriverClass = () => {
             if (!$scope.formData.connectionInformation.driverClass) {
-                return Promise.reject(new OntopRepositoryError($translate.instant('missing.required.field', {fieldName: $translate.instant('ontop.repo.database.driver_class')})));
+                return Promise.reject(new OntopRepositoryError(Notification.error(RepositoriesCodes.ONTOP_FIELD_MISSING).withParameters({fieldName: $translate.instant('ontop.repo.database.driver_class')})));
             }
             return Promise.resolve();
         };
 
         const validateUrl = () => {
             if (!$scope.formData.connectionInformation.url) {
-                return Promise.reject(new OntopRepositoryError($translate.instant('missing.required.field', {fieldName: $translate.instant('ontop.repo.database.url')})));
+                return Promise.reject(new OntopRepositoryError(Notification.error(RepositoriesCodes.ONTOP_FIELD_MISSING).withParameters({fieldName: $translate.instant('ontop.repo.database.url')})));
             }
             return Promise.resolve();
         };
 
         const validateRepositoryId = () => {
             if (!$scope.repositoryInfo.id) {
-                return Promise.reject(new OntopRepositoryError($translate.instant('empty.repoid.warning')));
+                return Promise.reject(new OntopRepositoryError(Notification.error(RepositoriesCodes.ID_MISSING)));
             }
             return Promise.resolve();
         };
 
         const validateOntopFiles = () => {
             if (!$scope.getOntopFileInfo(OntopFileType.OBDA).fileName) {
-                return Promise.reject(new OntopRepositoryError($translate.instant('ontop.repo.missing.required.file', {fileName: $scope.repositoryInfo.params[OntopFileType.OBDA].label})));
+                return Promise.reject(new OntopRepositoryError(Notification.error(RepositoriesCodes.ONTOP_FILE_MISSING).withParameters({fileName: $scope.repositoryInfo.params[OntopFileType.OBDA].label})));
             }
             return Promise.resolve();
         };
 
         const validatePort = () => {
             if ($scope.selectedDriver.portRequired && !$scope.formData.connectionInformation.port) {
-                return Promise.reject(new OntopRepositoryError($translate.instant('missing.required.field', {fieldName: $translate.instant('ontop.repo.database.port')})));
+                return Promise.reject(new OntopRepositoryError(Notification.error(RepositoriesCodes.ONTOP_FIELD_MISSING).withParameters({fieldName: $translate.instant('ontop.repo.database.port')})));
             }
             return Promise.resolve();
         };
