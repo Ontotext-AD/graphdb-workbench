@@ -11,7 +11,6 @@ import 'ng-file-upload/dist/ng-file-upload-shim.min';
 
 const modules = [
     'ui.bootstrap',
-    'toastr',
     'ngCookies',
     'ngRoute',
     'graphdb.framework.repositories.controllers',

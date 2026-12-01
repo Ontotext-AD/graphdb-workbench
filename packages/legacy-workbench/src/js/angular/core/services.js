@@ -4,9 +4,6 @@ import 'angular-cookies/angular-cookies.min';
 import 'angular-route/angular-route.min';
 import 'angular-local-storage/dist/angular-local-storage.min';
 import 'angular-sanitize/angular-sanitize.min';
-// Registers the toastr module.
-// eslint-disable-next-line no-unused-vars
-import toastr from 'angular-toastr';
 import 'lodash';
 import 'angular-ui-bootstrap/ui-bootstrap-tpls.min';
 import 'angular-bowser/src/angular-bowser';

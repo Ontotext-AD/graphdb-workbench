@@ -12,7 +12,6 @@ import 'angular/core/directives/validate-duplicate-url.directive';
 
 const modules = [
     'ngAnimate',
-    'toastr',
     'graphdb.framework.clustermanagement.controllers.cluster-management',
     'graphdb.framework.clustermanagement.directives.cluster-graphical-view',
     'graphdb.framework.clustermanagement.directives.cluster-configuration',

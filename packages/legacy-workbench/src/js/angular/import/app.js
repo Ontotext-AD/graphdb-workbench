@@ -9,7 +9,6 @@ import 'ng-file-upload/dist/ng-file-upload.min';
 import 'ng-file-upload/dist/ng-file-upload-shim.min';
 
 const modules = [
-    'toastr',
     'ngRoute',
     'ngFileUpload',
     'ui.bootstrap',

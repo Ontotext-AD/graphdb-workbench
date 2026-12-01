@@ -11,7 +11,6 @@ const modules = [
     'xeditable',
     'ngAnimate',
     'ngRoute',
-    'toastr',
     'graphdb.framework.namespaces.controllers',
     'graphdb.framework.namespaces.directives',
     'graphdb.framework.core.services.repositories',

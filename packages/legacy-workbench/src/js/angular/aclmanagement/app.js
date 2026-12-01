@@ -8,7 +8,6 @@ import 'angular/aclmanagement/directives/custom-role-handler.directive';
 
 const modules = [
     'ui.bootstrap',
-    'toastr',
     'ngCookies',
     'ngRoute',
     'graphdb.framework.aclmanagement.directives',

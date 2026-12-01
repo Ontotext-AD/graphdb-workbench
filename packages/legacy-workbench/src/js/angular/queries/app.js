@@ -3,7 +3,6 @@ import 'angular/core/directives';
 import 'angular/queries/controllers';
 
 const modules = [
-    'toastr',
     'ui.bootstrap',
     'graphdb.framework.jmx.queries.controllers',
     'graphdb.framework.core.directives'
