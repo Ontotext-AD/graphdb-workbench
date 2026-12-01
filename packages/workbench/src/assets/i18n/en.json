@@ -469,6 +469,51 @@
       "settings-export-failed": "Could not export the settings",
       "graph-load-failed": "Failed to build the graph from the CONSTRUCT query."
     },
+    "cluster": {
+      "created": "Cluster created successfully",
+      "create-failed": "Could not create the cluster.",
+      "updated": "Cluster updated successfully",
+      "update-failed": "Cluster update failed",
+      "deleted": "Cluster deleted successfully",
+      "deleted-partially": "Not all nodes were deleted: {{failedNodes}}",
+      "delete-failed": "Can not delete cluster",
+      "form-invalid": "The form data is invalid",
+      "config-load-failed": "Could not load the cluster configuration.",
+      "tag-added": "Successfully added to cluster primary identifier tag: {{tag}}",
+      "tag-add-failed": "Error during Tag creation",
+      "tag-deleted": "Removed primary identifier tag '{{tag}}' from cluster",
+      "tag-delete-failed": "Error during Tag deletion",
+      "secondary-mode-enabled": "Successfully enabled secondary mode",
+      "secondary-mode-enable-failed": "Error enabling secondary mode",
+      "secondary-mode-disabled": "Secondary mode is disabled",
+      "secondary-mode-disable-failed": "Error during secondary mode disabling"
+    },
+    "security": {
+      "enabled": "Security has been enabled.",
+      "disabled": "Security has been disabled.",
+      "toggle-failed": "Could not change the security setting.",
+      "free-access-enabled": "Free access has been enabled.",
+      "free-access-disabled": "Free access has been disabled.",
+      "free-access-updated": "Free access settings have been updated.",
+      "free-access-update-failed": "Could not update free access."
+    },
+    "users": {
+      "list-load-failed": "Could not load the users.",
+      "load-failed": "Could not load the user {{username}}.",
+      "created": "The user {{username}} has been created.",
+      "create-failed": "Could not create the user {{username}}.",
+      "updated": "The user {{username}} was updated.",
+      "update-failed": "Could not update the user {{username}}.",
+      "delete-failed": "Could not delete the user {{username}}.",
+      "roles-load-failed": "Could not load the roles mapping."
+    },
+    "acl": {
+      "rules-load-failed": "Error during ACL rules",
+      "rules-updated": "ACL was updated successfully",
+      "rules-update-failed": "Error during ACL rules update",
+      "rules-reverted": "ACL was reverted successfully",
+      "rules-duplicated": "Every ACL rule should be unique."
+    },
     "saved-queries": {
       "list-load-failed": "Error! Could not get saved queries",
       "load-failed": "Could not get data for saved query: {{name}}",

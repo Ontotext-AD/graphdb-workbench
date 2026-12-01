@@ -1,12 +1,13 @@
 import 'angular/rest/locations.rest.service';
+import {notify, Notification, LocationsCodes} from '@ontotext/workbench-api';
 
 angular
     .module('graphdb.framework.clustermanagement.services.remote-locations', [])
     .factory('RemoteLocationsService', RemoteLocationsService);
 
-RemoteLocationsService.$inject = ['$http', 'toastr', '$uibModal', 'LocationsRestService', '$translate'];
+RemoteLocationsService.$inject = ['$http', '$uibModal', 'LocationsRestService'];
 
-function RemoteLocationsService($http, toastr, $uibModal, LocationsRestService, $translate) {
+function RemoteLocationsService($http, $uibModal, LocationsRestService) {
     return {
         addLocationHttp,
         getLocationsWithRpcAddresses,
@@ -62,8 +63,8 @@ function RemoteLocationsService($http, toastr, $uibModal, LocationsRestService, 
                 });
             })
             .catch(function (error) {
-                const msg = getError(error.data, error.status);
-                toastr.error(msg, $translate.instant('common.error'));
+                notify(Notification.error(LocationsCodes.LOAD_FAILED)
+                    .withDetails({error: getError(error.data, error.status)}));
             });
     }
 
@@ -80,8 +81,9 @@ function RemoteLocationsService($http, toastr, $uibModal, LocationsRestService, 
         let newLocation;
         return LocationsRestService.addLocation(locationData)
             .catch((error) => {
-                const msg = getError(error.data, error.status);
-                toastr.error(msg, $translate.instant('common.error'));
+                notify(Notification.error(LocationsCodes.ADD_FAILED)
+                    .withParameters({location: locationData.uri})
+                    .withDetails({error: getError(error.data, error.status)}));
                 return false;
             })
             .then((locationAdded) => {
