@@ -6,6 +6,9 @@ import {
     AuthorizationService,
     AuthenticationService,
     service,
+    notify,
+    Notification,
+    ClusterCodes,
 } from '@ontotext/workbench-api';
 
 const modules = [
@@ -22,9 +25,9 @@ angular
     .module('graphdb.framework.clustermanagement.directives.cluster-configuration.multi-region', modules)
     .directive('multiRegion', MultiRegion);
 
-MultiRegion.$inject = ['$jwtAuth', '$translate', '$timeout', 'toastr', 'ModalService', 'ClusterRestService', 'ClusterViewContextService'];
+MultiRegion.$inject = ['$jwtAuth', '$translate', '$timeout', 'ModalService', 'ClusterRestService', 'ClusterViewContextService'];
 
-function MultiRegion($jwtAuth, $translate, $timeout, toastr, ModalService, ClusterRestService, ClusterViewContextService) {
+function MultiRegion($jwtAuth, $translate, $timeout, ModalService, ClusterRestService, ClusterViewContextService) {
     return {
         restrict: 'E',
         templateUrl: 'js/angular/clustermanagement/templates/cluster-configuration/multi-region.html',
@@ -74,10 +77,11 @@ function MultiRegion($jwtAuth, $translate, $timeout, toastr, ModalService, Clust
                 setLoader(true);
                 return ClusterRestService.addCusterTag(payload)
                     .then(() => {
-                        toastr.success($translate.instant('cluster_management.cluster_configuration_multi_region.created_tag', {tag}));
+                        notify(Notification.success(ClusterCodes.TAG_ADDED).withParameters({tag}));
                     }).catch((response) => {
-                        const msg = getError(response);
-                        toastr.error(msg, $translate.instant('cluster_management.cluster_configuration_multi_region.error.creating'));
+                        notify(Notification.error(ClusterCodes.TAG_ADD_FAILED)
+                            .withParameters({tag})
+                            .withDetails({error: getError(response)}));
                     }).finally(() => {
                         $scope.addingTag = false;
                         setLoader(false);
@@ -96,13 +100,14 @@ function MultiRegion($jwtAuth, $translate, $timeout, toastr, ModalService, Clust
                         setLoader(true);
                         return ClusterRestService.deleteClusterTag(tag);
                     })
-                    .then(() => toastr.success($translate.instant('cluster_management.cluster_configuration_multi_region.deleted_tag', {tag})))
+                    .then(() => notify(Notification.success(ClusterCodes.TAG_DELETED).withParameters({tag})))
                     .catch((response) => {
                         if (response === 'cancel' || response === 'escape key press') {
                             return;
                         }
-                        const msg = getError(response);
-                        toastr.error(msg, $translate.instant('cluster_management.cluster_configuration_multi_region.error.deleting'));
+                        notify(Notification.error(ClusterCodes.TAG_DELETE_FAILED)
+                            .withParameters({tag})
+                            .withDetails({error: getError(response)}));
                     })
                     .finally(() => setLoader(false));
             };
@@ -124,13 +129,13 @@ function MultiRegion($jwtAuth, $translate, $timeout, toastr, ModalService, Clust
                         setLoader(true);
                         return ClusterRestService.enableSecondaryMode(payload);
                     })
-                    .then(() => toastr.success($translate.instant('cluster_management.cluster_configuration_multi_region.secondary_enabled')))
+                    .then(() => notify(Notification.success(ClusterCodes.SECONDARY_MODE_ENABLED)))
                     .catch((response) => {
                         if (response === 'cancel' || response === 'escape key press') {
                             return;
                         }
-                        const msg = getError(response);
-                        toastr.error(msg, $translate.instant('cluster_management.cluster_configuration_multi_region.error.secondary'));
+                        notify(Notification.error(ClusterCodes.SECONDARY_MODE_ENABLE_FAILED)
+                            .withDetails({error: getError(response)}));
                     })
                     .finally(() => setLoader(false));
             };
@@ -147,13 +152,13 @@ function MultiRegion($jwtAuth, $translate, $timeout, toastr, ModalService, Clust
                         setLoader(true);
                         return ClusterRestService.disableSecondaryMode();
                     })
-                    .then(() => toastr.success($translate.instant('cluster_management.cluster_configuration_multi_region.disabled_secondary_mode')))
+                    .then(() => notify(Notification.success(ClusterCodes.SECONDARY_MODE_DISABLED)))
                     .catch((response) => {
                         if (response === 'cancel' || response === 'escape key press') {
                             return;
                         }
-                        const msg = getError(response);
-                        toastr.error(msg, $translate.instant('cluster_management.cluster_configuration_multi_region.error.disabling'));
+                        notify(Notification.error(ClusterCodes.SECONDARY_MODE_DISABLE_FAILED)
+                            .withDetails({error: getError(response)}));
                     })
                     .finally(() => setLoader(false));
             };
@@ -205,8 +210,8 @@ function MultiRegion($jwtAuth, $translate, $timeout, toastr, ModalService, Clust
                         setTopology(ClusterModel.fromJSON(clusterModel));
                         $scope.primaryTags = ClusterConfiguration.fromJSON(response.data).primaryTags;
                     }).catch((response) => {
-                    const msg = getError(response);
-                    toastr.error(msg, $translate.instant('cluster_management.cluster_configuration_multi_region.error.disabling'));
+                    notify(Notification.error(ClusterCodes.CONFIG_LOAD_FAILED)
+                        .withDetails({error: getError(response)}));
                 })
                     .finally(() => setStatusLoader(false));
             };

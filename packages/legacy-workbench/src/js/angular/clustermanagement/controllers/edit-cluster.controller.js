@@ -1,12 +1,13 @@
 import 'angular/rest/cluster.rest.service';
+import {notify, Notification, ClusterCodes} from '@ontotext/workbench-api';
 
 angular
     .module('graphdb.framework.clustermanagement.controllers.edit-cluster', [])
     .controller('EditClusterCtrl', EditClusterCtrl);
 
-EditClusterCtrl.$inject = ['$scope', '$uibModalInstance', '$timeout', 'ClusterRestService', 'toastr', '$translate', 'data'];
+EditClusterCtrl.$inject = ['$scope', '$uibModalInstance', '$timeout', 'ClusterRestService', '$translate', 'data'];
 
-function EditClusterCtrl($scope, $uibModalInstance, $timeout, ClusterRestService, toastr, $translate, data) {
+function EditClusterCtrl($scope, $uibModalInstance, $timeout, ClusterRestService, $translate, data) {
 
     // =========================
     // Public variables
@@ -77,7 +78,7 @@ function EditClusterCtrl($scope, $uibModalInstance, $timeout, ClusterRestService
         $scope.setLoader(true, $translate.instant('cluster_management.cluster_page.updating_cluster_loader'));
         return ClusterRestService.updateClusterConfiguration($scope.clusterConfiguration)
             .then(() => {
-                toastr.success($translate.instant('cluster_management.cluster_page.notifications.update_success'));
+                notify(Notification.success(ClusterCodes.UPDATED));
                 $uibModalInstance.close();
             })
             .catch(function (response) {
@@ -104,7 +105,7 @@ function EditClusterCtrl($scope, $uibModalInstance, $timeout, ClusterRestService
 
     $scope.ok = () => {
         if (!$scope.isClusterConfigurationValid()) {
-            toastr.warning($translate.instant('cluster_management.cluster_page.notifications.form_invalid'));
+            notify(Notification.error(ClusterCodes.FORM_INVALID));
             return;
         }
         $scope.updateClusterConfiguration();
@@ -124,7 +125,7 @@ function EditClusterCtrl($scope, $uibModalInstance, $timeout, ClusterRestService
 
     const handleErrors = (data, status) => {
         delete $scope.preconditionErrors;
-        toastr.error($translate.instant('cluster_management.cluster_page.notifications.update_failed'));
+        notify(Notification.error(ClusterCodes.UPDATE_FAILED).withDetails({error: getError(data, status)}));
         $scope.errors.splice(0);
 
         if (status === 409 || typeof data === 'string') {

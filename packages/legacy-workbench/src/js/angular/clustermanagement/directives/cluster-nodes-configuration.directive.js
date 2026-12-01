@@ -4,9 +4,9 @@ const modules = [];
 angular.module('graphdb.framework.clustermanagement.directives.cluster-nodes-configuration', modules)
     .directive('clusterNodesConfiguration', ClusterNodesConfigurationComponent);
 
-ClusterNodesConfigurationComponent.$inject = ['$translate', '$timeout', 'productInfo', 'toastr', 'RemoteLocationsService', 'ClusterContextService', 'ModalService'];
+ClusterNodesConfigurationComponent.$inject = ['$translate', '$timeout', 'productInfo', 'RemoteLocationsService', 'ClusterContextService', 'ModalService'];
 
-function ClusterNodesConfigurationComponent($translate, $timeout, productInfo, toastr, RemoteLocationsService, ClusterContextService, ModalService) {
+function ClusterNodesConfigurationComponent($translate, $timeout, productInfo, RemoteLocationsService, ClusterContextService, ModalService) {
     return {
         restrict: 'E',
         templateUrl: 'js/angular/clustermanagement/templates/cluster-nodes-configuration.html',
