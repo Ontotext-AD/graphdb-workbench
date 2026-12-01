@@ -7,6 +7,10 @@ import {ProductType} from '../../../../models/license/product-type';
 import {service} from '../../../../providers';
 import {LicenseResponse} from '../response/license-response';
 import {Product} from '../../../../models/license/product';
+import {TextEncoder} from 'util';
+
+// jsdom does not provide TextEncoder, which LicenseService uses for plain-text licenses
+Object.assign(globalThis, {TextEncoder});
 
 describe('LicenseService', () => {
   let licenseService: LicenseService;
@@ -170,6 +174,30 @@ describe('LicenseService', () => {
     // Then, I should get a License object with the registered license details
     expect(result.licensee).toEqual('Registered Company');
     expect(result.productType).toEqual(ProductType.ENTERPRISE);
+  });
+
+  test('should register a base64 license as the decoded bytes', async () => {
+    // Given, I have a base64 license code with line breaks, as pasted from a license file
+    TestUtil.mockResponse(new ResponseMock('rest/graphdb-settings/license').setResponse({} as LicenseResponse));
+    const licenseCode = 'AAEC\n/f7/';
+
+    // When I register it
+    await licenseService.registerLicense(licenseCode);
+
+    // Then, GraphDB should receive the decoded bytes
+    expect(TestUtil.getRequest('rest/graphdb-settings/license')?.body).toEqual(new Uint8Array([0, 1, 2, 253, 254, 255]));
+  });
+
+  test('should register a plain-text license as UTF-8 bytes', async () => {
+    // Given, I have a plain-text (Graphwise YAML) license code
+    TestUtil.mockResponse(new ResponseMock('rest/graphdb-settings/license').setResponse({} as LicenseResponse));
+    const licenseCode = 'licensee: Müller\nproduct: GraphDB';
+
+    // When I register it
+    await licenseService.registerLicense(licenseCode);
+
+    // Then, GraphDB should receive the text as UTF-8
+    expect(TestUtil.getRequest('rest/graphdb-settings/license')?.body).toEqual(new TextEncoder().encode(licenseCode));
   });
 
   test('should unregister the current license', async () => {
