@@ -1,4 +1,5 @@
 import {LoggerProvider} from "../../core/services/logger-provider";
+import {GraphqlCodes, Notification, notify} from '@ontotext/workbench-api';
 
 const logger = LoggerProvider.logger;
 
@@ -6,9 +7,9 @@ angular
     .module('graphdb.framework.graphql.directives.configure-endpoint', [])
     .directive('configureEndpoint', ConfigureEndpointComponent);
 
-ConfigureEndpointComponent.$inject = ['$q', 'ModalService', '$translate', 'GraphqlService', 'GraphqlContextService', 'toastr'];
+ConfigureEndpointComponent.$inject = ['$q', 'ModalService', '$translate', 'GraphqlService', 'GraphqlContextService'];
 
-function ConfigureEndpointComponent($q, ModalService, $translate, GraphqlService, GraphqlContextService, toastr) {
+function ConfigureEndpointComponent($q, ModalService, $translate, GraphqlService, GraphqlContextService) {
     return {
         restrict: 'E',
         templateUrl: 'js/angular/graphql/templates/step-configure-endpoint.html',
@@ -98,7 +99,7 @@ function ConfigureEndpointComponent($q, ModalService, $translate, GraphqlService
                 return GraphqlService.getGraphqlGenerationSettings($scope.selectedSourceRepository.id)
                     .catch((error) => {
                         logger.error('Error loading generation settings', error);
-                        toastr.error(getError(error));
+                        notify(Notification.error(GraphqlCodes.GENERATION_SETTINGS_LOAD_FAILED).withDetails({error: getError(error)}));
                     });
             };
 

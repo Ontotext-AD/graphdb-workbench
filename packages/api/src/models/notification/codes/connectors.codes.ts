@@ -15,4 +15,6 @@ export const ConnectorsCodes = registerNotificationCodes({
   REMOTE_INDEX_NOT_DELETED: notificationCode(NotificationTopic.CONNECTORS, 'remote-index-not-deleted'),
   DELETE_FAILED: notificationCode(NotificationTopic.CONNECTORS, 'delete-failed'),
   FIELD_VALUE_INVALID: notificationCode(NotificationTopic.CONNECTORS, 'field-value-invalid'),
+  MAP_KEY_EMPTY: notificationCode(NotificationTopic.CONNECTORS, 'map-key-empty'),
+  MAP_KEY_DUPLICATE: notificationCode(NotificationTopic.CONNECTORS, 'map-key-duplicate'),
 });

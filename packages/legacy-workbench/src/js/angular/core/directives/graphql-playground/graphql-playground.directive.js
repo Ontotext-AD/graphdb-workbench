@@ -1,5 +1,8 @@
 import {GraphQLPlaygroundComponent} from "../../../models/graphql/graphql-playground-component";
 import {
+    GraphqlCodes,
+    Notification,
+    notify,
     service,
     ThemeService,
 } from '@ontotext/workbench-api';
@@ -9,7 +12,7 @@ angular
     .module('graphdb.framework.core.directives.graphql-playground', modules)
     .directive('graphqlPlayground', graphqlPlaygroundDirective);
 
-graphqlPlaygroundDirective.$inject = ['$repositories', '$translate', 'MonitoringRestService', 'toastr'];
+graphqlPlaygroundDirective.$inject = ['$repositories', 'MonitoringRestService'];
 
 /**
  * @function graphqlPlaygroundDirective
@@ -35,7 +38,7 @@ graphqlPlaygroundDirective.$inject = ['$repositories', '$translate', 'Monitoring
  *
  * @return {Object} Directive definition object.
  */
-function graphqlPlaygroundDirective($repositories, $translate, MonitoringRestService, toastr) {
+function graphqlPlaygroundDirective($repositories, MonitoringRestService) {
     return {
         restrict: 'E',
         templateUrl: 'js/angular/core/directives/graphql-playground/templates/graphql-playground.html',
@@ -65,7 +68,7 @@ function graphqlPlaygroundDirective($repositories, $translate, MonitoringRestSer
             $scope.abortQuery = (event) => {
                 const currentRepository = $repositories.getActiveRepository();
                 const currentTrackAlias = event.detail.headers['X-GraphDB-Track-Alias'];
-                toastr.info($translate.instant('graphql.playground.message.abort_query'));
+                notify(Notification.info(GraphqlCodes.QUERY_ABORTED));
                 MonitoringRestService.deleteQuery(currentTrackAlias, currentRepository);
             };
 
