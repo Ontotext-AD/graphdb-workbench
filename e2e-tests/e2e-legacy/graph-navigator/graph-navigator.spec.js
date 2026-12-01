@@ -17,9 +17,6 @@ const INVALID_SETTINGS_FILE = `fixtures/graph-navigator/${INVALID_SETTINGS_FILE_
 
 const CONSTRUCT_QUERY = 'CONSTRUCT { <http://example.com/ontology#CustomerLoyalty> ?p ?o } WHERE { <http://example.com/ontology#CustomerLoyalty> ?p ?o }';
 const CONSTRUCT_TARGET_LABEL = 'Metric';
-// TODO: Remove once GraphDB creates the system repository itself.
-// The graph-navigator settings endpoint requires this repository.
-const SYSTEM_REPOSITORY_ID = 'SystemRepository';
 
 /**
  * Switches the repository on the SPARQL view and returns to the Graph Navigator view via the navigation bar.
@@ -37,17 +34,6 @@ function switchRepositoryOnAnotherViewAndReturn(repositoryId) {
 
 describe('Graph Navigator', () => {
     let repositoryId;
-
-    // TODO: Remove once GraphDB creates the system repository itself.
-    before(() => {
-        cy.deleteRepository(SYSTEM_REPOSITORY_ID);
-        cy.createRepository({id: SYSTEM_REPOSITORY_ID});
-    });
-
-    // TODO: Remove once GraphDB creates the system repository itself.
-    after(() => {
-        cy.deleteRepository(SYSTEM_REPOSITORY_ID);
-    });
 
     beforeEach(() => {
         repositoryId = 'repository-' + Date.now();
