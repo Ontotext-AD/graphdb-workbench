@@ -42,11 +42,11 @@ export class LicenseService implements Service {
    * This function sends the given license code to the license REST service for registration
    * and maps the response to a License model object.
    *
-   * @param {string} licenseCode - The license code as a base64 encoded string to be registered.
+   * @param {string} licenseCode - The license code: base64 encoded, or a plain-text (e.g. Graphwise YAML) license.
    * @returns {Promise<License>} A Promise that resolves to a License object representing the registered license.
    */
   registerLicense(licenseCode: string): Promise<License> {
-    return this.licenseRestService.registerLicense(licenseCode)
+    return this.licenseRestService.registerLicense(this.toLicenseBytes(licenseCode))
       .then((response) => mapLicenseResponseToModel(response));
   }
 
@@ -116,5 +116,17 @@ export class LicenseService implements Service {
     return !license?.present
       || this.trackableProductTypes.some((pT) => pT === productType)
       || this.trackableTypesOfUse.includes(licenseTypeOfUse);
+  }
+
+  /**
+   * Converts a license code to the license bytes GraphDB expects: base64 is decoded (whitespace ignored),
+   * anything else, e.g. a plain-text Graphwise YAML license, is taken as UTF-8 text.
+   */
+  private toLicenseBytes(licenseCode: string): Uint8Array {
+    try {
+      return Uint8Array.from(atob(licenseCode.replace(/\s/g, '')), (char) => char.codePointAt(0) ?? 0);
+    } catch {
+      return new TextEncoder().encode(licenseCode);
+    }
   }
 }

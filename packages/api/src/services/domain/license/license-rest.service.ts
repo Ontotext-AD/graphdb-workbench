@@ -34,25 +34,20 @@ export class LicenseRestService extends HttpService {
   }
 
   /**
-   * Registers a new license using the provided license code.
+   * Registers a new license.
    *
    * This method sends a POST request to the '/rest/graphdb-settings/license' endpoint
-   * with the provided license code in the request body.
+   * with the license bytes in the request body.
    *
-   * @param licenseCode - The license code as a base64 encoded string to be registered.
+   * @param license - The license file content as bytes.
    * @returns A Promise that resolves to a LicenseResponse object containing the registered license information.
    */
-  registerLicense(licenseCode: string): Promise<LicenseResponse> {
-    const array = new Uint8Array(licenseCode.length);
-    for (let i = 0; i < array.length; i++) {
-      array[i] = licenseCode.charCodeAt(i);
-    }
-
+  registerLicense(license: Uint8Array): Promise<LicenseResponse> {
     const headers = {
       'Content-Type': 'application/octet-stream'
     };
 
-    return this.post(this.LICENSE_ENDPOINT, {body: array, headers});
+    return this.post(this.LICENSE_ENDPOINT, {body: license, headers});
   }
 
   /**

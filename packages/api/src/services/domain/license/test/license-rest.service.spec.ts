@@ -85,7 +85,7 @@ describe('LicenseRestService', () => {
     test('should send POST request to register a license with correct headers', async () => {
       // Given, I have a license code to register
       const url = 'rest/graphdb-settings/license';
-      const licenseCode = 'test-license-code-123';
+      const license = new Uint8Array([1, 2, 3]);
       const mockLicenseResponse: LicenseResponse = {
         installationId: 'registered-id',
         present: true,
@@ -106,7 +106,7 @@ describe('LicenseRestService', () => {
       TestUtil.mockResponse(new ResponseMock(url).setResponse(mockLicenseResponse));
 
       // When, I call registerLicense
-      const result = await licenseRestService.registerLicense(licenseCode);
+      const result = await licenseRestService.registerLicense(license);
 
       // Then, I expect the registered license to be returned
       expect(result).toEqual(mockLicenseResponse);
@@ -118,10 +118,10 @@ describe('LicenseRestService', () => {
       }));
     });
 
-    test('should convert license code string to Uint8Array', async () => {
-      // Given, I have a license code
+    test('should send the license bytes as the request body', async () => {
+      // Given, I have the license bytes
       const url = 'rest/graphdb-settings/license';
-      const licenseCode = 'ABC';
+      const license = new Uint8Array([65, 66, 67]);
       const mockLicenseResponse: LicenseResponse = {
         installationId: 'test-id',
         present: true,
@@ -142,17 +142,11 @@ describe('LicenseRestService', () => {
       TestUtil.mockResponse(new ResponseMock(url).setResponse(mockLicenseResponse));
 
       // When, I call registerLicense
-      await licenseRestService.registerLicense(licenseCode);
+      await licenseRestService.registerLicense(license);
 
-      // Then, the body should be a Uint8Array
+      // Then, the body should be the same bytes
       const request = TestUtil.getRequest(url);
-      expect(request).toBeDefined();
-      const body = request?.body;
-      expect(body).toBeInstanceOf(Uint8Array);
-      expect((body as Uint8Array).length).toBe(licenseCode.length);
-      expect((body as Uint8Array)[0]).toBe(licenseCode.charCodeAt(0));
-      expect((body as Uint8Array)[1]).toBe(licenseCode.charCodeAt(1));
-      expect((body as Uint8Array)[2]).toBe(licenseCode.charCodeAt(2));
+      expect(request?.body).toEqual(license);
     });
   });
 
