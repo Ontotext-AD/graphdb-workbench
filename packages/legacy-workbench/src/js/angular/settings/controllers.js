@@ -198,10 +198,7 @@ function RegisterLicenseCtrl($scope, $location, $uibModal, toastr, $window, $jwt
         }
 
         if (licenseCode) {
-            // replacing whitespace makes this work on Safari too,
-            // whereas other browser happily ignore the whitespace
-            const decodedLicense = atob(licenseCode.replace(/\s/g, ''));
-            licenseService.registerLicense(decodedLicense)
+            licenseService.registerLicense(licenseCode)
                 .then(() => {
                     const previousRoute = service(NavigationContextService).getPreviousRoute();
                     navigate(previousRoute ?? './');
