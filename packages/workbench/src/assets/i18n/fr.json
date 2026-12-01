@@ -1,9 +1,5 @@
 {
   "common": {
-    "errors": {
-      "error": "Erreur",
-      "server_error": "Erreur du serveur"
-    },
     "warnings": {
       "warning": "Avertissement"
     }
@@ -104,13 +100,7 @@
     "username_placeholder": "Votre nom",
     "password": "Mot de passe",
     "password_placeholder": "Votre mot de passe",
-    "sign_in_openid": "Se connecter avec OpenID",
-    "error": "Erreur de connexion",
-    "errors": {
-      "no_rights": "L’utilisateur n’a pas les droits d’accès ou il y a une erreur de configuration.",
-      "auth_token_expired": "Votre jeton d’authentification a expiré. Veuillez vous reconnecter.",
-      "wrong_credentials": "Identifiants incorrects!"
-    }
+    "sign_in_openid": "Se connecter avec OpenID"
   },
   "not_found_page": {
     "warning": "404. C'est une erreur!",
@@ -120,9 +110,6 @@
   "graph_navigator": {
     "title": "Navigateur de graphe",
     "helpInfo": "Explorez visuellement les ressources RDF et leurs relations. Partez de ressources sélectionnées ou de résultats de requête, développez les connexions et enregistrez les diagrammes pour une utilisation ultérieure.",
-    "errors": {
-      "graph_load_failed": "Échec de la construction du graphe à partir de la requête CONSTRUCT."
-    },
     "confirmation": {
       "on_repository_change": {
         "title": "Confirmer le changement de dépôt sélectionné",
@@ -169,14 +156,6 @@
           "title": "Confirmer le rétablissement",
           "message": "<div class=\"alert alert-warning\">Le diagramme peut se comporter de façon inattendue avec les paramètres par défaut.</div><div>Voulez-vous continuer ?</div>"
         }
-      },
-      "messages": {
-        "load_failed": "Les paramètres du diagramme n'ont pas pu être chargés pour ce dépôt.",
-        "upload_success": "Les paramètres ont été importés",
-        "upload_failed": "Impossible d'importer les paramètres",
-        "reset_success": "Les paramètres par défaut ont été rétablis",
-        "reset_failed": "Impossible de rétablir les paramètres",
-        "export_failed": "Impossible d'exporter les paramètres"
       }
     }
   },
@@ -184,21 +163,9 @@
     "title": "Requête et mise à jour SPARQL",
     "helpInfo": "La vue Requête et mise à jour SPARQL est un éditeur unifié pour les requêtes et les mises à jour. Entrez n'importe quelle requête ou mise à jour SPARQL et cliquez sur Exécuter pour l'exécuter. La vue vous permet également d'enregistrer des requêtes pour une récupération et une exécution futures dans l'éditeur SPARQL.",
     "errors": {
-      "saved_query_load_failed": "Impossible de récupérer des données pour la requête sauvegardée : {{savedQueryName}}; {{error}}",
-      "shared_query_load_failed": "Impossible de récupérer des données pour la requête partagée : {{sharedQueryName}}; {{error}}",
-      "saved_queries_load_failed": "Erreur! Impossible de récupérer les requêtes sauvegardées",
-      "query_save_failed": "Erreur! Impossible de créer la requête sauvegardée",
-      "query_delete_failed": "Erreur! Impossible de supprimer la requête sauvegardée",
-      "get_repo_size_error": "Impossible de récupérer la taille du dépôt pour : {{repo}}; {{error}}",
-      "add_known_prefixes_failed": "Erreur! Impossible d'ajouter les préfixes connus."
+      "query_save_failed": "Erreur! Impossible de créer la requête sauvegardée"
     },
     "warnings": {
-    },
-    "success": {
-      "query_was_saved": "La requête {{name}} a été sauvegardée.",
-      "query_was_updated": "La requête {{name}} a été mise à jour.",
-      "query_was_deleted": "La requête {{savedQueryName}} a été supprimée.",
-      "url_was_copied": "URL copiée avec succès dans le presse-papiers."
     },
     "confirmation": {
       "on_auto_execute_query": {
@@ -326,6 +293,18 @@
       "query-monitoring": "Suivi des requêtes",
       "system-report": "Rapport système"
     },
+    "authentication": {
+      "wrong-credentials": "Identifiants incorrects!",
+      "no-access": "L’utilisateur n’a pas les droits d’accès ou il y a une erreur de configuration.",
+      "token-expired": "Votre jeton d’authentification a expiré. Veuillez vous reconnecter.",
+      "login-failed": "Impossible de se connecter."
+    },
+    "namespaces": {
+      "known-prefixes-add-failed": "Erreur! Impossible d'ajouter les préfixes connus."
+    },
+    "repositories": {
+      "statements-count-failed": "Impossible de récupérer la taille du dépôt pour : {{repositoryId}}"
+    },
     "graph-navigator": {
       "required-setting-missing": "Impossible d'initialiser le graphe. Un paramètre requis est manquant.",
       "data-fetch-failed": "Échec du chargement des données du graphe.",
@@ -335,7 +314,31 @@
       "local-diagram-save-failed": "Échec de l'enregistrement du diagramme dans le stockage du navigateur.",
       "autocomplete-off": "L'autocomplétion est désactivée. Aller à Configuration -> Autocomplétion",
       "ui-config-unknown": "Les paramètres d'affichage du graphe contiennent une valeur inconnue, qui est ignorée.",
-      "unexpected-error": "Une erreur est survenue dans le Navigateur de graphe."
+      "unexpected-error": "Une erreur est survenue dans le Navigateur de graphe.",
+      "settings-load-failed": "Les paramètres du diagramme n'ont pas pu être chargés pour ce dépôt.",
+      "settings-uploaded": "Les paramètres ont été importés",
+      "settings-upload-failed": "Impossible d'importer les paramètres",
+      "settings-reset": "Les paramètres par défaut ont été rétablis",
+      "settings-reset-failed": "Impossible de rétablir les paramètres",
+      "settings-export-failed": "Impossible d'exporter les paramètres",
+      "graph-load-failed": "Échec de la construction du graphe à partir de la requête CONSTRUCT."
+    },
+    "saved-queries": {
+      "list-load-failed": "Erreur! Impossible de récupérer les requêtes sauvegardées",
+      "load-failed": "Impossible de récupérer des données pour la requête sauvegardée : {{name}}",
+      "shared-load-failed": "Impossible de récupérer des données pour la requête partagée : {{name}}",
+      "saved": "La requête {{name}} a été sauvegardée.",
+      "updated": "La requête {{name}} a été mise à jour.",
+      "save-failed": "Erreur! Impossible de créer la requête sauvegardée",
+      "deleted": "La requête {{name}} a été supprimée.",
+      "delete-failed": "Erreur! Impossible de supprimer la requête sauvegardée"
+    },
+    "sparql": {
+      "results-download-failed": "Impossible de télécharger les résultats de la requête.",
+      "editor-message": "{{message}}"
+    },
+    "clipboard": {
+      "url-copied": "URL copiée avec succès dans le presse-papiers."
     }
   }
 }

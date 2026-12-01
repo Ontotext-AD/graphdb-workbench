@@ -10,8 +10,6 @@ import {
   navigate,
   service
 } from '@ontotext/workbench-api';
-import {sanitizeHTML} from '../../utils/html-utils';
-import {TranslationService} from '../../services/translation.service';
 
 const toastTypeToIconMap = {
   [ToastType.INFO]: 'ri-information-2-line',
@@ -74,10 +72,6 @@ export class OntoToastr {
             onKeyUp={this.handleKeyUp(toast)}>
             <i class={`${toastTypeToIconMap[toast.type]}`}></i>
             <span>
-              {toast.config?.title ?
-                <div class="toast-title"
-                  innerHTML={sanitizeHTML(TranslationService.translate(toast.config.title, toast.config?.translationParams))}>
-                </div> : ''}
               <div class="toast-message" data-test="toast-message" innerHTML={toast.message}></div>
               {toast.config?.details ? <div class="toast-details" data-test="toast-details">{toast.config.details}</div> : ''}
             </span>

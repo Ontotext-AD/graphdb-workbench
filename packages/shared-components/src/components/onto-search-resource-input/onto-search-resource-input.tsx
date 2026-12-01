@@ -1,5 +1,6 @@
 import {Component, h, Prop, State, Watch} from '@stencil/core';
 import {
+  AutocompleteCodes,
   AutocompleteContextService,
   AutocompleteSearchResult,
   AutocompleteService,
@@ -7,8 +8,11 @@ import {
   EventService,
   NamespaceMap,
   NamespacesContextService,
-  navigateTo,
-  OntoToastrService, RepositoryContextService, ResourceSearchStorageService,
+  Notification,
+  notify,
+  RepositoryContextService,
+  ResourceSearchCodes,
+  ResourceSearchStorageService,
   SearchButton,
   SearchButtonConfig,
   ServiceProvider,
@@ -36,7 +40,6 @@ export class OntoSearchResourceInput {
   private readonly autocompleteContextService = ServiceProvider.get(AutocompleteContextService);
   private readonly autocompleteStorageService = ServiceProvider.get(AutocompleteStorageService);
   private readonly resourceSearchStorageService = ServiceProvider.get(ResourceSearchStorageService);
-  private readonly toastrService = ServiceProvider.get(OntoToastrService);
   private readonly eventService = ServiceProvider.get(EventService);
   private readonly namespaceContextService = ServiceProvider.get(NamespacesContextService);
   private readonly repositoryContextService = ServiceProvider.get(RepositoryContextService);
@@ -253,12 +256,7 @@ export class OntoSearchResourceInput {
   private checkForAutocomplete() {
     if (this.inputValue.length > 0 && !this.isAutocompleteEnabled && !this.autocompleteWarningShown) {
       this.autocompleteWarningShown = true;
-      const message = TranslationService.translate('rdf_search.toasts.autocomplete_is_off');
-      this.toastrService.warning(`<a class="no-underline" style="font-weight: var(--gw-label-base-medium-font-weight)">${message}</a>`,
-        {
-          onClick: navigateTo('autocomplete'),
-          removeOnClick: true
-        });
+      notify(Notification.warning(AutocompleteCodes.OFF).withLink('autocomplete'));
     }
   }
 
@@ -388,12 +386,12 @@ export class OntoSearchResourceInput {
   private validateAndSearch(suggestion: Suggestion) {
     if (!this.skipValidation) {
       if (!suggestion.getValue()) {
-        this.toastrService.error(TranslationService.translate('rdf_search.toasts.empty_input'));
+        notify(Notification.error(ResourceSearchCodes.INPUT_EMPTY));
         return;
       }
 
       if (!UriUtil.isValidUri(this.getSuggestionValue(suggestion))) {
-        this.toastrService.error(TranslationService.translate('rdf_search.toasts.invalid_uri'));
+        notify(Notification.error(ResourceSearchCodes.URI_INVALID));
         return;
       }
     }
