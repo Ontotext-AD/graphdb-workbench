@@ -9,7 +9,7 @@ row, and attaches or detaches a remote location.
 - `repo-list` shows existing repositories and the `Create new repository` button.
 - `repo-create-gdb` creates a GraphDB repository with only an id (other types: Ontop, FedX — not driven; FedX
   shows a deprecation notice and a `Deprecated` tag in the list since GDB-15661).
-- `repo-create-ruleset-shacl` picks a ruleset (`#ruleset`, includes the RDF 1.2 variants since GDB-15797) and
+- `repo-create-ruleset-shacl` picks a ruleset (`#ruleset`) and
   checks `Enable SHACL validation` (`#isShacl`), which adds the collapsible `SHACL options` section
   (`#shaclOptions`).
 - `repo-select` makes a repository active from the header repository selector.
