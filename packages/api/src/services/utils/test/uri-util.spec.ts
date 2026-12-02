@@ -46,7 +46,7 @@ describe('UriUtil', () => {
   test('should resolve documentation URL', () => {
     const productVersion = '7.0.0';
     const endpointPath = 'endpoint/path';
-    const expectedDocumentationUrl = `https://graphdb.ontotext.com/documentation/${productVersion}/endpoint/path`;
+    const expectedDocumentationUrl = `https://graphdb.graphwise.ai/documentation/${productVersion}/endpoint/path`;
 
     const result = UriUtil.resolveDocumentationUrl(productVersion, endpointPath);
 
