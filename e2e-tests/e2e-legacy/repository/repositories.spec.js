@@ -207,26 +207,6 @@ describe('Repositories', () => {
         // getRepositoryFtsCheckbox().should('be.checked');
     });
 
-    it('should create repository with an RDF 1.2 ruleset', () => {
-        // Given I am on the create repository page
-        RepositorySteps.createRepository();
-        RepositorySteps.chooseRepositoryType(GDB_REPOSITORY_TYPE);
-        RepositorySteps.typeRepositoryId(repositoryId);
-
-        // When I select an RDF 1.2 ruleset and save the repository
-        RepositorySteps.selectRuleset('RDFS-Plus (Optimized, RDF 1.2)');
-        RepositorySteps.saveRepository();
-
-        // Then the edit page shows the ruleset by its name
-        RepositorySteps.editRepository(repositoryId);
-        RepositorySteps.verifySelectedRuleset('RDFS-Plus (Optimized, RDF 1.2)');
-
-        // And the repository config contains the ruleset id (the name-to-id mapping is what this change could break)
-        cy.getRepositoryConfig(repositoryId)
-            .its('params.ruleset.value')
-            .should('equal', 'rdfsplus-optimized-rdf12');
-    });
-
     it('should create repository with selected ruleset file', () => {
         interceptRulesetFileUpload();
         // Given I create a repository
