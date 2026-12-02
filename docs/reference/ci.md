@@ -140,7 +140,7 @@ checks out the other branches itself.
    missing scanner report. Medium and Low findings are in the report only.
 
 The reports (`vulnerability-scan/**`) are archived as build artifacts. A failure is posted to `#frontend-notifications`
-with the findings that failed it, per branch, and a link to the build. Whoever is available opens a task for each
+with a line per branch (whether it failed, and its findings counted by severity) and a link to the build. Whoever is available opens a task for each
 finding: a fix, or a statement in `sbom/workbench.openvex.json`.
 
 To scan a local build: `scripts/vulnerability-scan/scan.sh dist vulnerability-scan/master`, then
