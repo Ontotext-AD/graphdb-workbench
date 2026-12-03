@@ -152,10 +152,9 @@ function LocationsAndRepositoriesCtrl($scope, $rootScope, $uibModal, toastr, $re
         return !location.active || !$scope.hasActiveLocation();
     };
 
-    const getLocationsAbortRequestPromise = $q.defer();
     //Get locations
     function getLocations() {
-        return $repositories.getLocations(getLocationsAbortRequestPromise)
+        return $repositories.getLocations()
             .then((locations) => {
                 $scope.locations = locations;
                 return locations;
@@ -409,10 +408,6 @@ function LocationsAndRepositoriesCtrl($scope, $rootScope, $uibModal, toastr, $re
 
     $scope.$on('$destroy', function() {
         $interval.cancel(timer);
-        // If there is a getLocations request in progress, abort it so the service can properly clear flags
-        if (getLocationsAbortRequestPromise) {
-            getLocationsAbortRequestPromise.resolve();
-        }
     });
 
     function removeCachedGraphsOnDelete(repo) {

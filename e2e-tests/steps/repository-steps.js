@@ -4,10 +4,20 @@ import {ModalDialogSteps} from "./modal-dialog-steps.js";
 
 export class RepositorySteps extends BaseSteps {
 
-    static visit() {
+    /**
+     * Opens the Repositories page.
+     *
+     * @param {Object} [options]
+     * @param {boolean} [options.waitForLocations=true] Whether to wait until the page and its locations are loaded. Pass
+     * `false` to act on the page while the locations still load.
+     */
+    static visit({waitForLocations = true} = {}) {
         cy.intercept('/rest/locations').as('getLocations');
         cy.intercept(REPOSITORIES_URL + '/all').as('getRepositories');
         cy.visit('/repository');
+        if (!waitForLocations) {
+            return;
+        }
         RepositorySteps.waitUntilRepositoriesPageIsLoaded();
         // Consumes the initial locations request, so a later cy.wait('@getLocations') in a test matches the next one.
         // It must stay after the page-loaded check, which has a longer timeout than cy.wait for the request to start.
@@ -237,6 +247,15 @@ export class RepositorySteps extends BaseSteps {
 
     static getRepositoryCreateForm() {
         return cy.get('#newRepoForm').should('be.visible');
+    }
+
+    /**
+     * Gets the location select of the create repository form.
+     *
+     * @return {Cypress.Chainable} The location select.
+     */
+    static getLocationSelect() {
+        return RepositorySteps.getRepositoryCreateForm().getByTestId('repository-location-select');
     }
 
     static getRepositoryIdField() {

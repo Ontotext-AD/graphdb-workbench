@@ -1,11 +1,14 @@
-import {RepositoryLocation, RepositoryLocationType} from '../../../../models/repository-location';
+import {RepositoryLocation, RepositoryLocationList, RepositoryLocationType} from '../../../../models/repository-location';
 import {MapperFn} from '../../../../providers/mapper/mapper-fn';
 import {RepositoryLocationResponse} from '../response/repository-location-response';
 import {toEnum} from '../../../utils';
 import {AuthenticationType} from '../../../../models/security';
 
 /**
- * A class containing functions to map various server responses to specific repository location models.
+ * Maps a server repository location to a {@link RepositoryLocation}.
+ *
+ * @param data - The location as the server sends it.
+ * @returns The location model.
  */
 export const mapRepositoryLocationResponseToModel: MapperFn<RepositoryLocationResponse, RepositoryLocation> = (data) => {
   return new RepositoryLocation({
@@ -21,4 +24,24 @@ export const mapRepositoryLocationResponseToModel: MapperFn<RepositoryLocationRe
     errorMsg: data.errorMsg ?? '',
     defaultRepository: data.defaultRepository ?? undefined,
   });
+};
+
+/**
+ * Maps the server's active repository location to a {@link RepositoryLocation}.
+ *
+ * @param data - The location as the server sends it; an empty string when there is no active location.
+ * @returns The location model, or `undefined` when there is no active location.
+ */
+export const mapActiveRepositoryLocationResponseToModel: MapperFn<RepositoryLocationResponse | '', RepositoryLocation | undefined> = (data) => {
+  return data ? mapRepositoryLocationResponseToModel(data) : undefined;
+};
+
+/**
+ * Maps the server's list of repository locations to a {@link RepositoryLocationList}.
+ *
+ * @param data - The locations as the server sends them.
+ * @returns The location list.
+ */
+export const mapRepositoryLocationListResponseToModel: MapperFn<RepositoryLocationResponse[], RepositoryLocationList> = (data) => {
+  return new RepositoryLocationList(data.map(mapRepositoryLocationResponseToModel));
 };

@@ -68,6 +68,15 @@ export class RepositoriesStubs extends Stubs {
         RepositoriesStubs.stubQueryResponse('/rest/locations', '/repositories/get-locations.json', 'get-locations', withDelay);
     }
 
+    /**
+     * Answers the request for the locations with two GraphDB locations, the local one and a remote one.
+     *
+     * @param {number} withDelay The delay of the response in milliseconds.
+     */
+    static stubTwoGraphDBLocations(withDelay = 0) {
+        RepositoriesStubs.stubGetQueryResponse('/rest/locations', '/repositories/get-two-graphdb-locations.json', 'getTwoGraphDBLocations', withDelay);
+    }
+
     static spyCreateLocation() {
         cy.intercept('POST', '/rest/locations').as('createLocation');
     }

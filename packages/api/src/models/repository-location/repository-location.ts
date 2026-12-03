@@ -19,22 +19,23 @@ export class RepositoryLocation extends Model<RepositoryLocation> {
   /**
    * Username for the location if any. This parameter only makes sense for remote locations.
    */
-  username: string;
+  username: string | undefined;
 
   /**
-   * Password for the location if any. This parameter only makes sense for remote locations.
+   * Password for the location if any. This parameter only makes sense for remote locations. The server never returns
+   * it, so it is set only when the user enters a new one.
    */
-  password: string;
+  password: string | undefined;
 
   /**
    * Authentication type.
    */
-  authType: AuthenticationType | undefined;
+  authType: AuthenticationType;
 
   /**
    * Remote location type.
    */
-  locationType: RepositoryLocationType | undefined;
+  locationType: RepositoryLocationType;
 
   /**
    * True if the location is the currently active.
@@ -65,10 +66,10 @@ export class RepositoryLocation extends Model<RepositoryLocation> {
     super();
     this.uri = data?.uri || '';
     this.label = data?.label || '';
-    this.username = data?.username || '';
-    this.password = data?.password || '';
-    this.authType = data?.authType;
-    this.locationType = data?.locationType;
+    this.username = data?.username || undefined;
+    this.password = data?.password || undefined;
+    this.authType = data?.authType ?? AuthenticationType.NONE;
+    this.locationType = data?.locationType ?? RepositoryLocationType.GDB;
     this.active = data?.active;
     this.local = data?.local;
     this.system = data?.system;
