@@ -140,6 +140,11 @@
         "title": "Confirm selected repository change",
         "message": "<div class=\"alert alert-warning\">The diagram will be cleared. To keep a copy, cancel and export it first with \"Export to JSON\" in the diagram menu.</div><div>Are you sure that you want to change the selected repository?</div>"
       },
+      "on_login": {
+        "title": "Confirm sign in",
+        "message": "<div class=\"alert alert-warning\">The diagram will be permanently cleared. To keep a copy, cancel and export it first with \"Export to JSON\" in the diagram menu.</div><div>Are you sure that you want to sign in?</div>",
+        "accept": "Clear and sign in"
+      },
       "on_logout": {
         "title": "Confirm sign out",
         "message": "<div class=\"alert alert-warning\">The diagram will be cleared. To keep a copy, cancel and export it first with \"Export to JSON\" in the diagram menu.</div><div>Are you sure that you want to sign out?</div>"
