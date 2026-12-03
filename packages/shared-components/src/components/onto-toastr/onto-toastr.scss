@@ -1,3 +1,13 @@
+// The space between two toasts.
+$toast-gap: 0.35rem;
+
+// How long a joining toast stays above its group before it slides in front.
+$join-hold: 1100ms;
+
+// The duration of the toast animations. The fallback keeps them valid where the styleguide is not loaded, because a
+// joining toast lands at the end of its animation.
+$transition-duration: var(--gw-toast-transition-duration, 280ms);
+
 .onto-toastr-container {
   position: fixed;
   z-index: 9999999;
@@ -23,7 +33,7 @@
     width: 400px;
     padding: 25px 0;
     color: white;
-    margin-bottom: 5px;
+    margin-bottom: $toast-gap;
     overflow-wrap: break-word;
 
     &:hover {
@@ -80,5 +90,125 @@
     &.toast-link .toast-message {
       font-weight: 500;
     }
+  }
+
+  // The group that received a toast last is at the top.
+  @for $i from 0 through 3 {
+    & .toast-group-order-#{$i} {
+      order: $i;
+    }
+  }
+
+  & .toast-front {
+    position: relative;
+  }
+
+  & .toast-slot {
+    display: grid;
+    grid-template-rows: 0fr;
+    visibility: hidden;
+    animation: onto-toastr-close-slot $transition-duration ease-in $join-hold both;
+
+    @media (prefers-reduced-motion: reduce) {
+      animation: none;
+    }
+
+    & > div {
+      min-height: 0;
+      overflow: hidden;
+    }
+  }
+
+  & .toast-joining.toast-in-front {
+    // Covers the previous toast in front, aligned to its bottom, until the joining toast lands.
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    animation: onto-toastr-join $transition-duration ease-in $join-hold both;
+
+    @media (prefers-reduced-motion: reduce) {
+      // Fades in over the previous toast at once, and lands at the end of the fade.
+      animation-name: onto-toastr-fade;
+      animation-delay: 0s;
+    }
+  }
+
+  & .toast-group-badge {
+    position: absolute;
+    z-index: 1;
+    top: 0;
+    right: -0.5rem;
+    padding: 0;
+    border: none;
+    background: none;
+    cursor: pointer;
+  }
+
+  & .toast-group-badge-count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: var(--gw-badge-min-width);
+    height: var(--gw-badge-height);
+    padding: var(--gw-badge-padding);
+    border-radius: var(--gw-badge-border-radius);
+    font-size: var(--gw-badge-font-size);
+    font-weight: var(--gw-badge-font-weight);
+    background-color: var(--gw-badge-contrast-background);
+    color: var(--gw-badge-contrast-color);
+    animation: onto-toastr-bump $transition-duration ease-out;
+
+    &.toast-appearing {
+      // The badge appears when the second toast lands.
+      animation-name: onto-toastr-appear;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      &,
+      &.toast-appearing {
+        animation-name: onto-toastr-flash;
+      }
+    }
+  }
+}
+
+@keyframes onto-toastr-bump {
+  50% {
+    transform: scale(1.35);
+  }
+}
+
+@keyframes onto-toastr-appear {
+  from {
+    transform: scale(0);
+  }
+}
+
+@keyframes onto-toastr-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes onto-toastr-flash {
+  from {
+    opacity: 0.4;
+  }
+}
+
+// Closes the space above the group while the joining toast slides from there in front.
+@keyframes onto-toastr-close-slot {
+  from {
+    grid-template-rows: 1fr;
+  }
+}
+
+// Slides the joining toast from above its group over the previous toast in front. The joining toast covers the
+// previous one, with its gap, so moving it up by its own height puts it above, a gap apart.
+@keyframes onto-toastr-join {
+  from {
+    transform: translateY(-100%);
   }
 }

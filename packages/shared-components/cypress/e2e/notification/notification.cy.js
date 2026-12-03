@@ -1,10 +1,10 @@
 import {ToastrSteps} from "../../steps/toastr/toastr-steps";
 import {NotificationSteps} from "../../steps/notification/notification-steps";
 
-const assertToastMessage = (toastClass, toastIconClass) => {
-  ToastrSteps.getVisibleToasts()
+const assertToastMessage = (type, toastIconClass) => {
+  ToastrSteps.getToastGroupToasts(type)
     .first()
-    .should('have.class', toastClass)
+    .should('have.class', type)
     .and('contain', 'This is a notification message')
     .find('i')
     .should('have.class', toastIconClass);

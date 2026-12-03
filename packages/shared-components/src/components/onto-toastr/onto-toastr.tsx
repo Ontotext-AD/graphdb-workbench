@@ -2,14 +2,11 @@ import {Component, h, Listen, State} from '@stencil/core';
 import {
   ToastMessage,
   ToastType,
-  ToastMessageList,
-  CREATE_TOAST_EVENT,
   ToastrConfig,
   WindowService,
-  OntoToastrService,
-  navigate,
-  service
+  navigate
 } from '@ontotext/workbench-api';
+import {ToastGroup} from './models/toast-group';
 
 const toastTypeToIconMap = {
   [ToastType.INFO]: 'ri-information-2-line',
@@ -18,88 +15,232 @@ const toastTypeToIconMap = {
   [ToastType.ERROR]: 'ri-close-circle-line',
 };
 
+/** The highest count the badge shows. */
+const MAX_BADGE_COUNT = 99;
+
+const formatBadgeCount = (count: number) => count > MAX_BADGE_COUNT ? `${MAX_BADGE_COUNT}+` : `${count}`;
+
 /**
- * OntoToastr component for displaying toast notifications.
- *
- * This component manages a list of toast messages and handles their display,
- * automatic removal after timeout, and user interactions like hover behavior.
+ * Displays toasts. Open toasts of one severity form a toast group: the newest toast is in front, and a badge counts
+ * the open toasts. Clicking the badge expands the group.
  */
 @Component({
   tag: 'onto-toastr',
   styleUrl: 'onto-toastr.scss'
 })
 export class OntoToastr {
-  /**
-   * State containing the list of active toast messages
-   */
-  @State() private toasts: ToastMessageList = new ToastMessageList([]);
+  /** The toast groups by severity, in the order they last received a toast. */
+  @State() private groups = new Map<ToastType, ToastGroup>();
 
-  /**
-   * Map to track timeout IDs for each toast message
-   */
-  private toastToTimeout = new Map<ToastMessage, number>();
+  private readonly toastToTimeout = new Map<ToastMessage, number>();
 
   /** Configuration options, such as toast timeout */
   private readonly config = ToastrConfig.getDefaultConfig();
 
-  connectedCallback() {
-    // Turns every notification into a toast. Created here, so notifications toast without other callers.
-    service(OntoToastrService);
+  disconnectedCallback() {
+    this.toastToTimeout.forEach((timeout) => clearTimeout(timeout));
   }
 
   /**
-   * Listen for toast creation events
-   *
-   * @param event - Custom event containing the toast message to be displayed
+   * Shows a toast for each `create-toast-event`. Stencil queues the events that arrive before the component loads.
    */
-  // TODO Fix jest tests are failing- usage variables in stencil decorators is enabled since 4.3.0
-  // see https://github.com/stenciljs/core/issues/2924
-  @Listen(CREATE_TOAST_EVENT, {target: 'body'})
-  handleToastCreate(event: CustomEvent<ToastMessage>) {
+  @Listen('create-toast-event', {target: 'body'})
+  onToastCreate(event: CustomEvent<ToastMessage>) {
     this.addToast(event.detail);
   }
 
   render() {
+    // The page keeps the groups in a fixed order, because moving an element replays its animations. The order class
+    // puts the group that received a toast last at the top.
+    const groups = [...this.groups.values()].sort((a, b) => a.type.localeCompare(b.type));
+    const byRecency = [...this.groups.keys()].reverse();
     return (
-      <section style={{display: this.toasts.isEmpty() ? 'none' : 'flex'}}
+      <section style={{display: groups.length ? 'flex' : 'none'}}
         class={`onto-toastr-container ${this.config.position}`}>
-        {this.toasts?.getItems().map((toast) => (
-          <div class={`onto-toast toast ${toast.type}${toast.config?.link ? ' toast-link' : ''}`} key={toast.id}
-            data-test={`toast-${toast.type}`}
-            onMouseEnter={this.onToastMouseEnter(toast)}
-            onMouseLeave={this.onToastMouseLeave(toast)}
-            onClick={this.handleToastClick(toast)}
-            onKeyUp={this.handleKeyUp(toast)}>
-            <i class={`${toastTypeToIconMap[toast.type]}`}></i>
-            <span>
-              <div class="toast-message" data-test="toast-message" innerHTML={toast.message}></div>
-              {toast.config?.details ? <div class="toast-details" data-test="toast-details">{toast.config.details}</div> : ''}
-            </span>
+        {groups.map((group) => (
+          <div class={`toast-group toast-group-order-${byRecency.indexOf(group.type)}`} key={group.type}
+            data-test={`toast-group-${group.type}`}
+            onMouseEnter={this.onGroupMouseEnter(group.type)}
+            onMouseLeave={this.onGroupMouseLeave(group.type)}>
+            {group.isExpanded ? this.renderList(group) : this.renderFront(group)}
           </div>
         ))}
       </section>
     );
   }
 
-  private onToastMouseEnter = (toast: ToastMessage): EventListener => () => {
-    this.clearToastTimeout(toast);
-  };
+  private renderFront(group: ToastGroup) {
+    const {front, behind, badgeCount} = group;
+    const isJoining = group.isJoining();
+    return [
+      // Keeps the space above the group free while the joining toast holds there.
+      isJoining ?
+        <div class="toast-slot" key={`slot-${front.id}`} aria-hidden="true">
+          <div>{this.renderCopy(front)}</div>
+        </div> : null,
+      <div class="toast-front" key="front">
+        {isJoining ?
+          <div class="toast-behind" key={`behind-${front.id}`} aria-hidden="true" data-test="toast-behind">
+            {this.renderCopy(behind)}
+          </div> : ''}
+        {/* Keyed by the toast, so the joining animation plays once for each toast that joins. */}
+        <div class={{'toast-in-front': true, 'toast-joining': isJoining}} key={`front-${front.id}`}
+          data-test="toast-in-front" onAnimationEnd={this.onJoinAnimationEnd(group.type)}>
+          {this.renderToast(front)}
+        </div>
+        {badgeCount > 1 ?
+          <button type="button" class="toast-group-badge" data-test="toast-group-badge"
+            onClick={this.onBadgeClick(group.type)}>
+            {/* Keyed by the toast that landed last, so the bump replays when a toast lands and not when one closes. */}
+            <span key={`count-${group.lastLanded?.id}`} aria-hidden="true" data-test="toast-group-badge-count"
+              class={{'toast-group-badge-count': true, 'toast-appearing': group.isBadgeNew}}>
+              {formatBadgeCount(badgeCount)}
+            </span>
+            {/* Keyed by the count, because translate-label translates its parameters only when it connects. */}
+            <translate-label key={`name-${badgeCount}`} class="screen-reader-only" data-test="toast-group-badge-name"
+              labelKey={`toastr.show_all.${group.type}`}
+              translationParameters={[{key: 'count', value: `${badgeCount}`}]}>
+            </translate-label>
+          </button> : ''}
+      </div>
+    ];
+  }
 
-  private onToastMouseLeave = (toast: ToastMessage): EventListener => () => {
-    this.setTimeoutForToast(toast);
-  };
+  private renderList(group: ToastGroup) {
+    return (
+      <div class="toast-list" data-test="toast-list">
+        {group.toasts.map((toast) => this.renderToast(toast))}
+      </div>
+    );
+  }
+
+  private renderToast(toast: ToastMessage) {
+    return (
+      <div class={`onto-toast toast ${toast.type}${toast.config?.link ? ' toast-link' : ''}`} key={toast.id}
+        data-test={`toast-${toast.type}`}
+        onMouseEnter={this.onToastMouseEnter(toast)}
+        onMouseLeave={this.onToastMouseLeave(toast)}
+        onClick={this.handleToastClick(toast)}
+        onKeyUp={this.handleKeyUp(toast)}>
+        <i class={`${toastTypeToIconMap[toast.type]}`}></i>
+        <span>
+          <div class="toast-message" data-test="toast-message" innerHTML={toast.message}></div>
+          {toast.config?.details ? <div class="toast-details" data-test="toast-details">{toast.config.details}</div> : ''}
+        </span>
+      </div>
+    );
+  }
 
   /**
-   * Adds a new toast message.
-   * The message is added to the start of the list, so new toasts appear on top.
-   * The toast is also set to automatically be removed after the specified timeout.
+   * Renders an inert copy of a toast, without handlers and test ids.
    *
-   * @param toast - The toast message to be added
+   * @param toast - The toast to copy.
+   */
+  private renderCopy(toast: ToastMessage) {
+    return (
+      <div class={`onto-toast toast ${toast.type}${toast.config?.link ? ' toast-link' : ''}`}>
+        <i class={`${toastTypeToIconMap[toast.type]}`}></i>
+        <span>
+          <div class="toast-message" innerHTML={toast.message}></div>
+          {toast.config?.details ? <div class="toast-details">{toast.config.details}</div> : ''}
+        </span>
+      </div>
+    );
+  }
+
+  /**
+   * Adds a toast to the group of its severity and moves the group to the top.
+   *
+   * @param toast - The toast to add.
    */
   private addToast(toast: ToastMessage): void {
-    this.toasts.addToStart(toast);
-    this.setTimeoutForToast(toast);
-    this.updateToastrReference();
+    const group = this.groups.get(toast.type) ?? new ToastGroup(toast.type);
+    group.add(toast);
+    const groups = new Map(this.groups);
+    groups.delete(group.type);
+    groups.set(group.type, group);
+    this.groups = groups;
+    if (!group.isPaused) {
+      this.setTimeoutForToast(toast);
+    }
+  }
+
+  /**
+   * Removes a toast from its group, and the group when no toast is left.
+   *
+   * @param toast - The toast to remove.
+   */
+  private removeToast(toast: ToastMessage): void {
+    this.clearToastTimeout(toast);
+    const group = this.groups.get(toast.type);
+    if (!group) {
+      return;
+    }
+    group.remove(toast);
+    const groups = new Map(this.groups);
+    if (group.isEmpty()) {
+      groups.delete(group.type);
+    }
+    this.groups = groups;
+  }
+
+  private onGroupMouseEnter(type: ToastType): EventListener {
+    return () => {
+      const group = this.groups.get(type);
+      // An expanded group pauses toast by toast.
+      if (group && !group.isExpanded) {
+        group.pauseTimer();
+        group.toasts.forEach((toast) => this.clearToastTimeout(toast));
+      }
+    };
+  }
+
+  private onGroupMouseLeave(type: ToastType): EventListener {
+    return () => {
+      const group = this.groups.get(type);
+      group?.resumeTimer();
+      // Also restarts a hovered toast that got no mouse leave, which happens when the page moves it under the pointer.
+      group?.toasts
+        .filter((toast) => !this.toastToTimeout.has(toast))
+        .forEach((toast) => this.setTimeoutForToast(toast));
+    };
+  }
+
+  private onToastMouseEnter(toast: ToastMessage): EventListener {
+    return () => {
+      if (this.isPausedPerToast(toast)) {
+        this.clearToastTimeout(toast);
+      }
+    };
+  }
+
+  private onToastMouseLeave(toast: ToastMessage): EventListener {
+    return () => {
+      if (this.isPausedPerToast(toast)) {
+        this.setTimeoutForToast(toast);
+      }
+    };
+  }
+
+  private isPausedPerToast(toast: ToastMessage): boolean {
+    return !!this.groups.get(toast.type)?.isPausedPerToast();
+  }
+
+  private onJoinAnimationEnd(type: ToastType) {
+    return (event: AnimationEvent) => {
+      // Ignores the animations of the elements inside.
+      if (event.target === event.currentTarget) {
+        this.groups.get(type)?.land();
+        this.groups = new Map(this.groups);
+      }
+    };
+  }
+
+  private onBadgeClick(type: ToastType): EventListener {
+    return () => {
+      this.groups.get(type)?.expand();
+      this.groups = new Map(this.groups);
+    };
   }
 
   /**
@@ -110,32 +251,15 @@ export class OntoToastr {
    * @param toast - The toast message to set timeout for
    */
   private setTimeoutForToast(toast: ToastMessage): void {
-    const timeout = WindowService.getWindow().setTimeout(() => {
-      this.toasts.remove(toast);
-      this.clearToastTimeout(toast);
-    }, toast.config?.timeout || this.config.timeout);
+    this.clearToastTimeout(toast);
+    const timeout = WindowService.getWindow().setTimeout(() => this.removeToast(toast),
+      toast.config?.timeout || this.config.timeout);
     this.toastToTimeout.set(toast, timeout);
   }
 
-  /**
-   * Updates the toast list reference to trigger re-rendering
-   */
-  private updateToastrReference() {
-    this.toasts = new ToastMessageList(this.toasts.getItems());
-  }
-
-  /**
-   * Clears the timeout for a toast message and removes it from the tracking map
-   * When a user hovers over a toast message, the timeout is cleared, since the toast should
-   * remain visible until the user stops hovering.
-   *
-   * @param toast - The toast message whose timeout should be cleared
-   */
   private clearToastTimeout(toast: ToastMessage) {
-    const timeoutId = this.toastToTimeout.get(toast);
-    clearTimeout(timeoutId);
+    clearTimeout(this.toastToTimeout.get(toast));
     this.toastToTimeout.delete(toast);
-    this.updateToastrReference();
   }
 
   /**
@@ -157,8 +281,7 @@ export class OntoToastr {
       }
 
       if (toast.config?.removeOnClick || toast.config?.link) {
-        this.toasts.remove(toast);
-        this.clearToastTimeout(toast);
+        this.removeToast(toast);
       }
     };
   }
