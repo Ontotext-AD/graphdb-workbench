@@ -234,5 +234,13 @@
       "uri-invalid": "IRI non valide",
       "use-view-resource": "Utilisez <b>Voir la ressource</b> sur cette page"
     }
+  },
+  "toastr": {
+    "show_all": {
+      "error": "Afficher les {{count}} notifications d'erreur",
+      "warning": "Afficher les {{count}} notifications d'avertissement",
+      "success": "Afficher les {{count}} notifications de succès",
+      "info": "Afficher les {{count}} notifications d'information"
+    }
   }
 }

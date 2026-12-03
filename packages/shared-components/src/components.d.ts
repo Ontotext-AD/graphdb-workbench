@@ -397,9 +397,8 @@ export namespace Components {
         "updateSelectedRepository": (repositoryReference: RepositoryReference) => Promise<void>;
     }
     /**
-     * OntoToastr component for displaying toast notifications.
-     * This component manages a list of toast messages and handles their display,
-     * automatic removal after timeout, and user interactions like hover behavior.
+     * Displays toasts. Open toasts of one severity form a toast group: the newest toast is in front, and a badge counts
+     * the open toasts. Clicking the badge expands the group.
      */
     interface OntoToastr {
     }
@@ -740,9 +739,8 @@ declare global {
         new (): HTMLOntoTestContextElement;
     };
     /**
-     * OntoToastr component for displaying toast notifications.
-     * This component manages a list of toast messages and handles their display,
-     * automatic removal after timeout, and user interactions like hover behavior.
+     * Displays toasts. Open toasts of one severity form a toast group: the newest toast is in front, and a badge counts
+     * the open toasts. Clicking the badge expands the group.
      */
     interface HTMLOntoToastrElement extends Components.OntoToastr, HTMLStencilElement {
     }
@@ -1137,9 +1135,8 @@ declare namespace LocalJSX {
     interface OntoTestContext {
     }
     /**
-     * OntoToastr component for displaying toast notifications.
-     * This component manages a list of toast messages and handles their display,
-     * automatic removal after timeout, and user interactions like hover behavior.
+     * Displays toasts. Open toasts of one severity form a toast group: the newest toast is in front, and a badge counts
+     * the open toasts. Clicking the badge expands the group.
      */
     interface OntoToastr {
     }
@@ -1312,9 +1309,8 @@ declare module "@stencil/core" {
              */
             "onto-test-context": LocalJSX.OntoTestContext & JSXBase.HTMLAttributes<HTMLOntoTestContextElement>;
             /**
-             * OntoToastr component for displaying toast notifications.
-             * This component manages a list of toast messages and handles their display,
-             * automatic removal after timeout, and user interactions like hover behavior.
+             * Displays toasts. Open toasts of one severity form a toast group: the newest toast is in front, and a badge counts
+             * the open toasts. Clicking the badge expands the group.
              */
             "onto-toastr": LocalJSX.OntoToastr & JSXBase.HTMLAttributes<HTMLOntoToastrElement>;
             "onto-toggle-switch": LocalJSX.OntoToggleSwitch & JSXBase.HTMLAttributes<HTMLOntoToggleSwitchElement>;
