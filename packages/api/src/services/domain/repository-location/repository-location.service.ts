@@ -1,8 +1,11 @@
 import {RepositoryLocationRestService} from './repository-location-rest.service';
-import {RepositoryLocation} from '../../../models/repository-location';
+import {RepositoryLocation, RepositoryLocationList} from '../../../models/repository-location';
 import {Service} from '../../../providers/service/service';
 import {ServiceProvider} from '../../../providers';
-import {mapRepositoryLocationResponseToModel} from './mappers/repository-location.mapper';
+import {
+  mapActiveRepositoryLocationResponseToModel,
+  mapRepositoryLocationListResponseToModel
+} from './mappers/repository-location.mapper';
 
 /**
  * The RepositoryLocationService class is responsible for fetching repository-location-related data from the backend
@@ -16,13 +19,26 @@ export class RepositoryLocationService implements Service {
   }
 
   /**
-   * Retrieves the current repository location.
+   * Fetches the active repository location.
    *
-   * @returns A promise resolving to the active repository location.
+   * @param signal - (Optional) Aborts the request.
+   * @returns A promise resolving to the active location, or to `undefined` when there is none.
    */
-  getActiveRepositoryLocation(): Promise<RepositoryLocation> {
+  fetchActiveRepositoryLocation(signal?: AbortSignal): Promise<RepositoryLocation | undefined> {
     return this.locationRestService
-      .getActiveRepositoryLocation()
-      .then(mapRepositoryLocationResponseToModel);
+      .getActiveRepositoryLocation(signal)
+      .then(mapActiveRepositoryLocationResponseToModel);
+  }
+
+  /**
+   * Fetches the {@link RepositoryLocationList}.
+   *
+   * @param signal - (Optional) Aborts the request.
+   * @returns A promise resolving to the locations.
+   */
+  fetchRepositoryLocations(signal?: AbortSignal): Promise<RepositoryLocationList> {
+    return this.locationRestService
+      .getRepositoryLocations(signal)
+      .then(mapRepositoryLocationListResponseToModel);
   }
 }

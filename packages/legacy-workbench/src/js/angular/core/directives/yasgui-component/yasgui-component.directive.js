@@ -26,6 +26,7 @@ import {
     RuntimeConfigurationContextService,
     AuthenticationStorageService,
     RdfVersionUtil,
+    RepositoryContextService,
 } from '@ontotext/workbench-api';
 import {LoggerProvider} from "../../services/logger-provider";
 
@@ -100,6 +101,7 @@ function yasguiComponentDirective(
             const authStorageService = service(AuthenticationStorageService);
             const runtimeConfigurationContextService = service(RuntimeConfigurationContextService);
             const languageContextService = service(LanguageContextService);
+            const repositoryContextService = service(RepositoryContextService);
             const logger = LoggerProvider.logger;
 
             $scope.classToApply = attrs.class || '';
@@ -583,7 +585,7 @@ function yasguiComponentDirective(
                     'X-GraphDB-Local-Consistency': 'updating',
                     'X-GraphDB-Catch': `${pageSize}; throw`,
                     'X-GraphDB-Track-Alias': trackAlias,
-                    'X-GraphDB-Repository-Location': $repositories.getActiveRepositoryObject().location,
+                    'X-GraphDB-Repository-Location': repositoryContextService.getSelectedRepository()?.location || '',
                     'X-Requested-With': 'XMLHttpRequest',
                 };
 
