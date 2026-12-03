@@ -10,21 +10,14 @@ const RPC_ADDRESS_ENDPOINT = 'rest/info/rpc-address';
 const EXTERNAL_URL_ENDPOINT = 'rest/info/external-url';
 
 function LocationsRestService($http) {
-
     return {
-        getLocations,
         addLocation,
         editLocation,
         deleteLocation,
-        getActiveLocation,
         setDefaultRepository,
         getLocationRpcAddress,
-        getExternalUrl
+        getExternalUrl,
     };
-
-    function getLocations(abortRequestPromise) {
-        return $http.get(LOCATIONS_ENDPOINT, {}, {timeout: abortRequestPromise ? abortRequestPromise.promise : null});
-    }
 
     function addLocation(data) {
         return $http.post(LOCATIONS_ENDPOINT, data);
@@ -38,29 +31,21 @@ function LocationsRestService($http) {
         return $http.delete(`${LOCATIONS_ENDPOINT}?uri=${uri}`);
     }
 
-    function getActiveLocation() {
-        return $http({
-            method: 'GET',
-            url: `${ACTIVE_LOCATION_ENDPOINT}`,
-            noCancelOnRouteChange: true
-        });
-    }
-
     function setDefaultRepository(repositoryId) {
         return $http({
             url: `${ACTIVE_LOCATION_ENDPOINT}/default-repository`,
             method: 'POST',
             data: {
-                defaultRepository: repositoryId
-            }
+                defaultRepository: repositoryId,
+            },
         });
     }
 
     function getLocationRpcAddress(location) {
         return $http.get(`${RPC_ADDRESS_ENDPOINT}`, {
             params: {
-                location
-            }
+                location,
+            },
         });
     }
 

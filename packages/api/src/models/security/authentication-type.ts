@@ -1,5 +1,5 @@
 export enum AuthenticationType {
-  NONE = 'NONE',
-  BASIC = 'BASIC',
-  SIGNATURE = 'SIGNATURE'
+  NONE = 'none',
+  BASIC = 'basic',
+  SIGNATURE = 'signature'
 }
