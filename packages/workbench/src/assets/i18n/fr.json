@@ -140,6 +140,11 @@
         "title": "Confirmer le changement de dépôt sélectionné",
         "message": "<div class=\"alert alert-warning\">Le diagramme sera effacé. Pour en garder une copie, annulez et exportez-le d'abord avec « Exporter en JSON » dans le menu du diagramme.</div><div>Voulez-vous vraiment changer le dépôt sélectionné ?</div>"
       },
+      "on_login": {
+        "title": "Confirmer la connexion",
+        "message": "<div class=\"alert alert-warning\">Le diagramme sera définitivement effacé. Pour en garder une copie, annulez et exportez-le d'abord avec « Exporter en JSON » dans le menu du diagramme.</div><div>Êtes-vous sûr de vouloir vous connecter ?</div>",
+        "accept": "Effacer et se connecter"
+      },
       "on_logout": {
         "title": "Confirmer la déconnexion",
         "message": "<div class=\"alert alert-warning\">Le diagramme sera effacé. Pour en garder une copie, annulez et exportez-le d'abord avec « Exporter en JSON » dans le menu du diagramme.</div><div>Êtes-vous sûr de vouloir vous déconnecter ?</div>"
