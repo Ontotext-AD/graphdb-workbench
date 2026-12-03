@@ -12,3 +12,7 @@ coverage/
 graphdb.license
 /translation-report.json
 /plugins/
+
+# Vulnerability scan (vulnerability-scan.Jenkinsfile)
+/vulnerability-scan/
+/branches/
