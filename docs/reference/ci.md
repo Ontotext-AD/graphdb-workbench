@@ -136,7 +136,7 @@ checks out the other branches itself.
    retire.js scans the bundles in `dist/` with `--ignorefile dist/.retireignore.json` (see
    [VEX](bundling.md#vex)). A branch that fails to build or scan does not stop the others.
 3. **Report** (`scripts/vulnerability-scan/report.js`): writes `vulnerability-scan/report.md` with every finding of
-   each branch, and fails the job on a High or Critical finding that the VEX does not cover, or on a branch with a
+   each branch, and fails the job on a High, Critical or Unknown (not yet scored) finding that the VEX does not cover, or on a branch with a
    missing scanner report. Medium and Low findings are in the report only.
 
 The reports (`vulnerability-scan/**`) are archived as build artifacts. A failure is posted to `#frontend-notifications`
