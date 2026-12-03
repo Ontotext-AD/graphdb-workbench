@@ -13,8 +13,10 @@ import {
   GraphNavigatorSettingsError,
   GraphNavigatorSettingsUploadError,
   GraphNavigatorStorageService,
+  isSamePage,
   isSameRepository,
   LanguageContextService,
+  NavigationStartPayload,
   OntoToastrService,
   RepositoryContextService,
   RepositoryReference,
@@ -36,6 +38,7 @@ import {GraphNavigatorSettingsComponent} from './graph-navigator-settings/graph-
 import {RestrictAccessDirective, ViewPermissions} from '../../directives/restrict-access.directive';
 import {GraphNavigatorQueryParams} from '../../models/graph-navigator/graph-navigator-query-params';
 import {ConfirmationProviderService} from '../../services/dialog/confirmation-provider.service';
+import {ConfirmationConfig} from '../../services/dialog/model/confirmation-config';
 
 /**
  * The query params that seed the canvas, instead of the persisted diagram. They are removed from the URL when the
@@ -111,7 +114,8 @@ export class GraphNavigatorPageComponent implements OnInit, OnDestroy {
       this.subscribeToRepositoryChanged(),
       this.subscribeToLanguageChanged(),
       this.subscribeToThemeChanged(),
-      this.subscribeToLogout()
+      this.subscribeToLogout(),
+      this.subscribeToNavigationStart()
     ]);
   }
 
@@ -137,6 +141,11 @@ export class GraphNavigatorPageComponent implements OnInit, OnDestroy {
 
   private subscribeToLogout() {
     return this.eventService.addCancellationHandler(EventName.LOGOUT, () => this.shouldCancelLogout());
+  }
+
+  private subscribeToNavigationStart() {
+    return this.eventService.addCancellationHandler<NavigationStartPayload>(EventName.NAVIGATION_START,
+      (navigation) => this.shouldCancelLogin(navigation.newUrl));
   }
 
   private subscribeToRepositoryChanged() {
@@ -207,11 +216,40 @@ export class GraphNavigatorPageComponent implements OnInit, OnDestroy {
     if (!this.authorizationService.hasFreeAccess() || !this.graphNavigatorStorageService.hasDiagram()) {
       return Promise.resolve(false);
     }
-    // dismissing the dialog (Esc or the close button) rejects it, which cancels the sign out, so the diagram is not lost by accident
+    return this.confirmClearDiagram('graph_navigator.confirmation.on_logout');
+  }
+
+  /**
+   * Asks to confirm opening the login page when the free access user has drawn a diagram. The diagram is removed when
+   * another user signs in, so it is cleared first.
+   *
+   * @param newUrl The URL that is opened.
+   * @returns A Promise that resolves to `true` to stay on the page, or `false` to open the URL.
+   */
+  private shouldCancelLogin(newUrl?: string): Promise<boolean> {
+    if (!newUrl || !isSamePage(newUrl, 'login') || !this.isFreeAccessUser() || !this.graphNavigatorStorageService.hasDiagram()) {
+      return Promise.resolve(false);
+    }
+    return this.confirmClearDiagram('graph_navigator.confirmation.on_login', {
+      label: translate('graph_navigator.confirmation.on_login.accept'),
+      type: 'danger'
+    });
+  }
+
+  /**
+   * Asks to confirm an action that clears the diagram, and clears it when the user confirms.
+   *
+   * @param translationKey The key of the dialog texts: its `title` and `message`.
+   * @param acceptButton The accept button, when it differs from the default one.
+   * @returns A Promise that resolves to `true` when the user cancels, or `false` when the user confirms.
+   */
+  private confirmClearDiagram(translationKey: string, acceptButton?: ConfirmationConfig['acceptButton']): Promise<boolean> {
+    // dismissing the dialog (Esc or the close button) rejects it, which cancels the action, so the diagram is not lost by accident
     return new Promise((resolve) => {
       this.confirmationProviderService.confirm({
-        header: translate('graph_navigator.confirmation.on_logout.title'),
-        message: translate('graph_navigator.confirmation.on_logout.message'),
+        header: translate(`${translationKey}.title`),
+        message: translate(`${translationKey}.message`),
+        acceptButton,
         acceptHandler: () => {
           this.clearDiagram();
           resolve(false);
@@ -384,6 +422,15 @@ export class GraphNavigatorPageComponent implements OnInit, OnDestroy {
   private isDiagramOfAnotherUser(): boolean {
     const storedUsername = this.graphNavigatorStorageService.getDiagramUsername();
     return storedUsername !== null && storedUsername !== this.getUsername();
+  }
+
+  /**
+   * Whether the free access user works with the page: free access is on and nobody is signed in.
+   *
+   * @returns `true` for the free access user.
+   */
+  private isFreeAccessUser(): boolean {
+    return this.authorizationService.hasFreeAccess() && !this.getUsername();
   }
 
   /**

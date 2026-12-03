@@ -16,6 +16,7 @@ import {
   GraphNavigatorSettingsUploadError,
   LanguageContextService,
   Logout,
+  NavigationStart,
   OntoToastrService,
   Repository,
   RepositoryContextService,
@@ -822,6 +823,130 @@ describe('GraphNavigatorPageComponent', () => {
       // THEN: the user is asked, because the diagram is cleared.
       expect(confirmSpy).toHaveBeenCalledTimes(1);
       expect((confirmSpy.mock.calls[0][0] as ConfirmationConfig).header).toBe('Confirm selected repository change');
+    });
+  });
+
+  describe('sign in', () => {
+    const PAGE_URL = 'http://localhost:9000/graph-navigator';
+    const LOGIN_URL = `http://localhost:9000/login?returnUrl=${encodeURIComponent('/graph-navigator')}`;
+    let hasFreeAccessSpy: jest.SpyInstance;
+
+    beforeEach(() => {
+      hasFreeAccessSpy = jest.spyOn(ServiceProvider.get(AuthorizationService), 'hasFreeAccess').mockReturnValue(true);
+    });
+
+    /**
+     * Opens the page in the first repository as the given user, with the diagram they drew there stored.
+     *
+     * @param username The user. Empty for the free access user.
+     */
+    const openWithDiagram = async (username = '') => {
+      signIn(username);
+      storeDiagram(REPOSITORY_A.id, username);
+      fixture.detectChanges();
+      await selectRepository(REPOSITORY_A);
+      await settle();
+      confirmSpy.mockClear();
+    };
+
+    /**
+     * Starts a navigation from the page to the URL, as a click on a link or on the Login button does.
+     *
+     * @param newUrl The URL to open.
+     * @returns A Promise that resolves to `true` when the navigation is canceled.
+     */
+    const navigateTo = (newUrl: string) => ServiceProvider.get(EventService).emit(new NavigationStart(PAGE_URL, newUrl));
+
+    it('should ask before opening the login page when the free access user has drawn a diagram', async () => {
+      // GIVEN: the free access user has drawn a diagram.
+      await openWithDiagram();
+
+      // WHEN: the user opens the login page.
+      await navigateTo(LOGIN_URL);
+
+      // THEN: the user is asked first, because the diagram is cleared once another user signs in.
+      expect(confirmSpy).toHaveBeenCalledTimes(1);
+      const config = confirmSpy.mock.calls[0][0] as ConfirmationConfig;
+      expect(config.header).toBe('Confirm sign in');
+      expect(config.acceptButton?.label).toBe('Clear and sign in');
+    });
+
+    it('should stay on the page and keep the diagram when the user cancels', async () => {
+      // GIVEN: a diagram is drawn, and the user cancels to export it first.
+      await openWithDiagram();
+      confirmSpy.mockImplementation((config: ConfirmationConfig) => config.rejectHandler?.());
+
+      // WHEN: the user opens the login page.
+      const canceled = await navigateTo(LOGIN_URL);
+
+      // THEN: the login page is not opened and the diagram is kept.
+      expect(canceled).toBe(true);
+      expect(getStoredDiagram()).not.toBeNull();
+    });
+
+    it('should clear the diagram and open the login page when the user confirms', async () => {
+      // GIVEN: a diagram is drawn, and the user confirms.
+      await openWithDiagram();
+
+      // WHEN: the user opens the login page.
+      const canceled = await navigateTo(LOGIN_URL);
+
+      // THEN: the login page is opened and the diagram is removed.
+      expect(canceled).toBe(false);
+      expect(getStoredDiagram()).toBeNull();
+    });
+
+    it('should open the login page without asking when nothing is drawn', async () => {
+      // GIVEN: the canvas is empty.
+      await openWithDiagram();
+      localStorage.removeItem(DIAGRAM_KEY);
+
+      // WHEN: the user opens the login page.
+      const canceled = await navigateTo(LOGIN_URL);
+
+      // THEN: the login page is opened without a question.
+      expect(confirmSpy).not.toHaveBeenCalled();
+      expect(canceled).toBe(false);
+    });
+
+    it('should open the login page without asking when free access is off', async () => {
+      // GIVEN: free access is off.
+      hasFreeAccessSpy.mockReturnValue(false);
+      await openWithDiagram();
+
+      // WHEN: the login page is opened.
+      const canceled = await navigateTo(LOGIN_URL);
+
+      // THEN: nothing is asked and the diagram is kept.
+      expect(confirmSpy).not.toHaveBeenCalled();
+      expect(canceled).toBe(false);
+      expect(getStoredDiagram()).not.toBeNull();
+    });
+
+    it('should open the login page without asking when a user is signed in', async () => {
+      // GIVEN: free access is on, and a signed in user drew the diagram.
+      await openWithDiagram('alice');
+
+      // WHEN: the login page is opened, e.g. after the session expired.
+      const canceled = await navigateTo(LOGIN_URL);
+
+      // THEN: nothing is asked and the diagram is kept, so it is restored when the user signs in again.
+      expect(confirmSpy).not.toHaveBeenCalled();
+      expect(canceled).toBe(false);
+      expect(getStoredDiagram()).not.toBeNull();
+    });
+
+    it('should not ask when another page is opened', async () => {
+      // GIVEN: the free access user has drawn a diagram.
+      await openWithDiagram();
+
+      // WHEN: the user opens another page.
+      const canceled = await navigateTo('http://localhost:9000/sparql');
+
+      // THEN: nothing is asked and the diagram is kept.
+      expect(confirmSpy).not.toHaveBeenCalled();
+      expect(canceled).toBe(false);
+      expect(getStoredDiagram()).not.toBeNull();
     });
   });
 

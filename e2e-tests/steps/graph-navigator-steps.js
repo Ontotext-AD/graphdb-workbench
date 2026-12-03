@@ -165,6 +165,10 @@ export class GraphNavigatorSteps extends BaseSteps {
         cy.window().its('localStorage').invoke('getItem', DIAGRAM_STORAGE_KEY).should('not.be.null');
     }
 
+    static verifyDiagramCleared() {
+        cy.window().its('localStorage').invoke('getItem', DIAGRAM_STORAGE_KEY).should('be.null');
+    }
+
     static verifyFileDownloaded(fileName) {
         cy.readFile('cypress/downloads/' + fileName);
     }
