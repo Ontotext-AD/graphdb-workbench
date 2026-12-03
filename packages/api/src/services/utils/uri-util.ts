@@ -9,7 +9,7 @@ export class UriUtil {
   static readonly RESOURCE_URL = 'resource';
   static readonly GRAPH_NAVIGATOR_URL = 'graph-navigator';
   static readonly PRODUCT_URL = 'https://graphwise.ai/graphdb';
-  static readonly BASE_DOCUMENTATION_URL = 'https://graphdb.ontotext.com/documentation/';
+  static readonly BASE_DOCUMENTATION_URL = 'https://graphdb.graphwise.ai/documentation/';
   static readonly LATEST_UNOFFICIAL_VERSION = 'master';
 
   /**
@@ -139,7 +139,7 @@ export class UriUtil {
    *
    * @example
    * const docUrl = UriUtil.resolveDocumentationUrl('10.0.0', 'sparql-endpoint');
-   * // Returns: 'https://graphdb.ontotext.com/documentation/10.0.0/sparql-endpoint'
+   * // Returns: 'https://graphdb.graphwise.ai/documentation/10.0.0/sparql-endpoint'
    */
   static resolveDocumentationUrl(productVersion?: string, endpointPath?: string): string {
     if (!productVersion || !endpointPath) {
