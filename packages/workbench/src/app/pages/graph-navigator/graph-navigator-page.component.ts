@@ -1,7 +1,10 @@
-import {Component, inject, OnDestroy, OnInit, signal} from '@angular/core';
+import {Component, computed, inject, OnDestroy, OnInit, signal} from '@angular/core';
 import {ActivatedRoute, Params, Router} from '@angular/router';
 import {saveAs} from 'file-saver';
 import {
+  AuthorizationService,
+  EventName,
+  EventService,
   GraphExploreLink,
   GraphExploreService,
   GraphNavigatorContextService,
@@ -10,9 +13,11 @@ import {
   GraphNavigatorSettingsError,
   GraphNavigatorSettingsUploadError,
   GraphNavigatorStorageService,
+  isSameRepository,
   LanguageContextService,
   OntoToastrService,
   RepositoryContextService,
+  RepositoryReference,
   RuntimeConfigurationContextService,
   SecurityContextService,
   service,
@@ -69,6 +74,8 @@ export class GraphNavigatorPageComponent implements OnInit, OnDestroy {
   private readonly toastrService = service(OntoToastrService);
   private readonly runtimeConfigurationContextService = service(RuntimeConfigurationContextService);
   private readonly securityContextService = service(SecurityContextService);
+  private readonly authorizationService = service(AuthorizationService);
+  private readonly eventService = service(EventService);
   private readonly activatedRoute = inject(ActivatedRoute);
   private readonly confirmationProviderService = inject(ConfirmationProviderService);
   private readonly router = inject(Router);
@@ -76,7 +83,9 @@ export class GraphNavigatorPageComponent implements OnInit, OnDestroy {
 
   private readonly subscriptions = new SubscriptionList();
 
-  readonly currentRepository = signal<string | undefined>(undefined);
+  /** The repository of the diagram: its ID and location, since repositories at different locations may share an ID. */
+  private readonly currentRepositoryReference = signal<RepositoryReference | undefined>(undefined);
+  readonly currentRepository = computed(() => this.currentRepositoryReference()?.id);
   readonly language = signal(this.languageContextService.getSelectedLanguage());
   readonly theme = signal<ThemeMode | undefined>(undefined);
   readonly seedIris = signal<string[]>([]);
@@ -101,7 +110,8 @@ export class GraphNavigatorPageComponent implements OnInit, OnDestroy {
     this.subscriptions.addAll([
       this.subscribeToRepositoryChanged(),
       this.subscribeToLanguageChanged(),
-      this.subscribeToThemeChanged()
+      this.subscribeToThemeChanged(),
+      this.subscribeToLogout()
     ]);
   }
 
@@ -125,9 +135,17 @@ export class GraphNavigatorPageComponent implements OnInit, OnDestroy {
     });
   }
 
+  private subscribeToLogout() {
+    return this.eventService.addCancellationHandler(EventName.LOGOUT, () => this.shouldCancelLogout());
+  }
+
   private subscribeToRepositoryChanged() {
     return this.repositoryContextService.onSelectedRepositoryChanged((repository) => {
       const repositoryId = repository?.id;
+      const repositoryReference = repository?.toRepositoryReference();
+      if (this.isDiagramContextUnchanged(repositoryReference)) {
+        return;
+      }
       if (this.currentRepository()) {
         this.clearDiagram();
       }
@@ -138,7 +156,7 @@ export class GraphNavigatorPageComponent implements OnInit, OnDestroy {
       this.graphNavigatorContextService.updateAutocompleteWarned(false);
       this.uploadErrors.set([]);
       this.isDiagramReady.set(false);
-      this.currentRepository.set(repositoryId);
+      this.currentRepositoryReference.set(repositoryReference);
       if (repositoryId) {
         this.loadSettings(repositoryId);
         this.resolveStoredDiagram(repositoryId);
@@ -147,12 +165,25 @@ export class GraphNavigatorPageComponent implements OnInit, OnDestroy {
   }
 
   /**
-   * Asks the user to confirm the repository switch, because it clears the diagram.
+   * Whether the repository of the diagram is selected again for the user who drew it, e.g. when the repositories are
+   * loaded again after a sign in. Nothing changes for the diagram then.
+   *
+   * @param repositoryReference The selected repository.
+   * @returns `true` when the repository (the same ID and location) and the user of the diagram stay the same.
+   */
+  private isDiagramContextUnchanged(repositoryReference?: RepositoryReference): boolean {
+    return !!repositoryReference && isSameRepository(repositoryReference, this.currentRepositoryReference()) && !this.isDiagramOfAnotherUser();
+  }
+
+  /**
+   * Asks the user to confirm the repository switch, because it clears the diagram. It is not called when the same
+   * repository is selected again, see {@link RepositoryContextService.updateSelectedRepository}.
    *
    * @returns A Promise that resolves to `true` if the user confirmed, or `false` to cancel the switch.
    */
   private repositoryBeforeChangeHandler(): Promise<boolean> {
-    if (!this.currentRepository()) {
+    // the repository selected again after a sign out with free access: the diagram is of the signed out user, so it is cleared
+    if (!this.currentRepository() || this.isDiagramOfAnotherUser()) {
       return Promise.resolve(true);
     }
     return new Promise((resolve) => {
@@ -161,6 +192,31 @@ export class GraphNavigatorPageComponent implements OnInit, OnDestroy {
         message: translate('graph_navigator.confirmation.on_repository_change.message'),
         acceptHandler: () => resolve(this.clearSeedQueryParams().then(() => true)),
         rejectHandler: () => resolve(false)
+      });
+    });
+  }
+
+  /**
+   * Asks to confirm the sign out when free access is on and a diagram is drawn. The page then stays open for the free
+   * access user, so the diagram is cleared. Without free access the page is left, and the diagram is restored when the
+   * same user signs in again.
+   *
+   * @returns A Promise that resolves to `true` to cancel the sign out, or `false` to let it proceed.
+   */
+  private shouldCancelLogout(): Promise<boolean> {
+    if (!this.authorizationService.hasFreeAccess() || !this.graphNavigatorStorageService.hasDiagram()) {
+      return Promise.resolve(false);
+    }
+    // dismissing the dialog (Esc or the close button) rejects it, which cancels the sign out, so the diagram is not lost by accident
+    return new Promise((resolve) => {
+      this.confirmationProviderService.confirm({
+        header: translate('graph_navigator.confirmation.on_logout.title'),
+        message: translate('graph_navigator.confirmation.on_logout.message'),
+        acceptHandler: () => {
+          this.clearDiagram();
+          resolve(false);
+        },
+        rejectHandler: () => resolve(true)
       });
     });
   }

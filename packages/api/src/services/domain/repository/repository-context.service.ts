@@ -1,5 +1,5 @@
 import {ContextService} from '../../context';
-import {Repository, RepositoryList, RepositoryReference} from '../../../models/repositories';
+import {isSameRepository, Repository, RepositoryList, RepositoryReference} from '../../../models/repositories';
 import {ValueChangeCallback} from '../../../models/context/value-change-callback';
 import {DeriveContextServiceContract} from '../../../models/context/update-context-method';
 import {service} from '../../../providers';
@@ -29,12 +29,19 @@ export class RepositoryContextService extends ContextService<RepositoryContextFi
   /**
    * Updates the selected repository and notifies subscribers about the change.
    *
+   * When the same repository (same ID and location) is selected again, e.g. when the repositories are loaded again
+   * after a sign in, the before-change validators are skipped, since the selection does not change. The repository is
+   * still updated, so subscribers get its new state, e.g. the rights of the signed in user.
+   *
    * @param [repositoryReference] - The new repository to set as selected. Optional.
    */
   updateSelectedRepository(repositoryReference?: RepositoryReference): Promise<void> {
     const storageService = service(RepositoryStorageService);
     const selectedRepository = this.findRepository(repositoryReference);
-    return this.validatePropertyChange(this.SELECTED_REPOSITORY, selectedRepository)
+    const canChangePromise = isSameRepository(selectedRepository, this.getSelectedRepository())
+      ? Promise.resolve(true)
+      : this.validatePropertyChange(this.SELECTED_REPOSITORY, selectedRepository);
+    return canChangePromise
       .then((canChange) => {
         if (canChange) {
           if (selectedRepository) {
