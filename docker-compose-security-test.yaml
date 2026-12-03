@@ -22,6 +22,7 @@ services:
       interval: 10s
       timeout: 5s
       retries: 5
+      start_period: 60s
 
   workbench:
     build:
@@ -31,7 +32,8 @@ services:
       GRAPHDB_URL: ${GRAPHDB_URL}
       WORKBENCH_PORT: ${WORKBENCH_PORT}
     depends_on:
-      - graphdb
+      graphdb:
+        condition: service_healthy
     ports:
       - ${WORKBENCH_PORT}
     networks:
@@ -45,7 +47,8 @@ services:
   cypress:
     image: cypress/included:14.5.0
     depends_on:
-      - workbench
+      workbench:
+        condition: service_healthy
     environment:
       # Uncomment these lines if needed for Cypress tests
       # - DISPLAY
