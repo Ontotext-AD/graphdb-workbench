@@ -1,5 +1,13 @@
 import {NumberUtils} from "../../utils/number-utils";
-import {service, RepositoryContextService} from '@ontotext/workbench-api';
+import {
+    service,
+    RepositoryContextService,
+    notify,
+    Notification,
+    ClassRelationshipsCodes,
+    GraphsCodes,
+    RepositoriesCodes,
+} from '@ontotext/workbench-api';
 
 import {select} from 'd3';
 
@@ -18,7 +26,6 @@ const STATUS = {
 const modules = [
     'ui.scroll.jqlite',
     'ui.scroll',
-    'toastr',
     'ui.bootstrap',
     'graphdb.framework.core.services.repositories',
     'graphdb.framework.utils.localstorageadapter',
@@ -57,9 +64,9 @@ function humanize(number) {
     return result + si[exp - 1];
 }
 
-DependenciesChordCtrl.$inject = ['$scope', '$rootScope', '$repositories', 'toastr', '$timeout', '$interval', 'GraphDataRestService', 'UiScrollService', 'ModalService', 'LocalStorageAdapter', 'RDF4JRepositoriesRestService', '$translate'];
+DependenciesChordCtrl.$inject = ['$scope', '$rootScope', '$repositories', '$timeout', '$interval', 'GraphDataRestService', 'UiScrollService', 'ModalService', 'LocalStorageAdapter', 'RDF4JRepositoriesRestService', '$translate'];
 
-function DependenciesChordCtrl($scope, $rootScope, $repositories, toastr, $timeout, $interval, GraphDataRestService, UiScrollService, ModalService, LocalStorageAdapter, RDF4JRepositoriesRestService, $translate) {
+function DependenciesChordCtrl($scope, $rootScope, $repositories, $timeout, $interval, GraphDataRestService, UiScrollService, ModalService, LocalStorageAdapter, RDF4JRepositoriesRestService, $translate) {
     const repositoryContextService = service(RepositoryContextService);
 
     let timer = null;
@@ -77,7 +84,8 @@ function DependenciesChordCtrl($scope, $rootScope, $repositories, toastr, $timeo
 
     $scope.graphsDropdownToggled = (isOpen) => {
         if ($scope.hasMoreGraphs && isOpen) {
-            toastr.warning($translate.instant('dependencies.graphs.too.many.warning', {graphsLimit: NumberUtils.formatNumberToLocaleString(MAX_LOADED_GRAPHS, $translate.use())}));
+            notify(Notification.warning(GraphsCodes.LIST_TRUNCATED)
+                .withParameters({limit: NumberUtils.formatNumberToLocaleString(MAX_LOADED_GRAPHS, $translate.use())}));
         }
     };
 
@@ -106,7 +114,7 @@ function DependenciesChordCtrl($scope, $rootScope, $repositories, toastr, $timeo
                 }
             }).error(function(data) {
             $scope.repositoryError = getError(data);
-            toastr.error(getError(data), $translate.instant('graphexplore.error.getting.graph'));
+            notify(Notification.error(GraphsCodes.LIST_LOAD_FAILED).withDetails({error: getError(data)}));
         });
     };
 
@@ -138,7 +146,7 @@ function DependenciesChordCtrl($scope, $rootScope, $repositories, toastr, $timeo
                 $scope.status = STATUS.READY;
             }).error(function(data) {
             $scope.status = STATUS.READY;
-            toastr.error(getError(data), $translate.instant('graphexplore.error.dependencies.count'));
+            notify(Notification.error(ClassRelationshipsCodes.LOAD_FAILED).withDetails({error: getError(data)}));
         });
     };
 
@@ -153,7 +161,8 @@ function DependenciesChordCtrl($scope, $rootScope, $repositories, toastr, $timeo
                 }
                 getRelationshipsData($scope.selectedClasses);
                 if (status === 207) {
-                    toastr.warning($translate.instant('graphexplore.update.diagram'), $translate.instant('graphexplore.repository.data.changed'));
+                    notify(Notification.info(RepositoriesCodes.DATA_CHANGED)
+                        .withParameters({repositoryId: repositoryContextService.getSelectedRepository()?.id}));
                 }
             });
     };
@@ -181,17 +190,18 @@ function DependenciesChordCtrl($scope, $rootScope, $repositories, toastr, $timeo
                     getRelationshipsClasses();
                 }
                 if ($scope.status.indexOf('ERROR;') === 0) {
+                    const error = $scope.status.substring('ERROR;'.length);
                     $scope.status = STATUS.ERROR;
                     if (timer !== null) {
                         $interval.cancel(timer);
                         timer = null;
                     }
-                    toastr.error($translate.instant('graphexplore.error.dependencies.calc', {error:$scope.status.substring('ERROR;'.length)}));
+                    notify(Notification.error(ClassRelationshipsCodes.CALCULATION_FAILED).withDetails({error}));
                 }
             })
             .error(function(data) {
                 $scope.status = STATUS.ERROR;
-                toastr.error(getError(data), $translate.instant('graphexplore.error.dependencies.count.status'));
+                notify(Notification.error(ClassRelationshipsCodes.STATUS_LOAD_FAILED).withDetails({error: getError(data)}));
             });
     };
 
@@ -281,13 +291,14 @@ function DependenciesChordCtrl($scope, $rootScope, $repositories, toastr, $timeo
         GraphDataRestService.calculateRelationships(selectedGraph.contextID.uri)
             .success(function(data) {
                 if (data.indexOf('ERROR;') === 0) {
-                    toastr.error($translate.instant('graphexplore.error.dependencies.calc', {error:$scope.status.substring('ERROR;'.length)}));
+                    notify(Notification.error(ClassRelationshipsCodes.CALCULATION_FAILED)
+                        .withDetails({error: data.substring('ERROR;'.length)}));
                 } else {
                     getRelationshipsStatus();
                 }
             })
             .error(function(data) {
-                toastr.error($translate.instant('graphexplore.error.could.not.force.count', {error: getError(data)}));
+                notify(Notification.error(ClassRelationshipsCodes.FORCE_COUNT_FAILED).withDetails({error: getError(data)}));
             });
     };
 

@@ -197,8 +197,8 @@ describe('Graphs config', () => {
         startCreateConfigWizard();
         // When I click on save
         VisualGraphSteps.saveConfig();
-        // Then I expect a warning notification
-        ApplicationSteps.getWarningNotification().should('be.visible');
+        // Then I expect an error notification
+        ApplicationSteps.getErrorNotifications().should('be.visible');
         // And I should stay on the same page
         cy.url().should('include', '/graphs-visualizations/config/save');
     });
@@ -246,9 +246,9 @@ describe('Graphs config', () => {
         VisualGraphSteps.selectStartMode('query');
         // When I try to open the graph expansion tab without providing a starting point query
         VisualGraphSteps.openConfigWizardTab(2);
-        // Then I expect to see a warning
+        // Then I expect to see an error
         // And the current first tab to remain open
-        ApplicationSteps.getWarningNotification().should('be.visible');
+        ApplicationSteps.getErrorNotifications().should('be.visible');
         VisualGraphSteps.getConfigWizardTab(1).should('be.visible')
             .and('have.class', 'active');
     });
