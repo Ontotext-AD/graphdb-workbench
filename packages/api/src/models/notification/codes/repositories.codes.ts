@@ -50,4 +50,5 @@ export const RepositoriesCodes = registerNotificationCodes({
   ONTOP_PROPERTIES_LOAD_FAILED: notificationCode(NotificationTopic.REPOSITORIES, 'ontop-properties-load-failed'),
   ONTOP_DRIVERS_LOAD_FAILED: notificationCode(NotificationTopic.REPOSITORIES, 'ontop-drivers-load-failed'),
   DATA_CHANGED: notificationCode(NotificationTopic.REPOSITORIES, 'data-changed'),
+  LEGACY_STATEMENTS_COUNT_FAILED: notificationCode(NotificationTopic.REPOSITORIES, 'legacy-statements-count-failed'),
 });

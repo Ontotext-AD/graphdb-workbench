@@ -1,4 +1,5 @@
 import {BaseSteps} from "./base-steps.js";
+import {ToasterSteps} from "./toaster-steps.js";
 
 const VIEW_URL = '/graphs-visualizations';
 const VALID_RESOURCE = 'USRegion';
@@ -84,7 +85,7 @@ export class VisualGraphSteps extends BaseSteps {
     }
 
     static getAutocompleteToast() {
-        return cy.get('.autocomplete-toast a');
+        return ToasterSteps.getWarningToast();
     }
 
     static getRdfResourceSearchInput() {
