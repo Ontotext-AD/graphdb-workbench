@@ -12,7 +12,9 @@ import {
   AuthenticatedUser,
   SecurityConfig,
   FibonacciGenerator,
-  OntoToastrService,
+  Notification,
+  notify,
+  ResourceSearchCodes,
   RepositoryLocationContextService,
   EventService,
   EventName,
@@ -63,7 +65,6 @@ export class OntoHeader {
   private readonly repositoryLocationContextService = ServiceProvider.get(RepositoryLocationContextService);
   private readonly repositoryService = ServiceProvider.get(RepositoryService);
   private readonly securityContextService = ServiceProvider.get(SecurityContextService);
-  private readonly toastrService = ServiceProvider.get(OntoToastrService);
   private readonly namespacesService = ServiceProvider.get(NamespacesService);
   private readonly namespaceContextService = ServiceProvider.get(NamespacesContextService);
   private readonly authService = ServiceProvider.get(AuthenticationService);
@@ -412,7 +413,7 @@ export class OntoHeader {
 
   private readonly showViewResourceMessage = (event: MouseEvent) => {
     event.stopPropagation();
-    this.toastrService.info(TranslationService.translate('rdf_search.toasts.use_view_resource'));
+    notify(Notification.info(ResourceSearchCodes.USE_VIEW_RESOURCE));
     this.shouldShowSearch = false;
     HtmlUtil.focusElement('#search-resource-input-home input');
     void this.eventService.emit({NAME: ResourceSearchConstants.RDF_SEARCH_ICON_CLICKED});
