@@ -47,6 +47,14 @@ const identicalTranslations = [
   "Types",
   "Google Analytics (GA4)",
   "Index",
+
+  // Notification topics
+  "Export",
+  "Guides",
+  "Import",
+  "OpenID",
+  "RDF Rank",
+  "Talk to Your Graph",
   "<div><span class=\"graph\">GRAPH</span><span class=\"wise\">WISE</span></div><div class=\"thrives\">AI THRIVES ON WHOLE DATA</div>",
   "fr &middot; Français",
   "Changer la langue en Français",
@@ -74,6 +82,7 @@ const identicalTranslations = [
 
   // No text - maybe they should never be translated?
   "{{abort}}",
+  "{{message}}",
   "{{progressMessage}}... {{timeHuman}}",
   "\n{{extraMessage}}",
   "{{n}}/{{nn}}",
@@ -105,7 +114,7 @@ const toDoTranslations = [
   "Leader", // we should decide if it's "leader" or "dirigeant" (we have both in the current translation)
   "Nullable",
   "Query copied successfully to clipboard.",
-  "Saved SPARQL template",
+  "Saved SPARQL template<br>{{templateId}}",
   "Use <b>View resource</b> on this page",
   "Warehouse",
   "horizontal"

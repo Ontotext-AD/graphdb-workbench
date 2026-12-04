@@ -10,6 +10,15 @@ const DEFAULT_CONFIG: DOMPurify.Config = {
   ADD_ATTR: ['target', 'rel'],
 };
 
+// The HTML entity of each character with a special meaning in HTML. '&' is first, so the entities are not escaped again.
+const HTML_ENTITIES: Record<string, string> = {
+  '&': '&amp;',
+  '<': '&lt;',
+  '>': '&gt;',
+  '"': '&quot;',
+  '\'': '&#039;',
+};
+
 purify.addHook('afterSanitizeAttributes', (node) => {
   if (node.getAttribute('target') === '_blank') {
     node.setAttribute('rel', 'noopener noreferrer');
@@ -25,5 +34,19 @@ export class HtmlUtil {
       ...config
     };
     return purify.sanitize(html, mergedConfig);
+  }
+
+  /**
+   * Escapes the characters that have a special meaning in HTML, so the text shows as text.
+   *
+   * @param text - The text to escape.
+   * @returns The escaped text, or an empty string if no text is provided.
+   */
+  static escape(text: string): string {
+    if (!text) {
+      return '';
+    }
+    return Object.entries(HTML_ENTITIES)
+      .reduce((escaped, [character, entity]) => escaped.split(character).join(entity), text);
   }
 }

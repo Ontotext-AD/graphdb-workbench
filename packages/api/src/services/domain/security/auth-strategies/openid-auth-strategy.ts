@@ -12,7 +12,7 @@ import {MissingOpenidConfiguration} from '../errors/openid/missing-openid-config
 import {InvalidOpenidAuthFlow} from '../errors/openid/invalid-openid-auth-flow';
 import {MissingOpenIdEndSessionUrl} from '../errors/openid/missing-open-id-end-session-url';
 import {notify} from '../../../notification';
-import {Notification, NotificationParam} from '../../../../models/notification';
+import {Notification, OpenIdCodes} from '../../../../models/notification';
 import {UserHasNoAccess} from '../errors/openid/user-has-no-access';
 
 // Constants for better maintainability
@@ -201,10 +201,7 @@ export class OpenidAuthStrategy implements AuthStrategy {
       await this.loadAndSetAuthenticatedUser();
     } catch (error) {
       this.logger.debug(ERRORS.USER_LOAD_FAILED, error);
-      const notification = Notification.error('openid.errors.user_no_access')
-        .withTitle('openid.errors.title')
-        .withParameters({[NotificationParam.SHOULD_TOAST]: true});
-      notify(notification);
+      notify(Notification.error(OpenIdCodes.USER_NO_ACCESS));
       throw new UserHasNoAccess();
     }
   }
@@ -253,10 +250,7 @@ export class OpenidAuthStrategy implements AuthStrategy {
       break;
     default: {
       this.logger.debug(`OpenID: Invalid OpenID authentication flow: ${authFlow}`);
-      const notification = Notification.error('openid.errors.unknown_flow')
-        .withTitle('openid.errors.title')
-        .withParameters({authFlow, [NotificationParam.SHOULD_TOAST]: true});
-      notify(notification);
+      notify(Notification.error(OpenIdCodes.AUTH_FLOW_UNKNOWN).withParameters({authFlow}));
       throw new InvalidOpenidAuthFlow(authFlow);
     }
     }

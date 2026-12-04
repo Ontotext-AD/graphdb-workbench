@@ -8,14 +8,17 @@ import {service} from '../../providers';
 import {NotificationService} from '../notification/notification.service';
 import {Notification} from '../../models/notification/notification';
 import {OntoToastrMapper} from './mappers/onto-toastr.mapper';
-import {NotificationParam} from '../../models/notification/notification-param';
+import {LanguageContextService} from '../language';
+import {TranslationUtil} from '../utils/translation-util';
+import {HtmlUtil} from '../utils/html-util';
 
 /**
- * Service for displaying toast notifications in the application.
+ * Shows every notification added to the {@link NotificationService} as a toast.
  */
 export class OntoToastrService implements Service {
   private readonly eventEmitter = new EventEmitter<ToastMessage>();
   private readonly notificationService = service(NotificationService);
+  private readonly languageContextService = service(LanguageContextService);
 
   constructor() {
     this.subscribeToNotificationEvents();
@@ -24,7 +27,7 @@ export class OntoToastrService implements Service {
   /**
    * Displays an error toast notification.
    *
-   * @param message - The text message to be displayed in the toast
+   * @param message - The text of the toast, as HTML. It is sanitised before display.
    * @param config - Additional configuration for the toast notification
    */
   error(message: string, config?: ToastConfig): void {
@@ -34,7 +37,7 @@ export class OntoToastrService implements Service {
   /**
    * Displays an informational toast notification.
    *
-   * @param message - The text message to be displayed in the toast
+   * @param message - The text of the toast, as HTML. It is sanitised before display.
    * @param config - Additional configuration for the toast notification
    */
   info(message: string, config?: ToastConfig): void {
@@ -44,7 +47,7 @@ export class OntoToastrService implements Service {
   /**
    * Displays a success toast notification.
    *
-   * @param message - The text message to be displayed in the toast
+   * @param message - The text of the toast, as HTML. It is sanitised before display.
    * @param config - Additional configuration for the toast notification
    */
   success(message: string, config?: ToastConfig): void {
@@ -54,7 +57,7 @@ export class OntoToastrService implements Service {
   /**
    * Displays a warning toast notification.
    *
-   * @param message - The text message to be displayed in the toast
+   * @param message - The text of the toast, as HTML. It is sanitised before display.
    * @param config - Additional configuration for the toast notification
    */
   warning(message: string, config?: ToastConfig): void {
@@ -62,15 +65,27 @@ export class OntoToastrService implements Service {
   }
 
   private createToastElement(message: string, type: ToastType, config?: ToastConfig): void {
-    this.eventEmitter.emit({NAME: CREATE_TOAST_EVENT, payload: new ToastMessage(type, message, config)});
+    this.eventEmitter.emit({NAME: CREATE_TOAST_EVENT, payload: new ToastMessage(type, HtmlUtil.sanitize(message), config)});
   }
 
   private subscribeToNotificationEvents(): void {
     this.notificationService.onNotificationAdded((notification: Notification) => {
-      if (notification.parameters?.[NotificationParam.SHOULD_TOAST]) {
-        const toast = OntoToastrMapper.fromNotification(notification);
-        this.createToastElement(toast.message, toast.type, toast.config);
-      }
+      const toast = OntoToastrMapper.fromNotification(notification, this.buildNotificationMessage(notification));
+      this.createToastElement(toast.message, toast.type, toast.config);
     });
+  }
+
+  /**
+   * Builds the message of a notification, `notifications.<topic>.<code>`. When it has no translation, the message is
+   * `notifications.fallback`, which names the topic and the code.
+   */
+  private buildNotificationMessage(notification: Notification): string {
+    const {topic, code} = notification.code;
+    const key = `notifications.${topic}.${code}`;
+    const bundle = this.languageContextService.getLanguageBundle();
+    const [textKey, parameters] = TranslationUtil.find(bundle, key) === undefined
+      ? ['notifications.fallback', {topic, code}]
+      : [key, notification.parameters];
+    return TranslationUtil.translateHtml(bundle, textKey, parameters) ?? HtmlUtil.escape(key);
   }
 }

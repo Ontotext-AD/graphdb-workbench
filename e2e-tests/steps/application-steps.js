@@ -8,19 +8,19 @@ export class ApplicationSteps {
     }
 
     static getSuccessNotifications() {
-        return this.getNotifications().filter('.toast-success');
+        return ToasterSteps.getToast('success');
     }
 
     static getErrorNotifications() {
-        return this.getNotifications().filter('.toast-error');
+        return ToasterSteps.getToast('error');
     }
 
     static getInfoNotification() {
-        return this.getNotifications().filter('.toast-info');
+        return ToasterSteps.getToast('info');
     }
 
     static getWarningNotification() {
-        return this.getNotifications().filter('.toast-warning');
+        return ToasterSteps.getToast('warning');
     }
 
     static getPopover() {

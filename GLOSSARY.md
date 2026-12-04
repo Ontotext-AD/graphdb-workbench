@@ -30,8 +30,11 @@ _Avoid_: Type, level
 Values that, together with the code, identify the specific problem, such as the affected repository. Different parameters mean a different problem.
 
 **Notification details**:
-Context attached to a notification that does not change which problem it is, such as the view that raised it or the server's error text. Details appear in the notification panel, not in the toast.
+Context attached to a notification that does not change which problem it is, such as the view that raised it or the server's error text. Details appear in the notification panel; the toast shows only the server's error text.
 _Avoid_: Context, metadata
+
+**Notification link**:
+A place in the Workbench the user can go to act on a notification, such as the autocomplete settings. Selecting the toast or the panel entry opens it.
 
 **Duplicate notification**:
 A notification with the same topic, code, parameters and severity as one already raised. Duplicates collapse into one entry with an occurrence count.

@@ -1,0 +1,19 @@
+{
+  "notifications": {
+    "openid": {
+      "token-refresh-failed": "Impossible de rafraîchir le jeton OpenID",
+      "token-retrieval-failed": "Impossible de récupérer le jeton après la connexion",
+      "pkce-state-invalid": "État PKCE invalide",
+      "user-no-access": "L'utilisateur n'a pas accès à GraphDB",
+      "auth-flow-unknown": "Flux d'authentification inconnu: {{authFlow}}"
+    },
+    "guides": {
+      "plugin-message": "{{message}}",
+      "not-found": "Le guide demandé est introuvable.",
+      "start-failed": "Le guide ne peut pas être démarré en raison d'une erreur inattendue. Veuillez réessayer d'exécuter le guide et si le problème persiste, contactez le support.",
+      "step-failed": "Le guide a été annulé en raison d'une erreur inattendue. Veuillez exécuter à nouveau le guide et si le problème persiste, contactez le support.",
+      "step-validation-failed": "Impossible de passer au suivant. {{message}}",
+      "resource-download-failed": "Échec du téléchargement du fichier '{{resourceFile}}' !"
+    }
+  }
+}

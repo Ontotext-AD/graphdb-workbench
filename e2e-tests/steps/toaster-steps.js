@@ -1,10 +1,16 @@
 export class ToasterSteps {
-    static getToast() {
-        return cy.get('.toast');
+    /**
+     * Matches the toasts of both onto-toastr and angular-toastr.
+     *
+     * @param {string} [type] - The toast type: success, info, warning or error. All toasts when omitted.
+     * @returns {Cypress.Chainable} The matching toasts.
+     */
+    static getToast(type) {
+        return cy.get(type ? `[data-test="toast-${type}"], .toast.toast-${type}` : '.toast');
     }
 
     static getWarningToast() {
-        return ToasterSteps.getToast().filter('.warning');
+        return ToasterSteps.getToast('warning');
     }
 
     static verifyTitle(title) {
@@ -34,10 +40,8 @@ export class ToasterSteps {
     }
 
     static verifyError(errorMessage) {
-        return ToasterSteps.getToast()
+        return ToasterSteps.getToast('error')
             .should('be.visible')
-            .and('have.class', 'toast-error')
-            .find('.toast-message')
             .and('contain', errorMessage);
     }
 

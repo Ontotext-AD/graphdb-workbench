@@ -6,20 +6,22 @@
  */
 import { HTMLStencilElement, JSXBase } from "@stencil/core/internal";
 import { DialogConfig } from "./components/dialogs/onto-dialog";
-import { AuthenticatedUser, AuthenticatedUserResponse, Awaitable, Configuration, GraphConfig, License, MainMenuPlugin, Notification, OperationStatusSummary, ProductInfo, Repository, RepositoryPermissionType, RepositoryReference, RepositorySizeInfo, SearchButtonConfig, SecurityConfig, ToastMessage, TranslationParameter, User } from "../../api/dist/ontotext-workbench-api.d";
+import { AuthenticatedUser, AuthenticatedUserResponse, Awaitable, Configuration, GraphConfig, License, MainMenuPlugin, OperationStatusSummary, ProductInfo, Repository, RepositoryPermissionType, RepositoryReference, RepositorySizeInfo, SearchButtonConfig, SecurityConfig, ToastMessage, TranslationBundle, TranslationParameter, User } from "../../api/dist/ontotext-workbench-api.d";
 import { DropdownItem } from "./models/dropdown/dropdown-item";
 import { OntoTooltipPlacement } from "./components/onto-tooltip/models/onto-tooltip-placement";
 import { DropdownItemAlignment } from "./models/dropdown/dropdown-item-alignment";
 import { GraphExploreEvent } from "./components/onto-graph-explore-split-button/models/graph-explore-types";
 import { NavbarToggledEvent } from "./components/onto-navbar/navbar-toggled-event";
+import { TestNotification } from "./models/notification/test-notification";
 import { ToggleEventPayload } from "./models/toggle-switch/toggle-event-payload";
 export { DialogConfig } from "./components/dialogs/onto-dialog";
-export { AuthenticatedUser, AuthenticatedUserResponse, Awaitable, Configuration, GraphConfig, License, MainMenuPlugin, Notification, OperationStatusSummary, ProductInfo, Repository, RepositoryPermissionType, RepositoryReference, RepositorySizeInfo, SearchButtonConfig, SecurityConfig, ToastMessage, TranslationParameter, User } from "../../api/dist/ontotext-workbench-api.d";
+export { AuthenticatedUser, AuthenticatedUserResponse, Awaitable, Configuration, GraphConfig, License, MainMenuPlugin, OperationStatusSummary, ProductInfo, Repository, RepositoryPermissionType, RepositoryReference, RepositorySizeInfo, SearchButtonConfig, SecurityConfig, ToastMessage, TranslationBundle, TranslationParameter, User } from "../../api/dist/ontotext-workbench-api.d";
 export { DropdownItem } from "./models/dropdown/dropdown-item";
 export { OntoTooltipPlacement } from "./components/onto-tooltip/models/onto-tooltip-placement";
 export { DropdownItemAlignment } from "./models/dropdown/dropdown-item-alignment";
 export { GraphExploreEvent } from "./components/onto-graph-explore-split-button/models/graph-explore-types";
 export { NavbarToggledEvent } from "./components/onto-navbar/navbar-toggled-event";
+export { TestNotification } from "./models/notification/test-notification";
 export { ToggleEventPayload } from "./models/toggle-switch/toggle-event-payload";
 export namespace Components {
     interface OntoConfirmCancelDialog {
@@ -297,15 +299,21 @@ export namespace Components {
      */
     interface OntoTestContext {
         /**
-          * Adds a notification to the application.
-          * @param notification - The Notification object containing the notification details.
+          * Raises a notification.
+          * @param data - The severity, topic, code, parameters, details and link of the notification.
          */
-        "addNotification": (notification: Notification) => Promise<void>;
+        "addNotification": (data: TestNotification) => Promise<void>;
         /**
           * Opens a toast
           * @param toast the toast to open
          */
         "addToastr": (toast: ToastMessage) => Promise<void>;
+        /**
+          * Adds translations to the bundle of a language and applies the bundle.
+          * @param language - The language code, such as `en`.
+          * @param translations - The translations, merged into the bundle.
+         */
+        "addTranslations": (language: string, translations: TranslationBundle) => Promise<void>;
         /**
           * Changes the application's language by updating the language bundle.  This method uses the LanguageContextService to update the language bundle based on the provided language code. It retrieves the corresponding bundle from the predefined bundles object and updates the context.
           * @param language - The language code (e.g., 'en' for English, 'fr' for French)   representing the desired language to switch to.
