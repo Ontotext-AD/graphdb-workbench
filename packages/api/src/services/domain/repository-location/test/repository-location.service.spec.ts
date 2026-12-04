@@ -196,4 +196,59 @@ describe('RepositoryLocationService', () => {
     // Then the request can be aborted with that signal
     expect(TestUtil.getRequest('rest/locations')?.signal).toBe(abortController.signal);
   });
+
+  test('addRepositoryLocation should send the location to the server', async () => {
+    TestUtil.mockResponse(new ResponseMock('rest/locations').setResponse(''));
+    const location = new RepositoryLocation({
+      uri: 'http://remote:7200',
+      username: 'admin',
+      password: 'secret',
+      authType: AuthenticationType.BASIC,
+      locationType: RepositoryLocationType.GDB,
+      active: true
+    });
+
+    // When a location is added
+    await repositoryLocationService.addRepositoryLocation(location);
+
+    // Then the server gets it in a POST request
+    const request = TestUtil.getRequest('rest/locations');
+    expect(request?.method).toBe('POST');
+    expect(JSON.parse(request?.body as string)).toEqual({
+      uri: 'http://remote:7200',
+      label: '',
+      username: 'admin',
+      password: 'secret',
+      authType: 'basic',
+      locationType: 'GDB',
+      active: true,
+      defaultRepository: ''
+    });
+  });
+
+  test('addRepositoryLocation should leave out the credentials of a location without basic authentication', async () => {
+    TestUtil.mockResponse(new ResponseMock('rest/locations').setResponse(''));
+
+    // When a location with signature authentication is added
+    await repositoryLocationService.addRepositoryLocation(new RepositoryLocation({
+      uri: 'http://remote:7200',
+      authType: AuthenticationType.SIGNATURE
+    }));
+
+    // Then the server gets no username and no password
+    const body = JSON.parse(TestUtil.getRequest('rest/locations')?.body as string);
+    expect(body).not.toHaveProperty('username');
+    expect(body).not.toHaveProperty('password');
+  });
+
+  test('addRepositoryLocation should send the request with the given abort signal', async () => {
+    TestUtil.mockResponse(new ResponseMock('rest/locations').setResponse(''));
+    const abortController = new AbortController();
+
+    // When a location is added with an abort signal
+    await repositoryLocationService.addRepositoryLocation(new RepositoryLocation({uri: 'http://remote:7200'}), abortController.signal);
+
+    // Then the request can be aborted with that signal
+    expect(TestUtil.getRequest('rest/locations')?.signal).toBe(abortController.signal);
+  });
 });

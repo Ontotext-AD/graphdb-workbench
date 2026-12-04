@@ -17,6 +17,8 @@ import {
     MessageType,
     BroadcastMessage,
     UriUtil,
+    RepositoryLocation,
+    RepositoryLocationService,
 } from '@ontotext/workbench-api';
 
 const ENTITY_INDEX_SIZE_MIN = 10000;
@@ -141,6 +143,7 @@ function LocationsAndRepositoriesCtrl($scope, $rootScope, $uibModal, toastr, $re
     LocalStorageAdapter, $interval, $translate, $q) {
     const guidesService = service(GuidesService);
     const authorizationService = service(AuthorizationService);
+    const repositoryLocationService = service(RepositoryLocationService);
     $scope.RemoteLocationType = RemoteLocationType;
     $scope.loader = true;
     /**
@@ -222,21 +225,6 @@ function LocationsAndRepositoriesCtrl($scope, $rootScope, $uibModal, toastr, $re
             });
     };
 
-    //Add new location
-    $scope.addLocationHttp = function(dataAddLocation) {
-        $scope.loader = true;
-        LocationsRestService.addLocation(dataAddLocation)
-            .success(function() {
-                //Reload locations and repositories
-                $repositories.init();
-            })
-            .error(function(data) {
-                const msg = getError(data);
-                toastr.error(msg, $translate.instant('common.error'));
-            })
-            .finally(() => getLocations());
-    };
-
     $scope.addLocation = () => {
        $scope.openRemoteLocationDialog();
     };
@@ -269,7 +257,7 @@ function LocationsAndRepositoriesCtrl($scope, $rootScope, $uibModal, toastr, $re
                 if (remoteLocation) {
                     $scope.editLocationHttp(dataAddLocation);
                 } else {
-                    $scope.addLocationHttp(dataAddLocation);
+                    saveNewLocation(dataAddLocation);
                 }
             });
     };
@@ -409,6 +397,20 @@ function LocationsAndRepositoriesCtrl($scope, $rootScope, $uibModal, toastr, $re
     $scope.$on('$destroy', function() {
         $interval.cancel(timer);
     });
+
+    function saveNewLocation(dataAddLocation) {
+        $scope.loader = true;
+        $q.when(repositoryLocationService.addRepositoryLocation(new RepositoryLocation(dataAddLocation)))
+            .then(function() {
+                //Reload locations and repositories
+                $repositories.init();
+            })
+            .catch(function(error) {
+                const msg = getError(error.data, error.status);
+                toastr.error(msg, $translate.instant('common.error'));
+            })
+            .finally(() => getLocations());
+    }
 
     function removeCachedGraphsOnDelete(repo) {
         const cashedDependenciesGraphPrefix = `dependencies-selectedGraph-${repo.id}`;
