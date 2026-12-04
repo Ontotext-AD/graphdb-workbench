@@ -11,9 +11,7 @@ function RemoteLocationsService($http, toastr, $uibModal, LocationsRestService, 
     const repositoryLocationService = service(RepositoryLocationService);
 
     return {
-        addLocationHttp,
         getLocationsWithRpcAddresses,
-        createNewLocation,
         isInCluster,
     };
 
@@ -77,41 +75,6 @@ function RemoteLocationsService($http, toastr, $uibModal, LocationsRestService, 
      */
     function getLocationRpcAddress(location) {
         return LocationsRestService.getLocationRpcAddress(location.endpoint);
-    }
-
-    function addLocationHttp(locationData) {
-        let newLocation;
-        return LocationsRestService.addLocation(locationData)
-            .catch((error) => {
-                const msg = getError(error.data, error.status);
-                toastr.error(msg, $translate.instant('common.error'));
-                return false;
-            })
-            .then((locationAdded) => {
-                if (locationAdded) {
-                    return getLocationsWithRpcAddresses();
-                }
-                return false;
-            })
-            .then((locations) => {
-                if (locations === false) {
-                    return;
-                }
-                newLocation = locations.find((location) => location.endpoint === locationData.uri);
-                return newLocation;
-            });
-    }
-
-    function createNewLocation(endpoint) {
-        return {
-            uri: endpoint,
-            authType: 'signature',
-            username: '',
-            password: '',
-            active: false,
-            clusterMode: true,
-            isLocal: false,
-        };
     }
 
     function isInCluster(clusterNodes, location) {
