@@ -1,7 +1,7 @@
 import 'angular/rest/rdf4j.repositories.rest.service';
 import 'angular/rest/connectors.rest.service';
 import {LoggerProvider} from "../core/services/logger-provider";
-import {RdfVersionUtil} from '@ontotext/workbench-api';
+import {ConnectorsCodes, notify, Notification, RdfVersionUtil} from '@ontotext/workbench-api';
 
 const modules = [
     'graphdb.framework.rest.rdf4j.repositories.service',
@@ -34,14 +34,31 @@ function toArrayMap(map) {
     });
 }
 
-function fromArrayMap(arrayMap, $translate) {
+/**
+ * A field value the connector query cannot be built from.
+ */
+class FieldValueError extends Error {
+    /**
+     * Creates the error of an invalid field value.
+     *
+     * @param {NotificationCode} notificationCode the code of the notification that reports the value.
+     * @param {object} parameters the parameters of that notification.
+     */
+    constructor(notificationCode, parameters) {
+        super(notificationCode.code);
+        this.notificationCode = notificationCode;
+        this.parameters = parameters;
+    }
+}
+
+function fromArrayMap(arrayMap) {
     return _.reduce(arrayMap, function(acc, value) {
         if (value.key === '' && value.value === '') {
             // empty pair, skip it
         } else if (value.key === '') {
-            throw new Error($translate.instant('externalsync.empty.value.key.error', {value: value.value}));
+            throw new FieldValueError(ConnectorsCodes.MAP_KEY_EMPTY, {value: value.value});
         } else if (acc.hasOwnProperty(value.key)) {
-            throw new Error($translate.instant('externalsync.duplicate.key.error', {key: value.key}));
+            throw new FieldValueError(ConnectorsCodes.MAP_KEY_DUPLICATE, {key: value.key});
         } else {
             acc[value.key] = value.value;
         }
@@ -142,14 +159,14 @@ function createConnectorQuery(name, prefix, fields, options, reportError, maskSe
     for (let i = 0; i < options.length; i++) {
         try {
             if (options[i].__type === 'Map') {
-                fcopy[options[i].__name] = fromArrayMap(fcopy[options[i].__name], $translate);
+                fcopy[options[i].__name] = fromArrayMap(fcopy[options[i].__name]);
             } else if (options[i].__type === 'JsonString') {
                 fcopy[options[i].__name] = angular.fromJson(fcopy[options[i].__name]);
             } else if (maskSensitiveFields && options[i].__sensitive === true && fcopy[options[i].__name]) {
                 fcopy[options[i].__name] = SENSITIVE_FIELD_MASK;
             }
         } catch (e) {
-            reportError(options[i].__label, e.message);
+            reportError(options[i].__label, e);
             return null;
         }
     }
@@ -245,9 +262,9 @@ function parseFirstBuildingResult(results) {
     return {};
 }
 
-ConnectorsCtrl.$inject = ['$scope', '$http', '$repositories', '$uibModal', 'toastr', 'ModalService', '$q', 'RDF4JRepositoriesRestService', 'ConnectorsRestService', '$translate'];
+ConnectorsCtrl.$inject = ['$scope', '$http', '$repositories', '$uibModal', 'ModalService', '$q', 'RDF4JRepositoriesRestService', 'ConnectorsRestService', '$translate'];
 
-function ConnectorsCtrl($scope, $http, $repositories, $uibModal, toastr, ModalService, $q, RDF4JRepositoriesRestService, ConnectorsRestService, $translate) {
+function ConnectorsCtrl($scope, $http, $repositories, $uibModal, ModalService, $q, RDF4JRepositoriesRestService, ConnectorsRestService, $translate) {
     $scope.loader = false;
 
     $scope.controllers = [];
@@ -340,7 +357,7 @@ function ConnectorsCtrl($scope, $http, $repositories, $uibModal, toastr, ModalSe
                 });
             }).catch(function(e) {
                 $scope.setLoader(false);
-                toastr.error(getError(e), $translate.instant('externalsync.could.not.get.connectors.error'));
+                notify(Notification.error(ConnectorsCodes.LIST_LOAD_FAILED).withDetails({error: getError(e)}));
             });
 
         $scope.existing = {};
@@ -432,9 +449,9 @@ function ConnectorsCtrl($scope, $http, $repositories, $uibModal, toastr, ModalSe
                         $scope.existing[connector.key] = res.data;
                     });
                 });
-                toastr.success($translate.instant('created.connector', {name: obj.name}));
+                notify(Notification.success(ConnectorsCodes.CREATED).withParameters({name: obj.name}));
             }, function(err) {
-                toastr.error(getError(err));
+                notify(Notification.error(ConnectorsCodes.CREATE_FAILED).withParameters({name: obj.name}).withDetails({error: getError(err)}));
                 errorCallback();
             }).finally(function() {
                 modal.dismiss('cancel');
@@ -518,9 +535,9 @@ function ConnectorsCtrl($scope, $http, $repositories, $uibModal, toastr, ModalSe
                                 $scope.existing[type.key] = res.data;
                             });
                         });
-                        toastr.success($translate.instant('externalsync.repair.success.msg', {name: inst.name}));
+                        notify(Notification.success(ConnectorsCodes.REPAIRED).withParameters({name: inst.name}));
                     }, function(err) {
-                        toastr.error(getError(err));
+                        notify(Notification.error(ConnectorsCodes.REPAIR_FAILED).withParameters({name: inst.name}).withDetails({error: getError(err)}));
                     }).finally(function() {
                         modal.dismiss('cancel');
                     });
@@ -551,16 +568,15 @@ function ConnectorsCtrl($scope, $http, $repositories, $uibModal, toastr, ModalSe
                                 $scope.existing[type.key] = res.data;
                             });
                         });
-                        if (force) {
-                            toastr.success($translate.instant('externalsync.delete.force.success.msg', {name: inst.name}));
-                            if (isExternal) {
-                                toastr.warning($translate.instant('externalsync.delete.remote.warning', {key: type.key}));
-                            }
+                        if (force && isExternal) {
+                            notify(Notification.warning(ConnectorsCodes.REMOTE_INDEX_NOT_DELETED).withParameters({name: inst.name, connectorType: type.key}));
+                        } else if (force) {
+                            notify(Notification.success(ConnectorsCodes.FORCE_DELETED).withParameters({name: inst.name}));
                         } else {
-                            toastr.success($translate.instant('externalsync.delete.success.msg', {name: inst.name}));
+                            notify(Notification.success(ConnectorsCodes.DELETED).withParameters({name: inst.name}));
                         }
                     }, function(err) {
-                        toastr.error(getError(err));
+                        notify(Notification.error(ConnectorsCodes.DELETE_FAILED).withParameters({name: inst.name}).withDetails({error: getError(err)}));
                     }).finally(function() {
                         $scope.setLoader(false);
                     });
@@ -596,8 +612,8 @@ function DeleteConnectorCtrl($scope, $uibModalInstance, popoverMsg) {
     };
 }
 
-ExtendNewConnectorCtrl.$inject = ['$scope', '$uibModalInstance', 'connector', '$uibModal', 'toastr'];
-function ExtendNewConnectorCtrl($scope, $uibModalInstance, connector, $uibModal, toastr) {
+ExtendNewConnectorCtrl.$inject = ['$scope', '$uibModalInstance', 'connector', '$uibModal'];
+function ExtendNewConnectorCtrl($scope, $uibModalInstance, connector, $uibModal) {
     $scope.connector = connector;
 
     $scope.addField = function(index, optionName) {
@@ -624,7 +640,11 @@ function ExtendNewConnectorCtrl($scope, $uibModalInstance, connector, $uibModal,
     function toQuery(maskSensitiveFields = true) {
         return createConnectorQuery($scope.name, connector.value, $scope.values, $scope.options,
             function(label, error) {
-                toastr.error(error, label);
+                if (error instanceof FieldValueError) {
+                    notify(Notification.error(error.notificationCode).withParameters({...error.parameters, field: label}));
+                } else {
+                    notify(Notification.error(ConnectorsCodes.FIELD_VALUE_INVALID).withParameters({field: label}).withDetails({error: error.message}));
+                }
             }, maskSensitiveFields);
     }
 

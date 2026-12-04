@@ -1,14 +1,15 @@
 import 'angular/ttyg/controllers/external-integration-configuration-modal.controller';
 import {TTYG_ERROR_MSG_LENGTH} from "./constants";
+import {Notification, notify, TtygCodes} from '@ontotext/workbench-api';
 
 angular
     .module('graphdb.framework.ttyg.services.externalIntegrationModal',
         ['graphdb.framework.ttyg.controllers.external-integration-configuration-modal'])
     .factory('ExternalIntegrationModalService', ExternalIntegrationModalService)
 
-ExternalIntegrationModalService.$inject = ['$uibModal', 'LocationsRestService', 'toastr'];
+ExternalIntegrationModalService.$inject = ['$uibModal', 'LocationsRestService'];
 
-function ExternalIntegrationModalService($uibModal, LocationsRestService, toastr) {
+function ExternalIntegrationModalService($uibModal, LocationsRestService) {
     function buildDialogModel(agent, baseUrl) {
         return {
             agentName: agent.name,
@@ -41,7 +42,7 @@ function ExternalIntegrationModalService($uibModal, LocationsRestService, toastr
             })
             .catch((error) => {
                 // Catches API failure
-                toastr.error(getError(error, 0, TTYG_ERROR_MSG_LENGTH));
+                notify(Notification.error(TtygCodes.EXTERNAL_URL_LOAD_FAILED).withDetails({error: getError(error, 0, TTYG_ERROR_MSG_LENGTH)}));
             });
     }
 

@@ -90,7 +90,7 @@ describe('SPARQL Templates', () => {
         SparqlTemplatesSteps.getSparqlTemplates().should('have.length', 0);
         SparqlTemplatesSteps.getNoTemplateDefinedElement().should('contain.text', 'No templates are defined');
 
-        ToasterSteps.verifyTitle('Deleted successfully SPARQL template');
+        ToasterSteps.verifySuccess('Deleted successfully SPARQL template');
         ToasterSteps.verifySuccess(templateId);
     });
 });

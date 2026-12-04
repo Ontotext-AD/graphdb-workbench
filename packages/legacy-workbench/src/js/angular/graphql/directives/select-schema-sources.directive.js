@@ -3,6 +3,7 @@ import {GraphListOptions} from "../../models/graphs/graph-list-options";
 import {GraphqlEventName} from "../services/graphql-context.service";
 import {OntologyShaclShapeSource, SchemaSourceType} from "../../models/graphql/create-endpoint-wizard-steps";
 import {LoggerProvider} from "../../core/services/logger-provider";
+import {GraphqlCodes, GraphsCodes, NamespacesCodes, Notification, notify} from '@ontotext/workbench-api';
 
 const logger = LoggerProvider.logger;
 
@@ -14,9 +15,9 @@ angular
     .module('graphdb.framework.graphql.directives.select-schema-sources', modules)
     .directive('selectSchemaSources', SelectSchemaSourcesComponent);
 
-SelectSchemaSourcesComponent.$inject = ['$q', 'ModalService', '$translate', 'toastr', '$repositories', 'GraphqlContextService', 'GraphqlService', 'RDF4JRepositoriesService'];
+SelectSchemaSourcesComponent.$inject = ['$q', 'ModalService', '$translate', '$repositories', 'GraphqlContextService', 'GraphqlService', 'RDF4JRepositoriesService'];
 
-function SelectSchemaSourcesComponent($q, ModalService, $translate, toastr, $repositories, GraphqlContextService, GraphqlService, RDF4JRepositoriesService) {
+function SelectSchemaSourcesComponent($q, ModalService, $translate, $repositories, GraphqlContextService, GraphqlService, RDF4JRepositoriesService) {
     return {
         restrict: 'E',
         templateUrl: 'js/angular/graphql/templates/step-select-schema-sources.html',
@@ -215,7 +216,9 @@ function SelectSchemaSourcesComponent($q, ModalService, $translate, toastr, $rep
                 return GraphqlService.getPrefixListAsSelectOptions(GraphqlContextService.getSourceRepository())
                     .catch((error) => {
                         logger.error('Error loading prefixes', error);
-                        toastr.error(getError(error));
+                        notify(Notification.error(NamespacesCodes.LOAD_FAILED)
+                            .withParameters({repositoryId: GraphqlContextService.getSourceRepository()})
+                            .withDetails({error: getError(error)}));
                     })
                     .finally(() => {
                         $scope.loadingPrefixes = false;
@@ -231,7 +234,7 @@ function SelectSchemaSourcesComponent($q, ModalService, $translate, toastr, $rep
                 return RDF4JRepositoriesService.getGraphs(GraphqlContextService.getSourceRepository())
                     .catch((error) => {
                         logger.error('Error loading graphs', error);
-                        toastr.error(getError(error));
+                        notify(Notification.error(GraphsCodes.LIST_LOAD_FAILED).withDetails({error: getError(error)}));
                     })
                     .finally(() => {
                         $scope.loadingGraphs = false;
@@ -246,7 +249,7 @@ function SelectSchemaSourcesComponent($q, ModalService, $translate, toastr, $rep
                 return GraphqlService.getGraphqlSchemaShapes(GraphqlContextService.getSourceRepository())
                     .catch((error) => {
                         logger.error('Error loading GraphQL schema shapes', error);
-                        toastr.error(getError(error));
+                        notify(Notification.error(GraphqlCodes.SCHEMA_SHAPES_LOAD_FAILED).withDetails({error: getError(error)}));
                     });
             };
 
@@ -258,7 +261,7 @@ function SelectSchemaSourcesComponent($q, ModalService, $translate, toastr, $rep
                 return GraphqlService.getShaclShapeGraphs(GraphqlContextService.getSourceRepository())
                     .catch((error) => {
                         logger.error('Error loading SHACL shape graphs', error);
-                        toastr.error(getError(error));
+                        notify(Notification.error(GraphqlCodes.SHACL_SHAPE_GRAPHS_LOAD_FAILED).withDetails({error: getError(error)}));
                     });
             };
 
