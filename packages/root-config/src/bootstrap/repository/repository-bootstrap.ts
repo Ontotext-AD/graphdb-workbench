@@ -34,9 +34,11 @@ const loadRepositories = (): Promise<void> => {
 };
 
 const loadActiveRepositoryLocation = (): Promise<void> => {
-  return ServiceProvider.get(RepositoryLocationService).getActiveRepositoryLocation()
+  return ServiceProvider.get(RepositoryLocationService).fetchActiveRepositoryLocation()
     .then((repositoryLocation) => {
-      ServiceProvider.get(RepositoryLocationContextService).updateActiveRepositoryLocation(repositoryLocation);
+      if (repositoryLocation) {
+        ServiceProvider.get(RepositoryLocationContextService).updateActiveRepositoryLocation(repositoryLocation);
+      }
     });
 };
 

@@ -1,17 +1,20 @@
 import 'angular/rest/locations.rest.service';
+import {RepositoryLocationService, service} from '@ontotext/workbench-api';
 
 angular
     .module('graphdb.framework.clustermanagement.services.remote-locations', [])
     .factory('RemoteLocationsService', RemoteLocationsService);
 
-RemoteLocationsService.$inject = ['$http', 'toastr', '$uibModal', 'LocationsRestService', '$translate'];
+RemoteLocationsService.$inject = ['$http', 'toastr', '$uibModal', 'LocationsRestService', '$translate', '$q'];
 
-function RemoteLocationsService($http, toastr, $uibModal, LocationsRestService, $translate) {
+function RemoteLocationsService($http, toastr, $uibModal, LocationsRestService, $translate, $q) {
+    const repositoryLocationService = service(RepositoryLocationService);
+
     return {
         addLocationHttp,
         getLocationsWithRpcAddresses,
         createNewLocation,
-        isInCluster
+        isInCluster,
     };
 
     function getLocationsWithRpcAddresses() {
@@ -50,18 +53,18 @@ function RemoteLocationsService($http, toastr, $uibModal, LocationsRestService, 
      * @return {*} all remote locations mapped to a location model
      */
     function getLocations() {
-        return LocationsRestService.getLocations()
-            .then(function (response) {
-                return response.data.map((loc) => {
+        return $q.when(repositoryLocationService.fetchRepositoryLocations())
+            .then(function(locations) {
+                return locations.getItems().map((loc) => {
                     return {
                         isLocal: loc.local,
                         endpoint: loc.uri,
-                        rpcAddress: loc.rpcAddress || '',
-                        error: loc.errorMsg
+                        rpcAddress: '',
+                        error: loc.errorMsg,
                     };
                 });
             })
-            .catch(function (error) {
+            .catch(function(error) {
                 const msg = getError(error.data, error.status);
                 toastr.error(msg, $translate.instant('common.error'));
             });
@@ -107,7 +110,7 @@ function RemoteLocationsService($http, toastr, $uibModal, LocationsRestService, 
             password: '',
             active: false,
             clusterMode: true,
-            isLocal: false
+            isLocal: false,
         };
     }
 

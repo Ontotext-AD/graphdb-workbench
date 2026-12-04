@@ -1,5 +1,4 @@
 export class HttpUtils {
-
     /**
      * Extracts the file data and filename from an HTTP response containing a Blob.
      *
@@ -15,5 +14,21 @@ export class HttpUtils {
             filename = contentDisposition.split('filename=')[1].replace(/['"]/g, '');
         }
         return {data, filename};
+    }
+
+    /**
+     * Turns a `$q` deferred, used to abort an `$http` request, into an `AbortSignal` for the services of
+     * `@ontotext/workbench-api`. Resolving the deferred aborts the request.
+     *
+     * @param {Object} [abortRequestDeferred] - The `$q` deferred that aborts the request when resolved.
+     * @return {AbortSignal|undefined} The signal, or `undefined` when no deferred is given.
+     */
+    static toAbortSignal(abortRequestDeferred) {
+        if (!abortRequestDeferred) {
+            return undefined;
+        }
+        const abortController = new AbortController();
+        abortRequestDeferred.promise.then(() => abortController.abort());
+        return abortController.signal;
     }
 }

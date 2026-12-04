@@ -10,10 +10,12 @@ import {QueryMode} from "../../models/ontotext-yasgui/query-mode";
 import {md5HashGenerator} from "../../utils/hash-utils";
 import {RemoteLocationModel} from "../../models/repository/remote-location.model";
 import {SelectMenuOptionsModel} from "../../models/form-fields";
+import {HttpUtils} from "../../utils/http-utils";
 import {
     RepositoryStorageService,
     RepositoryContextService,
     RepositoryLocationContextService,
+    RepositoryLocationService,
     mapRepositoryListResponseToModel,
     Repository,
     AuthorizationService,
@@ -52,6 +54,7 @@ repositories.service('$repositories', ['toastr', '$rootScope', '$timeout', '$loc
         const securityContextService = service(SecurityContextService);
         const authenticationService = service(AuthenticationService);
         const broadcastService = service(BroadcastService);
+        const repositoryLocationService = service(RepositoryLocationService);
 
         const that = this;
 
@@ -178,10 +181,9 @@ repositories.service('$repositories', ['toastr', '$rootScope', '$timeout', '$loc
             if (!quick) {
                 this.locationsShouldReload = true;
             }
-            return LocationsRestService.getActiveLocation()
-                .then(function(res) {
-                    if (res.data) {
-                        const location = res.data;
+            return $q.when(repositoryLocationService.fetchActiveRepositoryLocation())
+                .then(function(location) {
+                    if (location) {
                         if (location.active) {
                             return RepositoriesRestService.getRepositories()
                                 .then(function(result) {
@@ -238,9 +240,10 @@ repositories.service('$repositories', ['toastr', '$rootScope', '$timeout', '$loc
                 if (!locationsRequestPromise) {
                     this.locationsShouldReload = false;
                     this.locations = [this.location];
-                    locationsRequestPromise = LocationsRestService.getLocations(abortRequestPromise)
-                        .then((data) => {
-                            that.locations = data.data.map((location) => new RemoteLocationModel(location));
+                    const signal = HttpUtils.toAbortSignal(abortRequestPromise);
+                    locationsRequestPromise = $q.when(repositoryLocationService.fetchRepositoryLocations(signal))
+                        .then((locations) => {
+                            that.locations = locations.getItems().map((location) => new RemoteLocationModel(location));
                             return this.locations;
                         })
                         .catch(function() {
