@@ -13,16 +13,13 @@ import {TranslationUtil} from '../utils/translation-util';
 import {HtmlUtil} from '../utils/html-util';
 
 /**
- * Shows every notification added to the {@link NotificationService} as a toast.
+ * Shows toasts, and every notification added to the {@link NotificationService} once
+ * {@link subscribeToNotificationEvents} is called.
  */
 export class OntoToastrService implements Service {
   private readonly eventEmitter = new EventEmitter<ToastMessage>();
   private readonly notificationService = service(NotificationService);
   private readonly languageContextService = service(LanguageContextService);
-
-  constructor() {
-    this.subscribeToNotificationEvents();
-  }
 
   /**
    * Displays an error toast notification.
@@ -64,15 +61,18 @@ export class OntoToastrService implements Service {
     this.createToastElement(message, ToastType.WARNING, config);
   }
 
-  private createToastElement(message: string, type: ToastType, config?: ToastConfig): void {
-    this.eventEmitter.emit({NAME: CREATE_TOAST_EVENT, payload: new ToastMessage(type, HtmlUtil.sanitize(message), config)});
-  }
-
-  private subscribeToNotificationEvents(): void {
+  /**
+   * Subscribes to notification events and shows them as toasts.
+   */
+  subscribeToNotificationEvents(): void {
     this.notificationService.onNotificationAdded((notification: Notification) => {
       const toast = OntoToastrMapper.fromNotification(notification, this.buildNotificationMessage(notification));
       this.createToastElement(toast.message, toast.type, toast.config);
     });
+  }
+
+  private createToastElement(message: string, type: ToastType, config?: ToastConfig): void {
+    this.eventEmitter.emit({NAME: CREATE_TOAST_EVENT, payload: new ToastMessage(type, HtmlUtil.sanitize(message), config)});
   }
 
   /**

@@ -6,6 +6,7 @@ import {securityBootstrap} from './security/security-bootstrap';
 import {repositoryBootstrap} from './repository/repository-bootstrap';
 import {pluginsBootstrap} from './plugins/plugins-bootstrap';
 import {bootstrapTheme} from './theme/theme-bootstrap';
+import {bootstrapToastr} from './toastr/toastr-bootstrap';
 import {configurationsBootstrap} from './configuration/configuration-bootstrap';
 import {LoggerProvider} from '../services/logger-provider';
 
@@ -152,6 +153,7 @@ export const bootstrapWorkbench = (): Promise<void> => {
       subscribeToAuthenticatedUserChange();
       initializeRestrictions();
       defineCustomElements();
+      bootstrapToastr();
       void defineYasguiElements();
       return start();
     });

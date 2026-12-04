@@ -24,7 +24,7 @@ import {
   NamespaceMap,
   RepositoryReference,
   notify,
-  Notification, service, notificationCode, TranslationBundle,
+  Notification, service, notificationCode, TranslationBundle, OntoToastrService,
   AuthenticationService, AuthenticationStorageService, User, AuthStrategyResolver,
   AuthorizationService, AuthenticatedUserResponse, mapAuthenticatedUserResponseToModel, Configuration,
 } from '@ontotext/workbench-api';
@@ -43,6 +43,8 @@ export class OntoTestContext {
   private readonly eventEmitter = new EventEmitter();
 
   constructor() {
+    // Shows every notification as a toast, as the workbench bootstrap does.
+    service(OntoToastrService).subscribeToNotificationEvents();
     this.onLanguageChanged();
     this.setSecurityConfig({enabled: false, freeAccess: {enabled: false}} as unknown as SecurityConfig);
   }

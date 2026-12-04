@@ -7,10 +7,8 @@
 
 ## Overview
 
-OntoToastr component for displaying toast notifications.
-
-This component manages a list of toast messages and handles their display,
-automatic removal after timeout, and user interactions like hover behavior.
+Displays toasts. Open toasts of one severity form a toast group: the newest toast is in front, and a badge counts
+the open toasts. Clicking the badge expands the group.
 
 ----------------------------------------------
 

@@ -1,9 +1,9 @@
 import {ToastrSteps} from "../../steps/toastr/toastr-steps";
 
-const assertToastMessage = (toastClass, toastIconClass) => {
-  ToastrSteps.getVisibleToasts()
+const assertToastMessage = (type, toastIconClass) => {
+  ToastrSteps.getToastGroupToasts(type)
     .first()
-    .should('have.class', toastClass)
+    .should('have.class', type)
     .and('contain', 'This is a toast message')
     .find('i')
     .should('have.class', toastIconClass);
@@ -44,6 +44,26 @@ describe('OntoToastr', () => {
 
     // And messages should disappear after 5 seconds
     ToastrSteps.getVisibleToasts().should('have.length', 0);
+  });
+
+  it('should group toasts of one severity', () => {
+    // Given I visit the onto-toastr page
+    ToastrSteps.visit();
+
+    // When I raise three error toasts
+    ToastrSteps.clickErrorToastButton();
+    ToastrSteps.clickErrorToastButton();
+    ToastrSteps.clickErrorToastButton();
+
+    // Then I expect one error group with a badge counting three toasts
+    ToastrSteps.getToastGroupBadgeCount('error').should('have.text', '3');
+
+    // When I expand the group
+    ToastrSteps.expandToastGroup('error');
+
+    // Then I expect to see the three toasts
+    ToastrSteps.getToastGroupToasts('error').should('have.length', 3);
+    ToastrSteps.getToastGroupBadge('error').should('not.exist');
   });
 
   it('should render markup correctly', () => {
