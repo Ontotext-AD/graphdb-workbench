@@ -1,4 +1,3 @@
-import 'angular-toastr/dist/angular-toastr.min.css';
 import './css/lib/animate/animate.css';
 
 import 'jquery';

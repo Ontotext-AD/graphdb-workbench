@@ -9,7 +9,6 @@ import 'ng-file-upload/dist/ng-file-upload.min';
 import 'ng-file-upload/dist/ng-file-upload-shim.min';
 
 angular.module('graphdb.framework.settings', [
-    'toastr',
     'ui.bootstrap',
     'graphdb.framework.rest.license.service',
     'graphdb.framework.settings.controllers',

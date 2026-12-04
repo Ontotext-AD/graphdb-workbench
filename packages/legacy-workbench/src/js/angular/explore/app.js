@@ -9,7 +9,6 @@ import 'angular/core/directives/yasgui-component/yasgui-component.directive';
 
 const modules = [
     'ngRoute',
-    'toastr',
     'xeditable',
     'graphdb.framework.explore.services',
     'graphdb.framework.explore.controllers',

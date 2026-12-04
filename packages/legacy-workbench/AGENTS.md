@@ -27,7 +27,7 @@ The **legacy AngularJS 1.3 micro-frontend** that still renders most GraphDB Work
 
 - **`vendor.js`** — third-party globals (jQuery, AngularJS, bootstrap); loads first.
 - **`main.js`** — pure LESS/CSS imports.
-- **`app.js`** — real entry: registers the root `graphdb.workbench` module, configures `$routeProvider` from `PluginRegistry.get('route')`, `$translateProvider`, interceptors, toastr, menu, and the single-spa lifecycles.
+- **`app.js`** — real entry: registers the root `graphdb.workbench` module, configures `$routeProvider` from `PluginRegistry.get('route')`, `$translateProvider`, interceptors, menu, and the single-spa lifecycles.
 - **`single-spa-angularjs.js`** — mount/unmount adapter; drives digests off shared events.
 - **`js/angular/<module>/`** — the bulk of the app. Module areas include `security`, `repositories`, `sparql-editor`, `explore`, `graphexplore`, `import`, `clustermanagement`, `externalsync`, `graphql`, `ttyg`, `similarity`, `namespaces`, `rest` (all `*.rest.service.js`), `core` (shared services/directives/filters), and ~20 more.
 - `pages/` (route HTML), `templates/` (shared partials), `less/`, `css/`, `i18n/`, `img/`, `font/`, `res/`.
@@ -51,7 +51,7 @@ A **typical module folder** contains: `plugin.js` (route + menu registration), `
 - **Cleanup:** unsubscribe, clear intervals and drop references in `$scope.$on('$destroy', …)`.
 - **Bridge services:** resolve `service(X)` once at the top with the other dependencies, not inside functions.
 - **Navigation to another view:** `navigate()` from `@ontotext/workbench-api`, which keeps the context path.
-- **Shared TS bridge:** talk to the modern layer through `@ontotext/workbench-api` (`ServiceProvider`, `service()`, `AuthenticationService`, `SecurityContextService`, `LanguageContextService`, `EventService`, `OntoToastrService`, …) — used in ~53 files. Prefer these over reimplementing.
+- **Shared TS bridge:** talk to the modern layer through `@ontotext/workbench-api` (`ServiceProvider`, `service()`, `AuthenticationService`, `SecurityContextService`, `LanguageContextService`, `EventService`, `notify`, …) — used in ~53 files. Prefer these over reimplementing.
 - **Web components:** `ontotext-graphql-playground-component` is registered via `defineCustomElements()` and used through `ng-custom-element`. `ontotext-yasgui-web-component` is registered in the `root-config` bootstrap.
 - **Templates in new/changed code:** bind to flags the controller computes (`hasReadAccess`, `isEditable`), not to
   inline condition chains — same rule as [components](../../docs/conventions/components.md#templates).

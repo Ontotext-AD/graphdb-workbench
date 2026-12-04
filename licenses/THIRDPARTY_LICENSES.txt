@@ -6,7 +6,6 @@ angular-cookies.min.js	MIT	https://docs.angularjs.org/api/ngCookies
 angular-local-storage	MIT	https://github.com/grevory/angular-local-storage
 angular-pageslide-directive.js	MIT	https://github.com/dpiccone/ng-pageslide
 angular-sanitize	MIT	https://docs.angularjs.org/api/ngSanitize
-angular-toastr	MIT	https://github.com/Foxandxss/angular-toastr#readme
 angular-ui-bootstrap	MIT	http://angular-ui.github.io/bootstrap/
 angular-ui-scroll	MIT	https://github.com/angular-ui/ui-scroll.git
 angular-xeditable	MIT	https://vitalets.github.io/angular-xeditable/
