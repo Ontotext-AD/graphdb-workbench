@@ -2,6 +2,7 @@ import 'angular/core/services';
 import 'angular/core/services/jwt-auth.service';
 import 'angular/core/services/repositories.service';
 import 'angular/rest/rdf4j.repositories.rest.service';
+import {notify, Notification, NamespacesCodes} from '@ontotext/workbench-api';
 
 const modules = [
     'ui.bootstrap',
@@ -9,7 +10,6 @@ const modules = [
     'graphdb.framework.core.services.jwtauth',
     'graphdb.framework.rest.repositories.service',
     'graphdb.framework.rest.rdf4j.repositories.service',
-    'toastr',
 ];
 
 const namespaces = angular.module('graphdb.framework.namespaces.controllers', modules);
@@ -30,8 +30,8 @@ function validatePrefix(prefix) {
     return prefix === '' || prefix.match(pnPrefixRe);
 }
 
-namespaces.controller('NamespacesCtrl', ['$scope', '$http', '$repositories', 'toastr', '$uibModal', 'ModalService', 'RepositoriesRestService', 'RDF4JRepositoriesRestService', '$translate',
-    function($scope, $http, $repositories, toastr, $uibModal, ModalService, RepositoriesRestService, RDF4JRepositoriesRestService, $translate) {
+namespaces.controller('NamespacesCtrl', ['$scope', '$http', '$repositories', '$uibModal', 'ModalService', 'RepositoriesRestService', 'RDF4JRepositoriesRestService', '$translate',
+    function($scope, $http, $repositories, $uibModal, ModalService, RepositoriesRestService, RDF4JRepositoriesRestService, $translate) {
         $scope.namespaces = [];
         $scope.namespace = {};
         $scope.loader = false;
@@ -78,8 +78,11 @@ namespaces.controller('NamespacesCtrl', ['$scope', '$http', '$repositories', 'to
                         $scope.loader = false;
                     } // else let the loaderPostRepeatDirective do it
                 }).error(function(data) {
-                    const msg = getError(data);
-                    toastr.error(msg);
+                    notify(
+                        Notification.error(NamespacesCodes.LOAD_FAILED)
+                            .withParameters({repositoryId: $repositories.getActiveRepository()})
+                            .withDetails({error: getError(data)}),
+                    );
                     $scope.loader = false;
                 });
         };
@@ -135,11 +138,10 @@ namespaces.controller('NamespacesCtrl', ['$scope', '$http', '$repositories', 'to
             return RDF4JRepositoriesRestService.updateNamespacePrefix($repositories.getActiveRepository(), namespace, prefix)
                 .then(function() {
                     $scope.getNamespaces();
-                    toastr.success($translate.instant('namespace.saved'));
+                    notify(Notification.success(NamespacesCodes.SAVED));
                     $scope.loader = false;
                 }).catch(function(data) {
-                    const msg = getError(data);
-                    toastr.error(msg, $translate.instant('common.error'));
+                    notify(Notification.error(NamespacesCodes.SAVE_FAILED).withDetails({error: getError(data)}));
                     $scope.loader = false;
                     // Reject the promise so that the caller can handle the error as well. Some callers don't care about
                     // the error and just want to know if the operation was successful or not. But there are also callers
@@ -156,8 +158,11 @@ namespaces.controller('NamespacesCtrl', ['$scope', '$http', '$repositories', 'to
                     $scope.getNamespaces();
                     $scope.loader = false;
                 }).error(function(data) {
-                    const msg = getError(data);
-                    toastr.error(msg, $translate.instant('common.error'));
+                    notify(
+                        Notification.error(NamespacesCodes.PREFIX_CHANGE_FAILED)
+                            .withParameters({oldPrefix, newPrefix})
+                            .withDetails({error: getError(data)}),
+                    );
                     $scope.loader = false;
                 });
         };
@@ -356,14 +361,17 @@ namespaces.controller('NamespacesCtrl', ['$scope', '$http', '$repositories', 'to
                         $scope.loader = false;
                         $scope.displayedNamespaces = [];
                         if (namespaces === undefined) {
-                            toastr.success($translate.instant('namespace.prefix.deleted.successfully', {prefix: prefix}), '');
+                            notify(Notification.success(NamespacesCodes.DELETED).withParameters({prefix}));
                         } else {
-                            toastr.success($translate.instant('namespace.selected.namespaces.deleted.successfully'), '');
+                            notify(Notification.success(NamespacesCodes.DELETED_MANY));
                         }
                     }
                 }).error(function(data) {
-                const msg = getError(data);
-                toastr.error(msg, $translate.instant('common.error'));
+                notify(
+                    Notification.error(NamespacesCodes.DELETE_FAILED)
+                        .withParameters({prefix})
+                        .withDetails({error: getError(data)}),
+                );
                 $scope.loader = false;
             });
         };
@@ -385,12 +393,12 @@ namespaces.controller('NamespacesCtrl', ['$scope', '$http', '$repositories', 'to
 
         const validatePrefixAndNamespace = (prefix, namespace) => {
             if (!validatePrefix(prefix)) {
-                toastr.error($translate.instant('namespace.invalid.prefix', {prefix: prefix}, $translate.instant('common.error')));
+                notify(Notification.error(NamespacesCodes.PREFIX_INVALID).withParameters({prefix}));
                 return false;
             }
 
             if (angular.isUndefined(namespace) || namespace === '') {
-                toastr.error($translate.instant('namespace.warning.provide.namespace'), $translate.instant('common.error'));
+                notify(Notification.error(NamespacesCodes.NAMESPACE_MISSING));
                 return false;
             }
 
