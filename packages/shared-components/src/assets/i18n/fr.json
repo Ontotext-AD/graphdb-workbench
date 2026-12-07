@@ -198,12 +198,6 @@
     "tooltips": {
       "close_search_area": "Fermer la recherche",
       "clear": "Clair"
-    },
-    "toasts": {
-      "use_view_resource": "<b>Rechercher des ressources RDF</b></br>Utilisez <b>Voir la ressource</b> sur cette page",
-      "autocomplete_is_off": "L'autocomplétion est désactivée<br>Aller à Configuration -> Autocomplétion",
-      "empty_input": "S'il vous plaît remplir le champ de saisie!",
-      "invalid_uri": "IRI non valide"
     }
   },
   "guides": {
@@ -234,6 +228,11 @@
     "fallback": "Notification sans texte. Sujet : {{topic}}, code : {{code}}.",
     "autocomplete": {
       "off": "L'autocomplétion est désactivée. Aller à Configuration -> Autocomplétion"
+    },
+    "resource-search": {
+      "input-empty": "S'il vous plaît remplir le champ de saisie!",
+      "uri-invalid": "IRI non valide",
+      "use-view-resource": "Utilisez <b>Voir la ressource</b> sur cette page"
     }
   }
 }

@@ -9,12 +9,13 @@ import {
   GraphExploreLink,
   GraphExploreService,
   GraphNavigatorContextService,
+  GraphNavigatorCodes,
   GraphNavigatorService,
   GraphNavigatorSettings,
   GraphNavigatorSettingsError,
   GraphNavigatorSettingsUploadError,
   LanguageContextService,
-  OntoToastrService,
+  NotificationType,
   Repository,
   RepositoryContextService,
   RepositoryList,
@@ -31,6 +32,7 @@ import {
   GraphwiseReactodiaFacadeComponent
 } from '../../components/graphwise-reactodia-facade/graphwise-reactodia-facade.component';
 import {GraphNavigatorSettingsComponent} from './graph-navigator-settings/graph-navigator-settings.component';
+import {NotificationProviderService} from '../../services/notification/notification-provider.service';
 
 jest.mock('graphwise-reactodia/loader', () => ({
   defineCustomElements: jest.fn()
@@ -239,7 +241,7 @@ describe('GraphNavigatorPageComponent', () => {
 
     it('should not render the diagram and should notify when the settings cannot be loaded', async () => {
       // GIVEN: loading the settings fails.
-      const toastrErrorSpy = jest.spyOn(ServiceProvider.get(OntoToastrService), 'error');
+      const notifySpy = jest.spyOn(NotificationProviderService.prototype, 'notify');
       getSettingsSpy.mockRejectedValue(new Error('Server error'));
 
       // WHEN: a repository is selected.
@@ -249,14 +251,19 @@ describe('GraphNavigatorPageComponent', () => {
 
       // THEN: the diagram is not rendered and the failure is reported.
       expect(getFacade()).toBeNull();
-      expect(toastrErrorSpy).toHaveBeenCalled();
+      expect(notifySpy).toHaveBeenCalledWith(expect.objectContaining({
+        code: GraphNavigatorCodes.SETTINGS_LOAD_FAILED,
+        type: NotificationType.ERROR,
+        parameters: {repositoryId: REPOSITORY_A.id},
+        details: {error: 'Server error'}
+      }));
     });
 
     it('should upload a settings file and apply the settings the backend returns', async () => {
       // GIVEN: the page shows the settings of the selected repository.
       const uploadSpy = jest.spyOn(ServiceProvider.get(GraphNavigatorService), 'uploadSettings')
         .mockResolvedValue(SETTINGS_B);
-      const toastrSuccessSpy = jest.spyOn(ServiceProvider.get(OntoToastrService), 'success');
+      const notifySpy = jest.spyOn(NotificationProviderService.prototype, 'notify');
       fixture.detectChanges();
       await selectRepository(REPOSITORY_A);
       await settle();
@@ -268,7 +275,10 @@ describe('GraphNavigatorPageComponent', () => {
 
       // THEN: the file is uploaded for the repository and the diagram uses the new settings.
       expect(uploadSpy).toHaveBeenCalledWith(REPOSITORY_A.id, file);
-      expect(toastrSuccessSpy).toHaveBeenCalled();
+      expect(notifySpy).toHaveBeenCalledWith(expect.objectContaining({
+        code: GraphNavigatorCodes.SETTINGS_UPLOADED,
+        type: NotificationType.SUCCESS
+      }));
       const facade = getFacade().componentInstance as GraphwiseReactodiaFacadeComponent;
       expect(facade.providerSettings()).toEqual(SETTINGS_B.getProviderSettings());
     });
@@ -277,7 +287,7 @@ describe('GraphNavigatorPageComponent', () => {
       // GIVEN: the backend rejects the file with a validation message.
       jest.spyOn(ServiceProvider.get(GraphNavigatorService), 'uploadSettings')
         .mockRejectedValue(new Error('Invalid settings file'));
-      const toastrErrorSpy = jest.spyOn(ServiceProvider.get(OntoToastrService), 'error');
+      const notifySpy = jest.spyOn(NotificationProviderService.prototype, 'notify');
       fixture.detectChanges();
       await selectRepository(REPOSITORY_A);
       await settle();
@@ -287,7 +297,12 @@ describe('GraphNavigatorPageComponent', () => {
       await settle();
 
       // THEN: the failure is reported and the diagram keeps the settings it had.
-      expect(toastrErrorSpy).toHaveBeenCalled();
+      expect(notifySpy).toHaveBeenCalledWith(expect.objectContaining({
+        code: GraphNavigatorCodes.SETTINGS_UPLOAD_FAILED,
+        type: NotificationType.ERROR,
+        parameters: {repositoryId: REPOSITORY_A.id},
+        details: {error: 'Invalid settings file'}
+      }));
       const facade = getFacade().componentInstance as GraphwiseReactodiaFacadeComponent;
       expect(facade.providerSettings()).toEqual(SETTINGS_A.getProviderSettings());
     });
