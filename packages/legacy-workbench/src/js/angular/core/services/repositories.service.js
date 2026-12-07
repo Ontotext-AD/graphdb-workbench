@@ -38,9 +38,9 @@ const modules = [
 const repositories = angular.module('graphdb.framework.core.services.repositories', modules);
 
 repositories.service('$repositories', ['toastr', '$rootScope', '$timeout', '$location', 'productInfo', '$jwtAuth',
-    'RepositoriesRestService', 'LocationsRestService', 'LicenseRestService', '$translate', '$q', 'EventEmitterService', 'RDF4JRepositoriesRestService',
+    'RepositoriesRestService', 'LicenseRestService', '$translate', '$q', 'EventEmitterService', 'RDF4JRepositoriesRestService',
     function(toastr, $rootScope, $timeout, $location, productInfo, $jwtAuth,
-        RepositoriesRestService, LocationsRestService, LicenseRestService, $translate, $q, eventEmitterService, RDF4JRepositoriesRestService) {
+        RepositoriesRestService, LicenseRestService, $translate, $q, eventEmitterService, RDF4JRepositoriesRestService) {
         this.location = {uri: '', label: 'Local', local: true};
         this.locationError = '';
         this.loading = true;
@@ -421,22 +421,40 @@ repositories.service('$repositories', ['toastr', '$rootScope', '$timeout', '$loc
             return this.hasActiveLocation() ? this.location.defaultRepository : '';
         };
 
-        this.setDefaultRepository = function(repo) {
-            if (!this.hasActiveLocation()) {
+        /**
+         * Makes a repository the default one of the active location. Shows an error when there is no active location.
+         *
+         * @param {string} repositoryId The repository ID.
+         */
+        this.setDefaultRepository = function(repositoryId) {
+            changeDefaultRepository(function() {
+                return repositoryLocationService.setDefaultRepository(repositoryId);
+            }, repositoryId);
+        };
+
+        /**
+         * Removes the default repository of the active location. Shows an error when there is no active location.
+         */
+        this.removeDefaultRepository = function() {
+            changeDefaultRepository(function() {
+                return repositoryLocationService.removeDefaultRepository();
+            }, '');
+        };
+
+        function changeDefaultRepository(sendRequest, defaultRepository) {
+            if (!that.hasActiveLocation()) {
                 toastr.error($translate.instant('repositories.service.no.active.location'), $translate.instant('common.error'));
                 return;
             }
-            const that = this;
-            LocationsRestService.setDefaultRepository(repo)
-                .success(function() {
-                    // XXX maybe we should reload the active location but oh well
-                    that.location.defaultRepository = repo;
+            $q.when(sendRequest())
+                .then(function() {
+                    that.location.defaultRepository = defaultRepository;
                 })
-                .error(function(data) {
-                    const msg = getError(data);
+                .catch(function(error) {
+                    const msg = getError(error.data, error.status);
                     toastr.error(msg, $translate.instant('common.error'));
                 });
-        };
+        }
 
         this.deleteLocation = function(uri) {
             return $q.when(repositoryLocationService.detachRepositoryLocation(uri))

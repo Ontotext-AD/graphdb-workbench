@@ -1,6 +1,7 @@
 import {HttpService} from '../../http/http.service';
 import {RepositoryLocationResponse} from './response/repository-location-response';
 import {RepositoryLocationRequest} from './request/repository-location-request';
+import {DefaultRepositoryRequest} from './request/default-repository-request';
 
 const LOCATIONS_ENDPOINT = 'rest/locations';
 
@@ -59,5 +60,16 @@ export class RepositoryLocationRestService extends HttpService {
    */
   detachRepositoryLocation(uri: string, signal?: AbortSignal): Promise<void> {
     return this.delete<void>(LOCATIONS_ENDPOINT, {params: {uri}, signal});
+  }
+
+  /**
+   * Sets or removes the default repository of the active location.
+   *
+   * @param request - The default repository; a request without one removes the default repository.
+   * @param signal - (Optional) Aborts the request.
+   * @returns A promise resolving when the default repository is changed.
+   */
+  setDefaultRepository(request: DefaultRepositoryRequest, signal?: AbortSignal): Promise<void> {
+    return this.post<void>(`${LOCATIONS_ENDPOINT}/active/default-repository`, {body: request, signal});
   }
 }

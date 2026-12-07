@@ -4,27 +4,14 @@ angular
 
 LocationsRestService.$inject = ['$http'];
 
-const LOCATIONS_ENDPOINT = 'rest/locations';
-const ACTIVE_LOCATION_ENDPOINT = `${LOCATIONS_ENDPOINT}/active`;
 const RPC_ADDRESS_ENDPOINT = 'rest/info/rpc-address';
 const EXTERNAL_URL_ENDPOINT = 'rest/info/external-url';
 
 function LocationsRestService($http) {
     return {
-        setDefaultRepository,
         getLocationRpcAddress,
         getExternalUrl,
     };
-
-    function setDefaultRepository(repositoryId) {
-        return $http({
-            url: `${ACTIVE_LOCATION_ENDPOINT}/default-repository`,
-            method: 'POST',
-            data: {
-                defaultRepository: repositoryId,
-            },
-        });
-    }
 
     function getLocationRpcAddress(location) {
         return $http.get(`${RPC_ADDRESS_ENDPOINT}`, {

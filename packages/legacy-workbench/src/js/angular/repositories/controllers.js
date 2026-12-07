@@ -298,10 +298,8 @@ function LocationsAndRepositoriesCtrl($scope, $rootScope, $uibModal, toastr, $re
 
     $scope.toggleDefaultRepository = function(repositoryId) {
         if ($scope.getDefaultRepository() === repositoryId) {
-            // unset
-            $repositories.setDefaultRepository(null);
+            $repositories.removeDefaultRepository();
         } else {
-            // set
             $repositories.setDefaultRepository(repositoryId);
         }
     };

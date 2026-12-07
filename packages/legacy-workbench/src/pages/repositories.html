@@ -187,6 +187,7 @@
                                     </td>
                                     <td>
                                         <button class="btn btn-link-only-icons p-0 pin-repository-btn"
+                                                data-test="repository-set-default-btn"
                                                 ng-if="repository.type !== 'system' && location.active && isRepoManager(repository)"
                                                 ng-click="toggleDefaultRepository(repository.id)"
                                                 ng-class="getDefaultRepository() === repository.id && location.active ? 'active' : ''"
@@ -379,6 +380,7 @@
                                         </td>
                                         <td>
                                             <button class="btn btn-link-only-icons p-0 pin-repository-btn"
+                                                    data-test="repository-set-default-btn"
                                                     ng-if="repository.type !== 'system' && location.active && isRepoManager(repository)"
                                                     ng-click="toggleDefaultRepository(repository.id)"
                                                     ng-class="getDefaultRepository() === repository.id && location.active ? 'active' : ''"

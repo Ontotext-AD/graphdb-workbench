@@ -75,4 +75,25 @@ export class RepositoryLocationService implements Service {
   detachRepositoryLocation(uri: string, signal?: AbortSignal): Promise<void> {
     return this.locationRestService.detachRepositoryLocation(uri, signal);
   }
+
+  /**
+   * Makes a repository the default one of the active location. The workbench selects it when no repository is selected.
+   *
+   * @param repositoryId - The repository ID.
+   * @param signal - (Optional) Aborts the request.
+   * @returns A promise resolving when the default repository is set, or rejected with the server error.
+   */
+  setDefaultRepository(repositoryId: string, signal?: AbortSignal): Promise<void> {
+    return this.locationRestService.setDefaultRepository({defaultRepository: repositoryId}, signal);
+  }
+
+  /**
+   * Removes the default repository of the active location, so the workbench selects no repository by itself.
+   *
+   * @param signal - (Optional) Aborts the request.
+   * @returns A promise resolving when the default repository is removed, or rejected with the server error.
+   */
+  removeDefaultRepository(signal?: AbortSignal): Promise<void> {
+    return this.locationRestService.setDefaultRepository({}, signal);
+  }
 }

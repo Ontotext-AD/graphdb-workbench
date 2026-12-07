@@ -153,8 +153,23 @@ export class RepositorySteps extends BaseSteps {
         return RepositorySteps.getRepositoryActions(repositoryId).find('.delete-repository-btn');
     }
 
+    /**
+     * Gets the button that makes the repository the default one.
+     *
+     * @param {string} repositoryId The repository ID.
+     * @return {Cypress.Chainable} The button.
+     */
     static getSetDefaultRepositoryButton(repositoryId) {
-        return RepositorySteps.getRepositoryActions(repositoryId).find('.pin-repository-btn');
+        return RepositorySteps.getRepositoryFromList(repositoryId).getByTestId('repository-set-default-btn');
+    }
+
+    /**
+     * Makes the repository the default one, or stops it being the default when it already is.
+     *
+     * @param {string} repositoryId The repository ID.
+     */
+    static toggleDefaultRepository(repositoryId) {
+        RepositorySteps.getSetDefaultRepositoryButton(repositoryId).click();
     }
 
     static getPageButtons() {
