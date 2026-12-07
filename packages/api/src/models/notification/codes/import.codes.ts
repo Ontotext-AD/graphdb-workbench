@@ -15,6 +15,7 @@ export const ImportCodes = registerNotificationCodes({
   FILE_TOO_LARGE: notificationCode(NotificationTopic.IMPORT, 'file-too-large'),
   BZIP2_NOT_SUPPORTED: notificationCode(NotificationTopic.IMPORT, 'bzip2-not-supported'),
   FILE_UPLOAD_FAILED: notificationCode(NotificationTopic.IMPORT, 'file-upload-failed'),
+  UPLOAD_FAILED: notificationCode(NotificationTopic.IMPORT, 'upload-failed'),
   TEXT_IMPORT_FAILED: notificationCode(NotificationTopic.IMPORT, 'text-import-failed'),
   TEXT_UPDATE_FAILED: notificationCode(NotificationTopic.IMPORT, 'text-update-failed'),
   URL_IMPORT_FAILED: notificationCode(NotificationTopic.IMPORT, 'url-import-failed'),

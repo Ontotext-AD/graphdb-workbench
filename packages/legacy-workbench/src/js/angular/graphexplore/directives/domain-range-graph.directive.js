@@ -2,6 +2,7 @@ import SVG from 'lib/common/svg-export';
 import D3 from 'lib/common/d3-utils';
 import 'angular/utils/local-storage-adapter';
 import * as d3 from 'd3';
+import {notify, Notification, DomainRangeCodes} from '@ontotext/workbench-api';
 
 angular
     .module('graphdb.framework.graphexplore.directives.domainrange', [
@@ -14,9 +15,9 @@ angular
     .constant('NON_COLLAPSED_REFLEXIVE_LINK_LIMIT', 6)
     .directive('domainRangeGraph', domainRangeGraphDirective);
 
-domainRangeGraphDirective.$inject = ['$rootScope', '$window', '$repositories', 'GraphDataRestService', '$location', 'LocalStorageAdapter', 'LSKeys', '$timeout', 'toastr', 'ONTO_RED', 'ONTO_GREEN', 'ONTO_BLUE', 'NON_COLLAPSED_REFLEXIVE_LINK_LIMIT'];
+domainRangeGraphDirective.$inject = ['$rootScope', '$window', '$repositories', 'GraphDataRestService', '$location', 'LocalStorageAdapter', 'LSKeys', '$timeout', 'ONTO_RED', 'ONTO_GREEN', 'ONTO_BLUE', 'NON_COLLAPSED_REFLEXIVE_LINK_LIMIT'];
 
-function domainRangeGraphDirective($rootScope, $window, $repositories, GraphDataRestService, $location, LocalStorageAdapter, LSKeys, $timeout, toastr, ONTO_RED, ONTO_GREEN, ONTO_BLUE, NON_COLLAPSED_REFLEXIVE_LINK_LIMIT) {
+function domainRangeGraphDirective($rootScope, $window, $repositories, GraphDataRestService, $location, LocalStorageAdapter, LSKeys, $timeout, ONTO_RED, ONTO_GREEN, ONTO_BLUE, NON_COLLAPSED_REFLEXIVE_LINK_LIMIT) {
     return {
         restrict: 'AE',
         template: '<div id="domain-range"></div>',
@@ -317,7 +318,9 @@ function domainRangeGraphDirective($rootScope, $window, $repositories, GraphData
                 .success(function (response, status, headers) {
                     scope.domainRangeGraphData = response;
                 }).error(function (response) {
-                toastr.error("Request for " + classNodeLabel + " failed!");
+                notify(Notification.error(DomainRangeCodes.LOAD_FAILED)
+                    .withParameters({name: classNodeLabel})
+                    .withDetails({error: getError(response)}));
             });
         }
 
