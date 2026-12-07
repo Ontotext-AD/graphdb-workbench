@@ -146,6 +146,16 @@ describe('HttpService', () => {
     });
   });
 
+  test('delete should forward the abort signal to fetch', async () => {
+    const url = 'http://localhost:8080';
+    const controller = new AbortController();
+    TestUtil.mockResponse(new ResponseMock(url).setResponse({message: 'Success'}));
+
+    await httpService.delete(url, {signal: controller.signal});
+
+    expect(fetch).toHaveBeenCalledWith(url, expect.objectContaining({signal: controller.signal}));
+  });
+
   test('delete should return a response', async () => {
     const response = { message: 'Deleted' };
     const url = 'http://localhost:8080';

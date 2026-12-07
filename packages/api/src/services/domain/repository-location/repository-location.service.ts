@@ -64,4 +64,15 @@ export class RepositoryLocationService implements Service {
   editRepositoryLocation(location: RepositoryLocation, signal?: AbortSignal): Promise<void> {
     return this.locationRestService.editRepositoryLocation(mapRepositoryLocationModelToRequest(location), signal);
   }
+
+  /**
+   * Removes a repository location. Its repositories stay on the server.
+   *
+   * @param uri - The URL of the location to remove.
+   * @param signal - (Optional) Aborts the request.
+   * @returns A promise resolving when the location is removed, or rejected with the server error.
+   */
+  deleteRepositoryLocation(uri: string, signal?: AbortSignal): Promise<void> {
+    return this.locationRestService.deleteRepositoryLocation(uri, signal);
+  }
 }

@@ -49,4 +49,15 @@ export class RepositoryLocationRestService extends HttpService {
   editRepositoryLocation(location: RepositoryLocationRequest, signal?: AbortSignal): Promise<void> {
     return this.put<void>(LOCATIONS_ENDPOINT, {body: location, signal});
   }
+
+  /**
+   * Removes a repository location.
+   *
+   * @param uri - The URL of the location to remove.
+   * @param signal - (Optional) Aborts the request.
+   * @returns A promise resolving when the location is removed.
+   */
+  deleteRepositoryLocation(uri: string, signal?: AbortSignal): Promise<void> {
+    return this.delete<void>(LOCATIONS_ENDPOINT, {params: {uri}, signal});
+  }
 }
