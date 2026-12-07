@@ -86,8 +86,7 @@ Cypress.Commands.add("form_request", (url, formData) => {
 
 Cypress.Commands.add("hideToastContainer", () => {
     // Hide, not remove: onto-toastr renders its toasts and breaks if they are removed behind its back.
-    // Matches the toasts of both onto-toastr and angular-toastr.
-    cy.get('[data-test="toast-success"], .toast-success')
+    cy.getByTestId('toast-success')
         .then((toasts) => toasts && toasts.hide());
 });
 

@@ -1230,9 +1230,9 @@ function repositorySizeCtrl($scope, $http, RepositoriesRestService) {
     };
 }
 
-uxTestCtrl.$inject = ['$scope', '$repositories', 'toastr', 'ModalService'];
+uxTestCtrl.$inject = ['$scope', '$repositories', 'ModalService'];
 
-function uxTestCtrl($scope, $repositories, toastr, ModalService) {
+function uxTestCtrl($scope, $repositories, ModalService) {
     $scope.colors = [
         {name: 'black', shade: 'dark'},
         {name: 'white', shade: 'light'},
@@ -1299,16 +1299,6 @@ function uxTestCtrl($scope, $repositories, toastr, ModalService) {
             title: 'Confirmation',
             message: 'Confirm action',
         });
-    };
-
-    $scope.demoToast = function(alertType, secondArg = true) {
-        toastr[alertType]('Consectetur adipiscing elit. Sic transit gloria mundi.',
-            secondArg ? 'Lorem ipsum dolor sit amet' : undefined,
-            {timeOut: 300000, extendedTimeOut: 300000});
-    };
-
-    $scope.clearToasts = function() {
-        toastr.clear();
     };
 
     $scope.clearRepo = function() {
