@@ -12,7 +12,7 @@ angular
     .module('graphdb.framework.clustermanagement.directives.cluster-configuration', modules)
     .directive('clusterConfiguration', ClusterConfiguration);
 
-ClusterConfiguration.$inject = ['$jwtAuth', '$uibModal', '$translate', 'toastr', 'ClusterViewContextService'];
+ClusterConfiguration.$inject = ['$jwtAuth', '$uibModal', '$translate', 'ClusterViewContextService'];
 
 const CONFIGURATION_TABS = {
     PROPERTIES: 'properties',
@@ -20,7 +20,7 @@ const CONFIGURATION_TABS = {
     MULTI_REGION: 'multi_region'
 };
 
-function ClusterConfiguration($jwtAuth, $uibModal, $translate, toastr, ClusterViewContextService) {
+function ClusterConfiguration($jwtAuth, $uibModal, $translate, ClusterViewContextService) {
     return {
         restrict: 'E',
         templateUrl: 'js/angular/clustermanagement/templates/cluster-configuration/cluster-configuration.html',

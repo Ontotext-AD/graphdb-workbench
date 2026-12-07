@@ -3,6 +3,8 @@ import {GRAPHQL, READ_REPO, WRITE_REPO} from '../services/constants';
 import {UserType} from 'angular/utils/user-utils';
 import {
     navigate,
+    Notification,
+    notify,
     ThemeMode,
     ThemeService,
     ApplicationSettingsStorageService,
@@ -14,6 +16,7 @@ import {
     LicenseService,
     service,
     User,
+    UsersCodes,
 } from '@ontotext/workbench-api';
 
 angular
@@ -24,7 +27,6 @@ angular
 
 UserSettingsController.$inject = [
     '$scope',
-    'toastr',
     '$window',
     '$timeout',
     '$jwtAuth',
@@ -37,7 +39,7 @@ UserSettingsController.$inject = [
     'TrackingService',
 ];
 
-function UserSettingsController($scope, toastr, $window, $timeout, $jwtAuth, $rootScope, $controller, ModalService, $translate, $q, $uibModal, TrackingService) {
+function UserSettingsController($scope, $window, $timeout, $jwtAuth, $rootScope, $controller, ModalService, $translate, $q, $uibModal, TrackingService) {
     angular.extend(this, $controller('CommonUserCtrl', {$scope: $scope, passwordPlaceholder: 'security.new.password'}));
 
     // =========================
@@ -174,7 +176,7 @@ function UserSettingsController($scope, toastr, $window, $timeout, $jwtAuth, $ro
         });
         securityService.updateAuthenticatedUser(user)
             .then(() => {
-                toastr.success($translate.instant('security.user.updated', {name: $scope.user.username}));
+                notify(Notification.success(UsersCodes.UPDATED).withParameters({username: user.username}));
                 $scope.updateCurrentUserData();
                 applicationSettingsStorageService.setApplicationSettings($scope.workbenchSettings);
                 $scope.initialThemeMode = $scope.workbenchSettings.themeMode;
@@ -186,8 +188,11 @@ function UserSettingsController($scope, toastr, $window, $timeout, $jwtAuth, $ro
                 }
                 goBackToPreviousView();
             }).catch((data) => {
-                const msg = getError(data);
-                toastr.error(msg, $translate.instant('common.error'));
+                notify(
+                    Notification.error(UsersCodes.UPDATE_FAILED)
+                        .withParameters({username: user.username})
+                        .withDetails({error: getError(data)}),
+                );
             })
             .finally(() => {
                 $scope.loader = false;

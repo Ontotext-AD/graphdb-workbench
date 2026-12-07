@@ -12,13 +12,16 @@ import {
     LanguageContextService,
     mapAuthSettingsResponseToModel,
     mapGrantedAuthoritiesResponseToModel,
-    OntoToastrService,
+    Notification,
+    notify,
     RepositoryAuthorityService,
     RepositoryType,
+    SecurityCodes,
     SecurityContextService,
     SecurityService as SecurityServiceAPI,
     service,
     User,
+    UsersCodes,
     UsersService,
     UriUtil,
 } from '@ontotext/workbench-api';
@@ -29,18 +32,16 @@ const modules = [
     'ui.bootstrap',
     'graphdb.framework.core.services.jwtauth',
     'graphdb.framework.core.services.security-service',
-    'toastr',
     'ngTagsInput',
 ];
 
 const securityModule = angular.module('graphdb.framework.security.controllers', modules);
 
-securityModule.controller('UsersCtrl', ['$scope', '$uibModal', 'toastr', '$window', '$jwtAuth', '$timeout', 'ModalService', 'SecurityService', '$translate', 'productInfo',
-    function($scope, $uibModal, toastr, $window, $jwtAuth, $timeout, ModalService, SecurityService, $translate, productInfo) {
+securityModule.controller('UsersCtrl', ['$scope', '$uibModal', '$window', '$jwtAuth', '$timeout', 'ModalService', 'SecurityService', '$translate', 'productInfo',
+    function($scope, $uibModal, $window, $jwtAuth, $timeout, ModalService, SecurityService, $translate, productInfo) {
         const authorizationService = service(AuthorizationService);
         const authenticationService = service(AuthenticationService);
         const securityServiceAPI = service(SecurityServiceAPI);
-        const toastrService = service(OntoToastrService);
         const usersService = service(UsersService);
         const repositoryAuthorityService = service(RepositoryAuthorityService);
         const securityContextService = service(SecurityContextService);
@@ -149,8 +150,7 @@ securityModule.controller('UsersCtrl', ['$scope', '$uibModal', 'toastr', '$windo
                     $scope.usersData = data.map(createUserViewModel);
                     $scope.loader = false;
                 }).catch(function(data) {
-                    const msg = getError(data);
-                    toastr.error(msg, $translate.instant('common.error'));
+                    notify(Notification.error(UsersCodes.LIST_LOAD_FAILED).withDetails({error: getError(data)}));
                     $scope.loader = false;
                 });
         };
@@ -202,24 +202,23 @@ securityModule.controller('UsersCtrl', ['$scope', '$uibModal', 'toastr', '$windo
                     })
                     .then((updatedFreeAccessAuthSettings) => setFreeAccess(updateFreeAccess || !$jwtAuth.isFreeAccessEnabled(), updatedFreeAccessAuthSettings))
                     .then(() => {
-                        const translateKey = updateFreeAccess ? 'jwt.auth.free.access.updated.msg' : 'jwt.auth.free.access.status';
-                        toastrService.success($translate.instant(translateKey, {status: $translate.instant('enabled.status')}));
+                        notify(Notification.success(updateFreeAccess ? SecurityCodes.FREE_ACCESS_UPDATED : SecurityCodes.FREE_ACCESS_ENABLED));
                     })
                     .catch((err) => {
                         if (err === 'cancel') {
                             // Check if modal was dismissed by user
                             return;
                         }
-                        toastrService.error(err.data ?? err, $translate.instant('common.error'));
+                        notify(Notification.error(SecurityCodes.FREE_ACCESS_UPDATE_FAILED).withDetails({error: getError(err)}));
                     });
             } else {
                 // disable
                 setFreeAccess(!authorizationService.hasFreeAccess())
                     .then(() => {
-                        toastrService.success($translate.instant('jwt.auth.free.access.status', {status: ($translate.instant('disabled.status'))}));
+                        notify(Notification.success(SecurityCodes.FREE_ACCESS_DISABLED));
                     })
                     .catch((err) => {
-                        toastrService.error(err.data, $translate.instant('common.error'));
+                        notify(Notification.error(SecurityCodes.FREE_ACCESS_UPDATE_FAILED).withDetails({error: getError(err)}));
                     });
             }
         };
@@ -304,8 +303,11 @@ securityModule.controller('UsersCtrl', ['$scope', '$uibModal', 'toastr', '$windo
                 usersService.deleteUser(user.username)
                     .then(() => $scope.getUsers())
                     .catch((data) => {
-                        const msg = getError(data);
-                        toastr.error(msg, $translate.instant('common.error'));
+                        notify(
+                            Notification.error(UsersCodes.DELETE_FAILED)
+                                .withParameters({username: user.username})
+                                .withDetails({error: getError(data)}),
+                        );
                         $scope.loader = false;
                     });
             });
@@ -373,8 +375,8 @@ securityModule.controller('DefaultAuthoritiesCtrl', ['$scope', '$http', '$uibMod
         };
     }]);
 
-securityModule.controller('CommonUserCtrl', ['$rootScope', '$scope', '$http', 'toastr', '$window', '$timeout', '$location', '$jwtAuth', '$translate', 'passwordPlaceholder',
-    function($rootScope, $scope, $http, toastr, $window, $timeout, $location, $jwtAuth, $translate, passwordPlaceholder) {
+securityModule.controller('CommonUserCtrl', ['$rootScope', '$scope', '$http', '$window', '$timeout', '$location', '$jwtAuth', '$translate', 'passwordPlaceholder',
+    function($rootScope, $scope, $http, $window, $timeout, $location, $jwtAuth, $translate, passwordPlaceholder) {
         const authorizationService = service(AuthorizationService);
         const repositoryAuthorityService = service(RepositoryAuthorityService);
         const securityContextService = service(SecurityContextService);
@@ -713,8 +715,8 @@ securityModule.controller('CommonUserCtrl', ['$rootScope', '$scope', '$http', 't
         };
     }]);
 
-securityModule.controller('AddUserCtrl', ['$scope', '$http', 'toastr', '$window', '$timeout', '$location', '$jwtAuth', '$controller', 'SecurityService', 'ModalService', '$translate',
-    function($scope, $http, toastr, $window, $timeout, $location, $jwtAuth, $controller, SecurityService, ModalService, $translate) {
+securityModule.controller('AddUserCtrl', ['$scope', '$http', '$window', '$timeout', '$location', '$jwtAuth', '$controller', 'SecurityService', 'ModalService', '$translate',
+    function($scope, $http, $window, $timeout, $location, $jwtAuth, $controller, SecurityService, ModalService, $translate) {
         // eslint-disable-next-line no-invalid-this
         angular.extend(this, $controller('CommonUserCtrl', {$scope: $scope, passwordPlaceholder: 'security.password.placeholder'}));
         const usersService = service(UsersService);
@@ -784,7 +786,7 @@ securityModule.controller('AddUserCtrl', ['$scope', '$http', 'toastr', '$window'
             });
             usersService.createUser(user)
                 .then(() => {
-                    toastr.success($translate.instant('security.user.created', {name: $scope.user.username}));
+                    notify(Notification.success(UsersCodes.CREATED).withParameters({username: user.username}));
                     const timer = $timeout(function() {
                         $scope.loader = false;
                         $location.path('users');
@@ -795,7 +797,11 @@ securityModule.controller('AddUserCtrl', ['$scope', '$http', 'toastr', '$window'
                 })
                 .catch(async (data) => {
                     $scope.loader = false;
-                    toastr.error(getError(data), $translate.instant('common.error'));
+                    notify(
+                        Notification.error(UsersCodes.CREATE_FAILED)
+                            .withParameters({username: user.username})
+                            .withDetails({error: getError(data)}),
+                    );
                 });
         };
 
@@ -839,8 +845,8 @@ securityModule.controller('AddUserCtrl', ['$scope', '$http', 'toastr', '$window'
         };
     }]);
 
-securityModule.controller('EditUserCtrl', ['$scope', '$http', 'toastr', '$window', '$routeParams', '$timeout', '$location', '$jwtAuth', '$controller', 'SecurityService', 'ModalService', '$translate',
-    function($scope, $http, toastr, $window, $routeParams, $timeout, $location, $jwtAuth, $controller, SecurityService, ModalService, $translate) {
+securityModule.controller('EditUserCtrl', ['$scope', '$http', '$window', '$routeParams', '$timeout', '$location', '$jwtAuth', '$controller', 'SecurityService', 'ModalService', '$translate',
+    function($scope, $http, $window, $routeParams, $timeout, $location, $jwtAuth, $controller, SecurityService, ModalService, $translate) {
         // eslint-disable-next-line no-invalid-this
         angular.extend(this, $controller('CommonUserCtrl', {$scope: $scope, passwordPlaceholder: 'security.new.password'}));
         const usersService = service(UsersService);
@@ -895,8 +901,11 @@ securityModule.controller('EditUserCtrl', ['$scope', '$http', 'toastr', '$window
                 $scope.user.canRemoveExtendedPermissions = isExtended && data.hasExternalLogin;
                 $scope.allowRoleExtension = isExtended ?? false;
             }).catch(function(data) {
-                const msg = getError(data);
-                toastr.error(msg, $translate.instant('common.error'));
+                notify(
+                    Notification.error(UsersCodes.LOAD_FAILED)
+                        .withParameters({username: $scope.params.userId})
+                        .withDetails({error: getError(data)}),
+                );
             });
         };
 
@@ -935,7 +944,7 @@ securityModule.controller('EditUserCtrl', ['$scope', '$http', 'toastr', '$window
                 authorities: new AuthorityList($scope.user.grantedAuthorities),
             });
             usersService.updateUser(user).then(() => {
-                toastr.success($translate.instant('security.user.updated', {name: $scope.user.username}));
+                notify(Notification.success(UsersCodes.UPDATED).withParameters({username: user.username}));
                 const timer = $timeout(function() {
                     $scope.loader = false;
                     $location.path('users');
@@ -951,9 +960,12 @@ securityModule.controller('EditUserCtrl', ['$scope', '$http', 'toastr', '$window
                     principal.setAppSettings(new AppSettings($scope.user.appSettings));
                 }
             }).catch((data) => {
-                const msg = getError(data);
                 $scope.loader = false;
-                toastr.error(msg, $translate.instant('common.error'));
+                notify(
+                    Notification.error(UsersCodes.UPDATE_FAILED)
+                        .withParameters({username: user.username})
+                        .withDetails({error: getError(data)}),
+                );
             });
         };
 
@@ -962,8 +974,8 @@ securityModule.controller('EditUserCtrl', ['$scope', '$http', 'toastr', '$window
         };
     }]);
 
-securityModule.controller('RolesMappingController', ['$scope', 'toastr', 'SecurityService', '$translate',
-    function($scope, toastr, SecurityService, $translate) {
+securityModule.controller('RolesMappingController', ['$scope', 'SecurityService', '$translate',
+    function($scope, SecurityService, $translate) {
         $scope.debugMapping = function(role, mapping) {
             const method = mapping.split(':');
             SecurityService.getRolesMapping({
@@ -989,9 +1001,8 @@ securityModule.controller('RolesMappingController', ['$scope', 'toastr', 'Securi
                     }));
                 })
                 .error(function(data) {
-                    const msg = getError(data);
                     $scope.loader = false;
-                    toastr.error(msg, $translate.instant('common.error'));
+                    notify(Notification.error(UsersCodes.ROLES_LOAD_FAILED).withDetails({error: getError(data)}));
                 });
         };
 

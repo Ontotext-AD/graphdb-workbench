@@ -469,6 +469,51 @@
       "settings-export-failed": "Impossible d'exporter les paramètres",
       "graph-load-failed": "Échec de la construction du graphe à partir de la requête CONSTRUCT."
     },
+    "cluster": {
+      "created": "Cluster créé avec succès",
+      "create-failed": "Impossible de créer le cluster.",
+      "updated": "Cluster mis à jour avec succès",
+      "update-failed": "La mise à jour du cluster a échoué",
+      "deleted": "Cluster supprimé avec succès",
+      "deleted-partially": "Tous les nœuds n'ont pas été supprimés: {{failedNodes}}",
+      "delete-failed": "Impossible de supprimer le cluster",
+      "form-invalid": "Les données du formulaire ne sont pas valides",
+      "config-load-failed": "Impossible de charger la configuration du cluster.",
+      "tag-added": "Ajouté avec succès à la balise d'identification principale du cluster : {{tag}}",
+      "tag-add-failed": "Erreur lors de la création de la balise",
+      "tag-deleted": "La balise d'identification principale '{{tag}}' a été supprimée du cluster",
+      "tag-delete-failed": "Erreur lors de la suppression de la balise",
+      "secondary-mode-enabled": "Mode secondaire activé avec succès",
+      "secondary-mode-enable-failed": "Erreur lors de l'activation du mode secondaire",
+      "secondary-mode-disabled": "Le mode secondaire est désactivé",
+      "secondary-mode-disable-failed": "Erreur lors de la désactivation du mode secondaire"
+    },
+    "security": {
+      "enabled": "La sécurité a été activée.",
+      "disabled": "La sécurité a été désactivée.",
+      "toggle-failed": "Impossible de modifier le paramètre de sécurité.",
+      "free-access-enabled": "L'accès libre a été activé.",
+      "free-access-disabled": "L'accès libre a été désactivé.",
+      "free-access-updated": "Les paramètres d'accès libre ont été mis à jour.",
+      "free-access-update-failed": "Impossible de mettre à jour l'accès libre."
+    },
+    "users": {
+      "list-load-failed": "Impossible de charger les utilisateurs.",
+      "load-failed": "Impossible de charger l'utilisateur {{username}}.",
+      "created": "L'utilisateur {{username}} a été créé.",
+      "create-failed": "Impossible de créer l'utilisateur {{username}}.",
+      "updated": "L'utilisateur {{username}} a été mis à jour.",
+      "update-failed": "Impossible de mettre à jour l'utilisateur {{username}}.",
+      "delete-failed": "Impossible de supprimer l'utilisateur {{username}}.",
+      "roles-load-failed": "Impossible de charger le mappage des rôles."
+    },
+    "acl": {
+      "rules-load-failed": "Erreur lors du chargement des règles ACL",
+      "rules-updated": "L'ACL a été mise à jour avec succès",
+      "rules-update-failed": "Erreur lors de la mise à jour des règles ACL",
+      "rules-reverted": "L'ACL a été rétablie avec succès",
+      "rules-duplicated": "Chaque règle ACL doit être unique."
+    },
     "saved-queries": {
       "list-load-failed": "Erreur! Impossible de récupérer les requêtes sauvegardées",
       "load-failed": "Impossible de récupérer des données pour la requête sauvegardée : {{name}}",

@@ -5,7 +5,7 @@ import {mapAclRulesResponse} from '../rest/mappers/aclmanagement-mapper';
 import {isEqual} from 'lodash';
 import {mapNamespacesResponse} from '../rest/mappers/namespaces-mapper';
 import {ACL_SCOPE, DEFAULT_CLEAR_GRAPH_CONTEXT_VALUES, DEFAULT_CONTEXT_VALUES, DEFAULT_URI_VALUES} from './model';
-import {RepositoryContextService, service} from '@ontotext/workbench-api';
+import {RepositoryContextService, service, notify, Notification, NamespacesCodes, AclCodes} from '@ontotext/workbench-api';
 
 const modules = [
     'graphdb.framework.rest.plugins.service',
@@ -17,9 +17,9 @@ angular
     .module('graphdb.framework.aclmanagement.controllers', modules)
     .controller('AclManagementCtrl', AclManagementCtrl);
 
-AclManagementCtrl.$inject = ['$scope', '$location', 'toastr', 'AclManagementRestService', '$repositories', '$translate', 'ModalService', 'RDF4JRepositoriesRestService', 'WorkbenchContextService'];
+AclManagementCtrl.$inject = ['$scope', '$location', 'AclManagementRestService', '$repositories', '$translate', 'ModalService', 'RDF4JRepositoriesRestService', 'WorkbenchContextService'];
 
-function AclManagementCtrl($scope, $location, toastr, AclManagementRestService, $repositories, $translate, ModalService, RDF4JRepositoriesRestService, WorkbenchContextService) {
+function AclManagementCtrl($scope, $location, AclManagementRestService, $repositories, $translate, ModalService, RDF4JRepositoriesRestService, WorkbenchContextService) {
     $scope.contextValue = undefined;
 
     //
@@ -277,8 +277,11 @@ function AclManagementCtrl($scope, $location, toastr, AclManagementRestService, 
         updateAcl()
             .then(fetchAcl)
             .catch((data) => {
-                const msg = getError(data);
-                toastr.error(msg, $translate.instant('acl_management.errors.updating_rules'));
+                notify(
+                    Notification.error(AclCodes.RULES_UPDATE_FAILED)
+                        .withParameters({repositoryId: getActiveRepositoryId()})
+                        .withDetails({error: getError(data)}),
+                );
             })
             .finally(() => {
                 $scope.loading = false;
@@ -294,7 +297,7 @@ function AclManagementCtrl($scope, $location, toastr, AclManagementRestService, 
             $translate.instant('acl_management.rulestable.messages.revert_acl_list'),
             () => {
                 loadRules();
-                toastr.success($translate.instant('acl_management.rulestable.messages.rules_reverted'));
+                notify(Notification.success(AclCodes.RULES_REVERTED));
             });
     };
 
@@ -377,8 +380,11 @@ function AclManagementCtrl($scope, $location, toastr, AclManagementRestService, 
             $scope.rulesModelCopy = mapAclRulesResponse(response);
             resetPageState();
         }).catch((data) => {
-            const msg = getError(data);
-            toastr.error(msg, $translate.instant('acl_management.errors.loading_rules'));
+            notify(
+                Notification.error(AclCodes.RULES_LOAD_FAILED)
+                    .withParameters({repositoryId})
+                    .withDetails({error: getError(data)}),
+            );
         });
     };
 
@@ -386,7 +392,7 @@ function AclManagementCtrl($scope, $location, toastr, AclManagementRestService, 
         const repositoryId = getActiveRepositoryId();
         return AclManagementRestService.updateAcl(repositoryId, $scope.rulesModel.toJSON())
             .then(() => {
-                toastr.success($translate.instant('acl_management.rulestable.messages.rules_updated'));
+                notify(Notification.success(AclCodes.RULES_UPDATED));
             });
     };
 
@@ -435,7 +441,7 @@ function AclManagementCtrl($scope, $location, toastr, AclManagementRestService, 
     };
 
     const notifyDuplication = () => {
-        toastr.error($translate.instant('acl_management.errors.duplicated_rules'));
+        notify(Notification.error(AclCodes.RULES_DUPLICATED));
     };
 
     const loadNamespaces = () => {
@@ -449,8 +455,11 @@ function AclManagementCtrl($scope, $location, toastr, AclManagementRestService, 
                 $scope.namespaces = namespacesModel;
             })
             .catch((response) => {
-                const msg = getError(response);
-                toastr.error(msg, $translate.instant('error.getting.namespaces.for.repo'));
+                notify(
+                    Notification.warning(NamespacesCodes.LOAD_FAILED)
+                        .withParameters({repositoryId: $repositories.getActiveRepository()})
+                        .withDetails({error: getError(response)}),
+                );
             });
     };
 

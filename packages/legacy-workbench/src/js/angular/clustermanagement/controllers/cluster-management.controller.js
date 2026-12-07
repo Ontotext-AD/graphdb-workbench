@@ -11,6 +11,9 @@ import {
     AuthorizationService,
     AuthenticationService,
     service,
+    notify,
+    Notification,
+    ClusterCodes,
 } from '@ontotext/workbench-api';
 
 const modules = [
@@ -23,7 +26,6 @@ const modules = [
     'graphdb.framework.clustermanagement.controllers.edit-cluster',
     'graphdb.framework.clustermanagement.controllers.delete-cluster',
     'graphdb.framework.clustermanagement.controllers.edit-cluster-nodes-modal',
-    'toastr',
     'pageslide-directive'
 ];
 
@@ -31,10 +33,10 @@ angular
     .module('graphdb.framework.clustermanagement.controllers.cluster-management', modules)
     .controller('ClusterManagementCtrl', ClusterManagementCtrl);
 
-ClusterManagementCtrl.$inject = ['$scope', '$http', '$q', 'toastr', '$repositories', '$uibModal', '$sce', '$jwtAuth',
+ClusterManagementCtrl.$inject = ['$scope', '$http', '$q', '$repositories', '$uibModal', '$sce', '$jwtAuth',
     '$window', '$interval', 'ModalService', '$timeout', 'ClusterRestService', '$location', '$translate', 'RemoteLocationsService', '$rootScope', 'ClusterViewContextService'];
 
-function ClusterManagementCtrl($scope, $http, $q, toastr, $repositories, $uibModal, $sce, $jwtAuth,
+function ClusterManagementCtrl($scope, $http, $q, $repositories, $uibModal, $sce, $jwtAuth,
                                $window, $interval, ModalService, $timeout, ClusterRestService, $location, $translate, RemoteLocationsService, $rootScope, ClusterViewContextService) {
 
     // =========================
@@ -190,10 +192,10 @@ function ClusterManagementCtrl($scope, $http, $q, toastr, $repositories, $uibMod
         $scope.setLoader(true, $translate.instant('cluster_management.cluster_page.creating_cluster_loader'));
         return ClusterRestService.createCluster(clusterConfiguration)
             .then(() => {
-                toastr.success($translate.instant('cluster_management.cluster_page.notifications.create_success'));
+                notify(Notification.success(ClusterCodes.CREATED));
             })
             .catch((error) => {
-                handleErrors(error.data, error.status);
+                handleErrors(ClusterCodes.CREATE_FAILED, error.data, error.status);
             })
             .finally(() => {
                 $scope.setLoader(false);
@@ -208,14 +210,9 @@ function ClusterManagementCtrl($scope, $http, $q, toastr, $repositories, $uibMod
         const removeNodes = nodes.removeNodes;
         const payload = {addNodes, removeNodes};
         ClusterRestService.replaceNodesInCluster(payload)
-            .then(() => {
-                const successMessage = $translate.instant(
-                    'cluster_management.cluster_page.notifications.update_success');
-                onAddRemoveSuccess(successMessage);
-            })
+            .then(() => onAddRemoveSuccess())
             .catch((error) => {
-                const failMessageTitle = $translate.instant('cluster_management.cluster_page.notifications.update_failed');
-                handleErrors(error.data, error.status, failMessageTitle);
+                handleErrors(ClusterCodes.UPDATE_FAILED, error.data, error.status);
             })
             .finally(() => {
                 $scope.setLoader(false);
@@ -297,22 +294,19 @@ function ClusterManagementCtrl($scope, $http, $q, toastr, $repositories, $uibMod
         $scope.setLoader(true, loaderMessage);
         ClusterRestService.deleteCluster(forceDelete)
             .then((response) => {
-                const allNodesDeleted = Object.values(response.data).every((resultMsg) => resultMsg === DELETED_ON_NODE_MESSAGE);
-                if (allNodesDeleted) {
-                    const successMessage = $translate.instant('cluster_management.delete_cluster_dialog.notifications.success_delete');
-                    toastr.success(successMessage);
+                const failedNodes = Object.keys(response.data)
+                    .filter((node) => response.data[node] !== DELETED_ON_NODE_MESSAGE);
+                if (failedNodes.length) {
+                    notify(Notification.warning(ClusterCodes.DELETED_PARTIALLY)
+                        .withParameters({failedNodes: failedNodes.join(', ')})
+                        .withDetails({error: toNodeErrors(response.data)}));
                 } else {
-                    const successMessage = $translate.instant(
-                        'cluster_management.delete_cluster_dialog.notifications.success_delete_partial');
-                    const failedNodesList = Object.keys(response.data)
-                        .reduce((message, key) => message += `<div>${key} - ${response.data[key]}</div>`, '');
-                    toastr.warning(failedNodesList, successMessage, {allowHtml: true});
+                    notify(Notification.success(ClusterCodes.DELETED));
                 }
                 $scope.getClusterConfiguration();
             })
             .catch((error) => {
-                const failMessage = $translate.instant('cluster_management.delete_cluster_dialog.notifications.fail_delete');
-                handleErrors(error.data, error.status, failMessage);
+                handleErrors(ClusterCodes.DELETE_FAILED, error.data, error.status);
             })
             .finally(() => {
                 $scope.setLoader(false);
@@ -341,21 +335,27 @@ function ClusterManagementCtrl($scope, $http, $q, toastr, $repositories, $uibMod
             });
     };
 
-    const onAddRemoveSuccess = (message) => {
-        toastr.success(message);
+    const onAddRemoveSuccess = () => {
+        notify(Notification.success(ClusterCodes.UPDATED));
         $scope.getClusterConfiguration();
     };
 
-    const handleErrors = (data, status, title) => {
-        let failMessage = data.message || data;
+    const toNodeErrors = (errorsByNode) => {
+        return Object.keys(errorsByNode)
+            .map((node) => `${node} - ${errorsByNode[node]}`)
+            .join('\n');
+    };
 
+    const handleErrors = (code, data, status) => {
+        let error;
         if (status === 400 && Array.isArray(data)) {
-            failMessage = data.reduce((acc, error) => acc += `<div>${error}</div>`, '');
+            error = data.join('\n');
         } else if (status === 412 && !isString(data)) {
-            failMessage = Object.keys(data)
-                .reduce((message, key) => message += `<div>${key} - ${data[key]}</div>`, '');
+            error = toNodeErrors(data);
+        } else {
+            error = getError(data, status);
         }
-        toastr.error(failMessage, title, {allowHtml: true});
+        notify(Notification.error(code).withDetails({error}));
     };
 
     const loadInitialData = () => {

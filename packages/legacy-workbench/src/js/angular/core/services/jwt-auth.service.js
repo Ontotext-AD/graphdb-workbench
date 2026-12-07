@@ -4,13 +4,14 @@ import {
     AuthenticationService,
     AuthenticationStorageService,
     AuthorizationService,
-    OntoToastrService,
+    Notification,
+    notify,
+    SecurityCodes,
     SecurityContextService,
     service,
 } from '@ontotext/workbench-api';
 
 angular.module('graphdb.framework.core.services.jwtauth', [
-    'toastr',
     'graphdb.framework.core.services.security-service',
 ])
     .service('$jwtAuth', ['$http', '$location', '$rootScope', 'SecurityService', '$translate', '$q', '$route',
@@ -18,7 +19,6 @@ angular.module('graphdb.framework.core.services.jwtauth', [
         function($http, $location, $rootScope, SecurityService, $translate, $q, $route) {
             const jwtAuth = this;
 
-            const toastrService = service(OntoToastrService);
             const authorizationService = service(AuthorizationService);
             const authenticationService = service(AuthenticationService);
             const securityContextService = service(SecurityContextService);
@@ -159,13 +159,13 @@ angular.module('graphdb.framework.core.services.jwtauth', [
                 if (enabled !== this.securityEnabled) {
                     return SecurityService.toggleSecurity(enabled)
                         .then(function() {
-                            toastrService.success($translate.instant('jwt.auth.security.status', {status: ($translate.instant(enabled ? 'enabled.status' : 'disabled.status'))}));
+                            notify(Notification.success(enabled ? SecurityCodes.ENABLED : SecurityCodes.DISABLED));
                             authStorageService.clearAuthToken();
                             that.initSecurity();
                             that.securityEnabled = enabled;
                         })
                         .catch(function(err) {
-                            toastrService.error(err.data, $translate.instant('common.error'));
+                            notify(Notification.error(SecurityCodes.TOGGLE_FAILED).withDetails({error: getError(err)}));
                         });
                 }
                 return Promise.resolve();
