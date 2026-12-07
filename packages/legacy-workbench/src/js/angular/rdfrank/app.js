@@ -4,8 +4,7 @@ import 'angular/utils/uri-utils';
 import 'angular/rest/rdfrank.rest.service';
 import 'ng-tags-input/build/ng-tags-input.min';
 import {mapNamespacesResponse} from "../rest/mappers/namespaces-mapper";
-import {decodeHTML} from "../../../app";
-import {service, LicenseContextService} from '@ontotext/workbench-api';
+import {service, LicenseContextService, notify, Notification, NamespacesCodes, RdfRankCodes} from '@ontotext/workbench-api';
 
 const rdfRankApp = angular.module('graphdb.framework.rdfrank', [
     'ngRoute',
@@ -14,8 +13,8 @@ const rdfRankApp = angular.module('graphdb.framework.rdfrank', [
     'graphdb.framework.rest.rdfrank.service'
 ]);
 
-rdfRankApp.controller('RDFRankCtrl', ['$scope', '$rootScope', '$interval', 'toastr', '$repositories', '$timeout', 'ClassInstanceDetailsService', 'UriUtils', 'RDF4JRepositoriesRestService', 'RdfRankRestService', '$translate',
-    function ($scope, $rootScope, $interval, toastr, $repositories, $timeout, ClassInstanceDetailsService, UriUtils, RDF4JRepositoriesRestService, RdfRankRestService, $translate) {
+rdfRankApp.controller('RDFRankCtrl', ['$scope', '$rootScope', '$interval', '$repositories', '$timeout', 'ClassInstanceDetailsService', 'UriUtils', 'RDF4JRepositoriesRestService', 'RdfRankRestService', '$translate',
+    function ($scope, $rootScope, $interval, $repositories, $timeout, ClassInstanceDetailsService, UriUtils, RDF4JRepositoriesRestService, RdfRankRestService, $translate) {
         // =========================
         // Private variables
         // =========================
@@ -39,7 +38,7 @@ rdfRankApp.controller('RDFRankCtrl', ['$scope', '$rootScope', '$interval', 'toas
                 .success(function (data) {
                     $scope.currentRankStatus = data;
                 }).error(function (data) {
-                    toastr.error(getError(data));
+                    notify(Notification.error(RdfRankCodes.STATUS_LOAD_FAILED).withDetails({error: getError(data)}));
                 });
         };
 
@@ -50,8 +49,11 @@ rdfRankApp.controller('RDFRankCtrl', ['$scope', '$rootScope', '$interval', 'toas
                     $scope.namespaces = namespacesModel;
                 })
                 .catch((response) => {
-                    const msg = getError(response);
-                    toastr.error(msg, $translate.instant('error.getting.namespaces.for.repo'));
+                    notify(
+                        Notification.warning(NamespacesCodes.LOAD_FAILED)
+                            .withParameters({repositoryId: $repositories.getActiveRepository()})
+                            .withDetails({error: getError(response)}),
+                    );
                 });
         };
 
@@ -85,7 +87,7 @@ rdfRankApp.controller('RDFRankCtrl', ['$scope', '$rootScope', '$interval', 'toas
                     }
                 })
                 .error(function (data) {
-                    toastr.error(getError(data));
+                    notify(Notification.error(RdfRankCodes.PLUGIN_CHECK_FAILED).withDetails({error: getError(data)}));
                 }).finally(function () {
                 $scope.setLoader(false);
             });
@@ -96,7 +98,7 @@ rdfRankApp.controller('RDFRankCtrl', ['$scope', '$rootScope', '$interval', 'toas
                 .success(function (data) {
                     $scope.filteringEnabled = data;
                 }).error(function (data) {
-                    toastr.error(getError(data));
+                    notify(Notification.error(RdfRankCodes.FILTERING_STATUS_LOAD_FAILED).withDetails({error: getError(data)}));
                 });
         };
 
@@ -106,20 +108,20 @@ rdfRankApp.controller('RDFRankCtrl', ['$scope', '$rootScope', '$interval', 'toas
                     .success(function (data) {
                         return list.elements = data;
                     }).error(function (data) {
-                        toastr.error(getError(data));
+                        notify(Notification.error(RdfRankCodes.FILTERS_LOAD_FAILED).withDetails({error: getError(data)}));
                     });
             });
             RdfRankRestService.includeExplicit()
                 .success(function (data) {
                     $scope.includeExplicit = data;
                 }).error(function (data) {
-                    toastr.error(getError(data));
+                    notify(Notification.error(RdfRankCodes.INCLUDE_EXPLICIT_LOAD_FAILED).withDetails({error: getError(data)}));
                 });
             RdfRankRestService.includeImplicit()
                 .success(function (data) {
                     $scope.includeImplicit = data;
                 }).error(function (data) {
-                    toastr.error(getError(data));
+                    notify(Notification.error(RdfRankCodes.INCLUDE_IMPLICIT_LOAD_FAILED).withDetails({error: getError(data)}));
                 });
         };
 
@@ -157,7 +159,7 @@ rdfRankApp.controller('RDFRankCtrl', ['$scope', '$rootScope', '$interval', 'toas
             RdfRankRestService.compute().success(function () {
                 $scope.currentRankStatus = $scope.rdfStatus.COMPUTING;
             }).error(function (data) {
-                toastr.error(getError(data));
+                notify(Notification.error(RdfRankCodes.COMPUTE_FAILED).withDetails({error: getError(data)}));
             }).finally(function () {
                 $scope.setLoader(false);
             });
@@ -169,7 +171,7 @@ rdfRankApp.controller('RDFRankCtrl', ['$scope', '$rootScope', '$interval', 'toas
             RdfRankRestService.computeIncremental().success(function () {
                 $scope.currentRankStatus = $scope.rdfStatus.COMPUTING;
             }).error(function (data) {
-                toastr.error(getError(data));
+                notify(Notification.error(RdfRankCodes.INCREMENTAL_COMPUTE_FAILED).withDetails({error: getError(data)}));
             }).finally(function () {
                 $scope.setLoader(false);
             });
@@ -181,7 +183,7 @@ rdfRankApp.controller('RDFRankCtrl', ['$scope', '$rootScope', '$interval', 'toas
             RdfRankRestService.interrupt().success(function () {
                 refreshStatus();
             }).error(function (data) {
-                toastr.error(getError(data));
+                notify(Notification.error(RdfRankCodes.INTERRUPT_FAILED).withDetails({error: getError(data)}));
             }).finally(function () {
                 $scope.setLoader(false);
             });
@@ -209,7 +211,7 @@ rdfRankApp.controller('RDFRankCtrl', ['$scope', '$rootScope', '$interval', 'toas
                 refreshFilteringStatus();
                 refreshFilteringConfig();
             }).error(function (data) {
-                toastr.error(getError(data));
+                notify(Notification.error(RdfRankCodes.FILTERING_TOGGLE_FAILED).withDetails({error: getError(data)}));
             }).finally(function () {
                 $scope.setLoader(false);
             });
@@ -220,7 +222,7 @@ rdfRankApp.controller('RDFRankCtrl', ['$scope', '$rootScope', '$interval', 'toas
                 refreshStatus();
                 refreshFilteringConfig();
             }).error(function (data) {
-                toastr.error(getError(data));
+                notify(Notification.error(RdfRankCodes.INCLUDE_EXPLICIT_TOGGLE_FAILED).withDetails({error: getError(data)}));
             }).finally(function () {
                 $scope.setLoader(false);
             });
@@ -231,7 +233,7 @@ rdfRankApp.controller('RDFRankCtrl', ['$scope', '$rootScope', '$interval', 'toas
                 refreshStatus();
                 refreshFilteringConfig();
             }).error(function (data) {
-                toastr.error(getError(data));
+                notify(Notification.error(RdfRankCodes.INCLUDE_IMPLICIT_TOGGLE_FAILED).withDetails({error: getError(data)}));
             }).finally(function () {
                 $scope.setLoader(false);
             });
@@ -246,7 +248,7 @@ rdfRankApp.controller('RDFRankCtrl', ['$scope', '$rootScope', '$interval', 'toas
                     refreshStatus();
                     refreshFilteringConfig();
                 }).error(function (data) {
-                    toastr.error(getError(data));
+                    notify(Notification.error(RdfRankCodes.FILTER_ADD_FAILED).withParameters({iri}).withDetails({error: getError(data)}));
                     refreshFilteringConfig();
                 });
         };
@@ -258,8 +260,7 @@ rdfRankApp.controller('RDFRankCtrl', ['$scope', '$rootScope', '$interval', 'toas
                 _addToList(list, iriText);
             } else {
                 refreshFilteringConfig();
-                const errorMessage = decodeHTML($translate.instant('not.valid.iri', {value: iri.text.toString()}));
-                toastr.error(errorMessage);
+                notify(Notification.error(RdfRankCodes.IRI_INVALID).withParameters({value: iri.text.toString()}));
             }
         };
 
@@ -272,7 +273,7 @@ rdfRankApp.controller('RDFRankCtrl', ['$scope', '$rootScope', '$interval', 'toas
                     refreshStatus();
                     refreshFilteringConfig();
                 }).error(function (data) {
-                    toastr.error(getError(data));
+                    notify(Notification.error(RdfRankCodes.FILTER_DELETE_FAILED).withParameters({iri}).withDetails({error: getError(data)}));
                 });
         };
 

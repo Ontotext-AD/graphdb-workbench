@@ -18,6 +18,9 @@ import {
     RepositoryType,
     service,
     AuthorizationService,
+    GraphqlCodes,
+    Notification,
+    notify,
 } from '@ontotext/workbench-api';
 
 const modules = [
@@ -32,9 +35,9 @@ angular
     .module('graphdb.framework.graphql.controllers.create-graphql-endpoint-view', modules)
     .controller('CreateGraphqlEndpointViewCtrl', CreateGraphqlEndpointViewCtrl);
 
-CreateGraphqlEndpointViewCtrl.$inject = ['$scope', '$location', '$repositories', '$translate', '$uibModal', 'ModalService', 'toastr', 'GraphqlService', 'GraphqlContextService'];
+CreateGraphqlEndpointViewCtrl.$inject = ['$scope', '$location', '$repositories', '$translate', '$uibModal', 'ModalService', 'GraphqlService', 'GraphqlContextService'];
 
-function CreateGraphqlEndpointViewCtrl($scope, $location, $repositories, $translate, $uibModal, ModalService, toastr, GraphqlService, GraphqlContextService) {
+function CreateGraphqlEndpointViewCtrl($scope, $location, $repositories, $translate, $uibModal, ModalService, GraphqlService, GraphqlContextService) {
     // =========================
     // Private variables
     // =========================
@@ -181,7 +184,7 @@ function CreateGraphqlEndpointViewCtrl($scope, $location, $repositories, $transl
                 generationReport = endpointGenerationReportList;
             })
             .catch((error) => {
-                toastr.error(getError(error));
+                notify(Notification.error(GraphqlCodes.ENDPOINT_GENERATION_FAILED).withDetails({error: getError(error)}));
             })
             .finally(() => {
                 GraphqlContextService.endpointGenerated(generationReport);
@@ -204,7 +207,7 @@ function CreateGraphqlEndpointViewCtrl($scope, $location, $repositories, $transl
                 generationReport = endpointGenerationReport;
             })
             .catch((error) => {
-                toastr.error(getError(error));
+                notify(Notification.error(GraphqlCodes.ENDPOINT_GENERATION_FAILED).withDetails({error: getError(error)}));
             })
             .finally(() => {
                 $scope.generatingEndpoint = false;

@@ -1,7 +1,6 @@
 import 'angular/core/services';
 import 'angular/core/services/repositories.service';
 import 'angular/rest/monitoring.rest.service';
-import 'angular/utils/notifications';
 import 'angular/utils/uri-utils';
 import 'angular/core/services/event-emitter-service';
 import {decodeHTML} from '../../../app';
@@ -15,28 +14,29 @@ import {
     LicenseContextService,
     RepositoryContextService,
     mapSparqlTemplatesResponseToModel,
+    notify,
+    Notification,
     service,
+    SparqlTemplatesCodes,
 } from '@ontotext/workbench-api';
 
 const modules = [
     'ui.bootstrap',
     'graphdb.framework.core.services.repositories',
     'graphdb.framework.rest.monitoring.service',
-    'toastr',
     'graphdb.framework.utils.event-emitter-service',
 ];
 
 const logger = LoggerProvider.logger;
 
 angular.module('graphdb.framework.sparql-template.controllers', modules, [
-    'graphdb.framework.utils.notifications',
 ])
     .controller('SparqlTemplatesCtrl', SparqlTemplatesCtrl)
     .controller('SparqlTemplateCreateCtrl', SparqlTemplateCreateCtrl);
 
-SparqlTemplatesCtrl.$inject = ['$scope', '$repositories', 'SparqlTemplatesRestService', 'toastr', 'ModalService', '$translate'];
+SparqlTemplatesCtrl.$inject = ['$scope', '$repositories', 'SparqlTemplatesRestService', 'ModalService', '$translate'];
 
-function SparqlTemplatesCtrl($scope, $repositories, SparqlTemplatesRestService, toastr, ModalService, $translate) {
+function SparqlTemplatesCtrl($scope, $repositories, SparqlTemplatesRestService, ModalService, $translate) {
     // =========================
     // Private variables
     // =========================
@@ -72,8 +72,7 @@ function SparqlTemplatesCtrl($scope, $repositories, SparqlTemplatesRestService, 
                 .success(function(data) {
                     $scope.sparqlTemplateIds = mapSparqlTemplatesResponseToModel(data);
                 }).error(function(data) {
-                const msg = getError(data);
-                toastr.error(msg, $translate.instant('sparql.template.get.templates.error'));
+                notify(Notification.error(SparqlTemplatesCodes.LIST_LOAD_FAILED).withDetails({error: getError(data)}));
             });
         } else {
             $scope.sparqlTemplateIds = {
@@ -91,10 +90,10 @@ function SparqlTemplatesCtrl($scope, $repositories, SparqlTemplatesRestService, 
             .then(function() {
                 SparqlTemplatesRestService.deleteSparqlTemplate(templateID, $repositories.getActiveRepository())
                     .success(function() {
-                        toastr.success(templateID, $translate.instant('sparql.template.delete.template.success'));
+                        notify(Notification.success(SparqlTemplatesCodes.DELETED).withParameters({templateId: templateID}));
                         $scope.getSparqlTemplates();
                     }).error(function(e) {
-                    toastr.error(getError(e), $translate.instant('sparql.template.delete.template.failure', {templateID: templateID}));
+                    notify(Notification.error(SparqlTemplatesCodes.DELETE_FAILED).withParameters({templateId: templateID}).withDetails({error: getError(e)}));
                 });
             });
     };
@@ -119,7 +118,6 @@ SparqlTemplateCreateCtrl.$inject = [
     '$scope',
     '$rootScope',
     '$location',
-    'toastr',
     '$repositories',
     '$window',
     '$timeout',
@@ -137,7 +135,6 @@ function SparqlTemplateCreateCtrl(
     $scope,
     $rootScope,
     $location,
-    toastr,
     $repositories,
     $window,
     $timeout,
@@ -255,8 +252,7 @@ function SparqlTemplateCreateCtrl(
                 templateInfo.templateExist = response.data.find((templateId) => templateId === $scope.sparqlTemplateInfo.templateID);
                 return templateInfo;
             }).catch(function(data) {
-                const msg = getError(data);
-                toastr.error(msg, $translate.instant('sparql.template.get.templates.error'));
+                notify(Notification.error(SparqlTemplatesCodes.LIST_LOAD_FAILED).withDetails({error: getError(data)}));
                 return Promise.reject(new SparqlTemplateError('Failed to retrieve sparql templates.'));
             });
     };
@@ -308,11 +304,12 @@ function SparqlTemplateCreateCtrl(
             .then(function() {
                 templateInfo.isNewTemplate = false;
                 $scope.markPristine();
-                toastr.success(templateInfo.templateID, $translate.instant('save.sparql.template.success.msg'));
+                notify(Notification.success(SparqlTemplatesCodes.CREATED).withParameters({templateId: templateInfo.templateID}));
                 return templateInfo;
             }).catch(function(data) {
-                const message = getError(data);
-                toastr.error(message, $translate.instant('save.sparql.template.failure.msg', {templateID: templateInfo.templateID}));
+                notify(Notification.error(SparqlTemplatesCodes.SAVE_FAILED)
+                    .withParameters({templateId: templateInfo.templateID})
+                    .withDetails({error: getError(data)}));
                 return Promise.reject(new SparqlTemplateError(`Failed to save the new template: ${templateInfo.templateID}`));
             });
     }
@@ -327,11 +324,12 @@ function SparqlTemplateCreateCtrl(
             .then(function() {
                 templateInfo.isNewTemplate = false;
                 $scope.markPristine();
-                toastr.success($scope.sparqlTemplateInfo.templateID, $translate.instant('update.sparql.template.success.msg'));
+                notify(Notification.success(SparqlTemplatesCodes.UPDATED).withParameters({templateId: templateInfo.templateID}));
                 return templateInfo;
             }).catch(function(data) {
-                const message = getError(data);
-                toastr.error(message, $translate.instant('save.sparql.template.failure.msg', {templateID: templateInfo.templateID}));
+                notify(Notification.error(SparqlTemplatesCodes.SAVE_FAILED)
+                    .withParameters({templateId: templateInfo.templateID})
+                    .withDetails({error: getError(data)}));
                 return Promise.reject(new SparqlTemplateError(`Failed to update the template: ${templateInfo.templateID}`));
             });
     };

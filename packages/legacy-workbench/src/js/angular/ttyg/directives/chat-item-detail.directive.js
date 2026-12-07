@@ -3,6 +3,7 @@ import 'angular/core/directives/open-in-sparql-editor/open-in-sparql-editor.dire
 import {TTYGEventName} from "../services/ttyg-context.service";
 import {ExplainQueryType} from "../../models/ttyg/explain-response";
 import {getHumanReadableTimestamp} from "../services/ttyg.utils";
+import {Notification, notify, TtygCodes} from '@ontotext/workbench-api';
 
 const modules = [
     'graphdb.framework.core.directives.open-in-sparql-editor',
@@ -13,7 +14,7 @@ angular
     .module('graphdb.framework.ttyg.directives.chat-item-detail', modules)
     .directive('chatItemDetail', ChatItemDetailComponent);
 
-ChatItemDetailComponent.$inject = ['toastr', '$translate', 'TTYGContextService', 'TTYGService', '$filter'];
+ChatItemDetailComponent.$inject = ['$translate', 'TTYGContextService', 'TTYGService', '$filter'];
 
 /**
  * @ngdoc directive
@@ -26,7 +27,7 @@ ChatItemDetailComponent.$inject = ['toastr', '$translate', 'TTYGContextService',
  * @example
  * <chat-item-detail chat-item="chatItem"></chat-item-detail>
  */
-function ChatItemDetailComponent(toastr, $translate, TTYGContextService, TTYGService, $filter) {
+function ChatItemDetailComponent($translate, TTYGContextService, TTYGService, $filter) {
     return {
         restrict: 'E',
         templateUrl: 'js/angular/ttyg/templates/chat-item-detail.html',
@@ -94,8 +95,8 @@ function ChatItemDetailComponent(toastr, $translate, TTYGContextService, TTYGSer
                         .then((explainResponse) => {
                             TTYGContextService.addExplainResponseCache(explainResponse);
                         })
-                        .catch(() => {
-                            toastr.error($translate.instant('ttyg.chat_panel.messages.explain_response_failure'));
+                        .catch((error) => {
+                            notify(Notification.error(TtygCodes.ANSWER_EXPLAIN_FAILED).withDetails({error: getError(error)}));
                         })
                         .finally(() => $scope.loadingExplainResponse[answerId] = false);
                 }

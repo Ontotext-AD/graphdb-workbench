@@ -16,7 +16,7 @@ import {REPOSITORY_PARAMS} from "../../models/repository/repository";
 import {TTYGEventName} from "../services/ttyg-context.service";
 import {AGENT_OPERATION, TTYG_ERROR_MSG_LENGTH} from "../services/constants";
 import {mapUriAsNtripleAutocompleteResponse} from "../../rest/mappers/autocomplete-mapper";
-import {UriUtil} from '@ontotext/workbench-api';
+import {Notification, notify, TtygCodes, UriUtil} from '@ontotext/workbench-api';
 import {LoggerProvider} from "../../core/services/logger-provider";
 import {NumericRangeModel, SelectMenuOptionsModel} from "../../models/form-fields";
 import {SimilarityInstanceType} from '../../models/similarity/similarity-instance-type';
@@ -66,7 +66,6 @@ AgentSettingsModalController.$inject = [
     'ConnectorsService',
     'RepositoriesRestService',
     '$sce',
-    'toastr',
     'UriUtils',
     '$translate',
     'dialogModel',
@@ -87,7 +86,6 @@ function AgentSettingsModalController(
     ConnectorsService,
     RepositoriesRestService,
     $sce,
-    toastr,
     UriUtils,
     $translate,
     dialogModel,
@@ -458,7 +456,7 @@ function AgentSettingsModalController(
             $scope.ftsEnabled = repositoryModel.getParamValue(REPOSITORY_PARAMS.enableFtsIndex);
         })
             .catch((error) => {
-                logAndShowError(error, 'ttyg.agent.messages.error_repository_config_loading');
+                logAndShowError(error, Notification.error(TtygCodes.REPOSITORY_CONFIG_LOAD_FAILED).withParameters({repositoryId: $scope.agentFormModel.repositoryId}));
             })
             .finally(() => {
                 $scope.extractionMethodLoaderFlags[ExtractionMethod.FTS_SEARCH] = false;
@@ -510,7 +508,7 @@ function AgentSettingsModalController(
             })
             .catch((error) => {
                 setPreconditionValidity(AdditionalExtractionMethod.AUTOCOMPLETE_IRI_DISCOVERY_SEARCH, false);
-                toastr.error(getError(error));
+                notify(Notification.error(TtygCodes.AUTOCOMPLETE_STATUS_LOAD_FAILED).withParameters({repositoryId: selectedRepositoryInfo.repositoryId}).withDetails({error: getError(error)}));
             });
     };
 
@@ -588,7 +586,7 @@ function AgentSettingsModalController(
                         // Do nothing
                     });
             }).catch((error) => {
-            toastr.error(getError(error, 0, TTYG_ERROR_MSG_LENGTH));
+            notify(Notification.error(TtygCodes.AGENT_SETTINGS_EXPLAIN_FAILED).withDetails({error: getError(error, 0, TTYG_ERROR_MSG_LENGTH)}));
         });
     };
 
@@ -603,7 +601,7 @@ function AgentSettingsModalController(
             .then((suggestions) => {
                 $scope.autocompleteSuggestions = suggestions.map((item) => ({text: item.value}));
             }).catch((error) => {
-            toastr.error(getError(error, 0, TTYG_ERROR_MSG_LENGTH));
+            notify(Notification.error(TtygCodes.SUGGESTIONS_LOAD_FAILED).withDetails({error: getError(error, 0, TTYG_ERROR_MSG_LENGTH)}));
         });
     };
 
@@ -739,10 +737,10 @@ function AgentSettingsModalController(
         return TTYGService.createAgent(newAgentPayload)
             .then((agentModel) => {
                 $uibModalInstance.close(agentModel);
-                toastr.success($translate.instant('ttyg.agent.messages.agent_save_successfully', {agentName: agentModel.name}));
+                notify(Notification.success(TtygCodes.AGENT_SAVED).withParameters({agentName: agentModel.name}));
             })
             .catch((error) => {
-                toastr.error(getError(error, 0, TTYG_ERROR_MSG_LENGTH));
+                notify(Notification.error(TtygCodes.AGENT_SAVE_FAILED).withParameters({agentName: newAgentPayload.name}).withDetails({error: getError(error, 0, TTYG_ERROR_MSG_LENGTH)}));
             })
             .finally(() => {
                 $scope.savingAgent = false;
@@ -759,10 +757,10 @@ function AgentSettingsModalController(
         return TTYGService.editAgent(agentPayload)
             .then((updatedAgent) => {
                 $uibModalInstance.close(updatedAgent);
-                toastr.success($translate.instant('ttyg.agent.messages.agent_save_successfully', {agentName: updatedAgent.name}));
+                notify(Notification.success(TtygCodes.AGENT_SAVED).withParameters({agentName: updatedAgent.name}));
             })
             .catch((error) => {
-                toastr.error(getError(error, 0, TTYG_ERROR_MSG_LENGTH));
+                notify(Notification.error(TtygCodes.AGENT_SAVE_FAILED).withParameters({agentName: agentPayload.name}).withDetails({error: getError(error, 0, TTYG_ERROR_MSG_LENGTH)}));
             })
             .finally(() => {
                 $scope.savingAgent = false;
@@ -779,19 +777,19 @@ function AgentSettingsModalController(
         return TTYGService.createAgent(agentPayload)
             .then((updatedAgent) => {
                 $uibModalInstance.close(updatedAgent);
-                toastr.success($translate.instant("ttyg.agent.messages.agent_save_successfully", {agentName: updatedAgent.name}));
+                notify(Notification.success(TtygCodes.AGENT_SAVED).withParameters({agentName: updatedAgent.name}));
             })
             .catch((error) => {
-                toastr.error(getError(error, 0, TTYG_ERROR_MSG_LENGTH));
+                notify(Notification.error(TtygCodes.AGENT_SAVE_FAILED).withParameters({agentName: agentPayload.name}).withDetails({error: getError(error, 0, TTYG_ERROR_MSG_LENGTH)}));
             })
             .finally(() => {
                 $scope.savingAgent = false;
             });
     };
 
-    const logAndShowError = (error, errorMessageKey) => {
+    const logAndShowError = (error, notification) => {
         logger.error(error);
-        toastr.error($translate.instant(errorMessageKey));
+        notify(notification.withDetails({error: getError(error)}));
     };
 
     const setExtractionMethodValidityStatus = () => {
@@ -876,7 +874,7 @@ function AgentSettingsModalController(
             .catch((error) => {
                 $scope.connectorMap = null;
                 setPreconditionValidity(ExtractionMethod.SIMILARITY, false);
-                logAndShowError(error, 'ttyg.agent.messages.error_similarity_indexes_loading');
+                logAndShowError(error, Notification.error(TtygCodes.SIMILARITY_INDEXES_LOAD_FAILED));
             })
             .finally(() => {
                 $scope.extractionMethodLoaderFlags[extractionMethod.method] = false;
@@ -958,7 +956,7 @@ function AgentSettingsModalController(
             })
             .catch((error) => {
                 setPreconditionValidity(ExtractionMethod.RETRIEVAL, false);
-                logAndShowError(error, 'ttyg.agent.messages.error_retrieval_connectors_loading');
+                logAndShowError(error, Notification.error(TtygCodes.RETRIEVAL_CONNECTORS_LOAD_FAILED).withParameters({repositoryId: selectedRepositoryInfo.repositoryId}));
             })
             .finally(() => {
                 $scope.extractionMethodLoaderFlags[extractionMethod.method] = false;
