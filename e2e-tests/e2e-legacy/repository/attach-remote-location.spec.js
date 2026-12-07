@@ -174,7 +174,7 @@ describe('Attach remote location', () => {
         addRemoteSPARQLLocation(locationId, 'username', 'password');
         RepositorySteps.getLocalGraphDBTable().should('exist');
         // When I click to edit the SPARQL instance
-        RepositorySteps.editSparqlInstance(0);
+        RepositorySteps.editSparqlLocation(locationId);
         // Then I expect to see that SPARQL instance is selected
         AttachRepositorySteps.getSparqlEndpointRadioBtn().should('be.checked');
         // And be disabled

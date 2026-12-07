@@ -440,6 +440,7 @@
                 <td>
                     <div ng-if="isAdmin()" class="actions-bar-inline pull-right">
                         <button class="btn btn-link-only-icons p-0 edit-sparql-location"
+                                data-test="repository-edit-sparql-location-{{location.uri}}"
                                 gdb-tooltip="{{'edit.location' | translate}}" tooltip-placement="top"
                                 aria-label="{{'repos.edit.location.label' | translate: {location: location.uri} }}"
                                 ng-click="editLocation(location)">

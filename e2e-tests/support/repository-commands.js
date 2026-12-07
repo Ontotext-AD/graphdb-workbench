@@ -79,6 +79,19 @@ Cypress.Commands.add('initializeRepository', (id) => {
 });
 
 /**
+ * Attaches a remote location through the REST API.
+ *
+ * @param {object} location - The location as the server takes it: uri, locationType, authType, username, password.
+ */
+Cypress.Commands.add('addRemoteLocation', (location) => {
+    return cy.request({
+        method: 'POST',
+        url: '/rest/locations',
+        body: location
+    });
+});
+
+/**
  * A command for deleting remote locations by URI. It sends a DELETE request to the appropriate endpoint and waits until
  * the response is received.
  *

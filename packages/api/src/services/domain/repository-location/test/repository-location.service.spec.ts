@@ -177,4 +177,74 @@ describe('RepositoryLocationService', () => {
     // Then the request can be aborted with that signal
     expect(TestUtil.getRequest('rest/locations')?.signal).toBe(abortController.signal);
   });
+
+  test('editRepositoryLocation should send the changed location to the server', async () => {
+    TestUtil.mockResponse(new ResponseMock('rest/locations').setResponse(''));
+    const location = new RepositoryLocation({
+      uri: 'http://endpoint/repo',
+      username: 'new-username',
+      password: 'new-password',
+      authType: AuthenticationType.BASIC,
+      locationType: RepositoryLocationType.SPARQL,
+      active: false,
+      defaultRepository: 'books'
+    });
+
+    // When the changes to a location are saved
+    await repositoryLocationService.editRepositoryLocation(location);
+
+    // Then the server gets the location in a PUT request
+    const request = TestUtil.getRequest('rest/locations');
+    expect(request?.method).toBe('PUT');
+    expect(JSON.parse(request?.body as string)).toEqual({
+      uri: 'http://endpoint/repo',
+      label: '',
+      username: 'new-username',
+      password: 'new-password',
+      authType: 'basic',
+      locationType: 'SPARQL',
+      active: false,
+      defaultRepository: 'books'
+    });
+  });
+
+  test('editRepositoryLocation should not send a password the server did not return', async () => {
+    // Given a location with basic authentication, which the server returns without its password
+    TestUtil.mockResponse(new ResponseMock('rest/locations').setResponse([
+      {
+        uri: 'http://remote:7200',
+        label: 'Remote',
+        username: 'admin',
+        password: null,
+        authType: 'basic',
+        locationType: 'GDB',
+        defaultRepository: null,
+        active: false,
+        local: false,
+        system: false,
+        errorMsg: null
+      }
+    ]));
+    const location = (await repositoryLocationService.fetchRepositoryLocations()).getItems()[0];
+    TestUtil.mockResponse(new ResponseMock('rest/locations').setResponse(''));
+
+    // When the location is saved without a new password
+    await repositoryLocationService.editRepositoryLocation(location);
+
+    // Then the server gets no password, so it keeps the stored one
+    const body = JSON.parse(TestUtil.getRequest('rest/locations')?.body as string);
+    expect(body).not.toHaveProperty('password');
+    expect(body.username).toBe('admin');
+  });
+
+  test('editRepositoryLocation should send the request with the given abort signal', async () => {
+    TestUtil.mockResponse(new ResponseMock('rest/locations').setResponse(''));
+    const abortController = new AbortController();
+
+    // When the changes to a location are saved with an abort signal
+    await repositoryLocationService.editRepositoryLocation(new RepositoryLocation({uri: 'http://endpoint/repo'}), abortController.signal);
+
+    // Then the request can be aborted with that signal
+    expect(TestUtil.getRequest('rest/locations')?.signal).toBe(abortController.signal);
+  });
 });
