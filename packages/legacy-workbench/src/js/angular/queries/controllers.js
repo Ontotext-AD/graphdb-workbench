@@ -6,18 +6,20 @@ import {
     AuthenticationService,
     service,
     AuthenticationStorageService,
+    notify,
+    Notification,
+    QueryMonitoringCodes,
 } from '@ontotext/workbench-api';
 import {ObjectUtils} from "../utils/object-utils";
 
 const queriesCtrl = angular.module('graphdb.framework.jmx.queries.controllers', [
     'ui.bootstrap',
-    'toastr',
     'graphdb.framework.rest.monitoring.service',
 ]);
 
-queriesCtrl.controller('QueriesCtrl', ['$scope', '$uibModal', 'toastr', '$interval', '$repositories', '$jwtAuth', 'ModalService',
+queriesCtrl.controller('QueriesCtrl', ['$scope', '$uibModal', '$interval', '$repositories', '$jwtAuth', 'ModalService',
     'MonitoringRestService', '$translate',
-    function($scope, $uibModal, toastr, $interval, $repositories, $jwtAuth, ModalService, MonitoringRestService, $translate) { // NOSONAR
+    function($scope, $uibModal, $interval, $repositories, $jwtAuth, ModalService, MonitoringRestService, $translate) { // NOSONAR
         // =========================
         // Private variables
         // =========================
@@ -120,11 +122,10 @@ queriesCtrl.controller('QueriesCtrl', ['$scope', '$uibModal', 'toastr', '$interv
         $scope.deleteQueryHttp = function(queryId) {
             $scope.loader = true;
             MonitoringRestService.deleteQuery(queryId, $repositories.getActiveRepository()).success(function() {
-                toastr.success($translate.instant('abort.request.sent.msg'));
+                notify(Notification.success(QueryMonitoringCodes.ABORT_REQUESTED).withParameters({queryId}));
                 $scope.loader = false;
             }).error(function(data) {
-                const msg = getError(data);
-                toastr.error(msg, $translate.instant('common.error'));
+                notify(Notification.error(QueryMonitoringCodes.ABORT_FAILED).withParameters({queryId}).withDetails({error: getError(data)}));
 
                 $scope.loader = false;
             });

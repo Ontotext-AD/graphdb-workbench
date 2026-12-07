@@ -15,4 +15,5 @@ export const NamespacesCodes = registerNotificationCodes({
   DELETE_FAILED: notificationCode(NotificationTopic.NAMESPACES, 'delete-failed'),
   PREFIX_INVALID: notificationCode(NotificationTopic.NAMESPACES, 'prefix-invalid'),
   NAMESPACE_MISSING: notificationCode(NotificationTopic.NAMESPACES, 'namespace-missing'),
+  LEGACY_KNOWN_PREFIXES_ADD_FAILED: notificationCode(NotificationTopic.NAMESPACES, 'legacy-known-prefixes-add-failed'),
 });

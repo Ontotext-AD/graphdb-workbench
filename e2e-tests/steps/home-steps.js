@@ -4,6 +4,7 @@ import {ActiveRepositoryWidgetSteps} from './widgets/active-repository-widget-st
 import {SavedSparqlQueriesWidgetSteps} from './widgets/saved-sparql-queries-widget-steps';
 import {RepositorySteps} from './repository-steps';
 import {BaseSteps} from './base-steps';
+import {ToasterSteps} from './toaster-steps';
 import {EnvironmentStubs} from '../stubs/environment-stubs';
 import {LayoutSteps} from './layout-steps';
 
@@ -211,7 +212,7 @@ class HomeSteps extends BaseSteps {
 
     static noAutocompleteToast() {
         // Verify that the “Enable autocomplete” toast message is displayed.
-        cy.get('.autocomplete-toast')
+        ToasterSteps.getWarningToast()
             .contains('Autocomplete is OFF').should('be.visible');
     }
 

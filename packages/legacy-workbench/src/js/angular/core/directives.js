@@ -8,6 +8,11 @@ import {
     Suggestion,
     GuidesService,
     UriUtil,
+    notify,
+    Notification,
+    ResourceSearchCodes,
+    AutocompleteCodes,
+    PluginsCodes,
 } from '@ontotext/workbench-api';
 
 angular
@@ -361,9 +366,9 @@ const SEARCH_DISPLAY_TYPE = {table: 'table', visual: 'visual', graphNavigator: '
 
 const URI_PARAM = 'uri';
 
-searchResourceInput.$inject = ['$location', 'toastr', 'ClassInstanceDetailsService', 'AutocompleteRestService', '$rootScope', '$q', '$sce', 'LocalStorageAdapter', 'LSKeys', '$repositories', '$translate'];
+searchResourceInput.$inject = ['$location', 'ClassInstanceDetailsService', 'AutocompleteRestService', '$rootScope', '$q', '$sce', 'LocalStorageAdapter', 'LSKeys', '$repositories', '$translate'];
 
-function searchResourceInput($location, toastr, ClassInstanceDetailsService, AutocompleteRestService, $rootScope, $q, $sce, LocalStorageAdapter, LSKeys, $repositories, $translate) { // NOSONAR
+function searchResourceInput($location, ClassInstanceDetailsService, AutocompleteRestService, $rootScope, $q, $sce, LocalStorageAdapter, LSKeys, $repositories, $translate) { // NOSONAR
     const guidesService = service(GuidesService);
     return {
         restrict: 'EA',
@@ -591,7 +596,7 @@ function searchResourceInput($location, toastr, ClassInstanceDetailsService, Aut
             const checkIfValidAndSearch = function(callback) {
                 const uri = $scope.searchInput;
                 if (uri === '') {
-                    toastr.error($translate.instant('fill.input.field.msg'));
+                    notify(Notification.error(ResourceSearchCodes.LEGACY_INPUT_EMPTY));
                     return;
                 }
                 if ($scope.uriValidation !== 'false') {
@@ -606,7 +611,7 @@ function searchResourceInput($location, toastr, ClassInstanceDetailsService, Aut
                         if (validateRdfUri(uri)) {
                             $scope.searchRdfResource(uri, callback);
                         } else {
-                            toastr.error($translate.instant('invalid.uri.msg'));
+                            notify(Notification.error(ResourceSearchCodes.LEGACY_URI_INVALID));
                         }
                     }
                 } else {
@@ -659,7 +664,7 @@ function searchResourceInput($location, toastr, ClassInstanceDetailsService, Aut
                             if (validateRdfUri(event.target.value)) {
                                 $scope.searchRdfResourceByEvent(event.target.value, event);
                             } else {
-                                toastr.error($translate.instant('invalid.uri.msg'));
+                                notify(Notification.error(ResourceSearchCodes.LEGACY_URI_INVALID));
                             }
                         }
                     } else {
@@ -667,9 +672,7 @@ function searchResourceInput($location, toastr, ClassInstanceDetailsService, Aut
                     }
                 } else if ($scope.searchInput.length > MIN_CHAR_LEN && !element.autoCompleteWarning && !element.autoCompleteStatus) {
                     element.autoCompleteWarning = true;
-                    const warningMsg = decodeHTML($translate.instant('explore.autocomplete.warning.msg'));
-                    toastr.warning('', `<div class="autocomplete-toast"><a href="autocomplete">${warningMsg}</a></div>`,
-                        {allowHtml: true});
+                    notify(Notification.warning(AutocompleteCodes.LEGACY_OFF).withLink('autocomplete'));
                 }
 
                 if (!element.autoCompleteStatus || angular.isUndefined($scope.autoCompleteUriResults)) {
@@ -742,7 +745,7 @@ function searchResourceInput($location, toastr, ClassInstanceDetailsService, Aut
                         .then(function() {
                             scrollToPreviouslySelectedEl();
                         }).catch(function(err) {
-                        toastr.error(getError(err), $translate.instant('no.prev.search.element'));
+                        notify(Notification.error(ResourceSearchCodes.PREVIOUS_RESULT_MISSING).withDetails({error: getError(err)}));
                     });
                 }
 
@@ -892,8 +895,8 @@ function keyboardShortcutsDirective($document) {
         }
     }
 }
-inactivePluginDirective.$inject = ['toastr', 'RDF4JRepositoriesRestService', 'ModalService', '$repositories', '$translate'];
-function inactivePluginDirective(toastr, RDF4JRepositoriesRestService, ModalService, $repositories, $translate) {
+inactivePluginDirective.$inject = ['RDF4JRepositoriesRestService', 'ModalService', '$repositories', '$translate'];
+function inactivePluginDirective(RDF4JRepositoriesRestService, ModalService, $repositories, $translate) {
     return {
         restrict: 'E',
         transclude: true,
@@ -934,7 +937,7 @@ function inactivePluginDirective(toastr, RDF4JRepositoriesRestService, ModalServ
                     $scope.setPluginActive({isPluginActive: $scope.pluginIsActive});
                 })
                 .catch(function(data) {
-                    toastr.error(getError(data), $translate.instant('check.active.plugin.failure'));
+                    notify(Notification.error(PluginsCodes.ACTIVE_CHECK_FAILED).withParameters({plugin: $scope.humanReadablePluginName}).withDetails({error: getError(data)}));
                 });
         }
 
@@ -953,7 +956,7 @@ function inactivePluginDirective(toastr, RDF4JRepositoriesRestService, ModalServ
                             $scope.loadSaved();
                         })
                         .catch(function(data) {
-                            toastr.error(getError(data), $translate.instant('activate.plugin.failure'));
+                            notify(Notification.error(PluginsCodes.ACTIVATE_FAILED).withParameters({plugin: $scope.humanReadablePluginName}).withDetails({error: getError(data)}));
                         });
                 });
         };

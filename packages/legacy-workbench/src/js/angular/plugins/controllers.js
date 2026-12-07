@@ -1,5 +1,5 @@
 import 'angular/rest/plugins.rest.service';
-import {service, LicenseContextService} from '@ontotext/workbench-api';
+import {service, LicenseContextService, notify, Notification, PluginsCodes} from '@ontotext/workbench-api';
 
 const modules = [
     'graphdb.framework.rest.plugins.service',
@@ -9,9 +9,9 @@ angular
     .module('graphdb.framework.plugins.controllers', modules)
     .controller('PluginsCtrl', PluginsCtrl);
 
-PluginsCtrl.$inject = ['$scope', '$interval', 'toastr', '$repositories', '$timeout', 'PluginsRestService', '$translate'];
+PluginsCtrl.$inject = ['$scope', '$interval', '$repositories', '$timeout', 'PluginsRestService', '$translate'];
 
-function PluginsCtrl($scope, $interval, toastr, $repositories, $timeout, PluginsRestService, $translate) {
+function PluginsCtrl($scope, $interval, $repositories, $timeout, PluginsRestService, $translate) {
     // =========================
     // Private variables
     // =========================
@@ -52,7 +52,7 @@ function PluginsCtrl($scope, $interval, toastr, $repositories, $timeout, Plugins
             .success(function(data) {
                 $scope.plugins = $scope.buildPluginsArray(data.results.bindings);
             }).error(function(data) {
-            toastr.error(getError(data));
+            notify(Notification.error(PluginsCodes.LIST_LOAD_FAILED).withDetails({error: getError(data)}));
         }).finally(function() {
             $scope.filterResults();
             $scope.setLoader(false);
@@ -180,7 +180,7 @@ function PluginsCtrl($scope, $interval, toastr, $repositories, $timeout, Plugins
         $scope.setLoader(true, message);
         PluginsRestService.togglePlugin(repoId, enabled, pluginName)
             .error(function(data) {
-            toastr.error(getError(data));
+            notify(Notification.error(PluginsCodes.TOGGLE_FAILED).withParameters({plugin: pluginName}).withDetails({error: getError(data)}));
         }).finally(function() {
             initPlugins();
             $scope.setLoader(false);

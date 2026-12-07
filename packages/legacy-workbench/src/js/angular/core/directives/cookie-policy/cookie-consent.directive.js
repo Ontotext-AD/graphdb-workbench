@@ -2,7 +2,10 @@ import {CookiePolicyModalController} from "./cookie-policy-modal-controller";
 import {
     AuthenticationService,
     SecurityContextService,
-    service
+    service,
+    notify,
+    Notification,
+    TrackingCodes,
 } from "@ontotext/workbench-api";
 
 const modules = [];
@@ -11,9 +14,9 @@ angular
     .module('graphdb.framework.core.directives.cookie-consent', modules)
     .directive('cookieConsent', cookieConsent);
 
-cookieConsent.$inject = ['$jwtAuth', '$uibModal', '$translate', 'toastr', 'TrackingService'];
+cookieConsent.$inject = ['$jwtAuth', '$uibModal', 'TrackingService'];
 
-function cookieConsent($jwtAuth, $uibModal, $translate, toastr, TrackingService) {
+function cookieConsent($jwtAuth, $uibModal, TrackingService) {
     return {
         restrict: 'E',
         templateUrl: 'js/angular/core/templates/cookie-policy/cookie-consent.html',
@@ -65,8 +68,7 @@ function cookieConsent($jwtAuth, $uibModal, $translate, toastr, TrackingService)
                         $scope.showCookieConsent = !consent.getPolicyAccepted();
                     })
                     .catch((error) => {
-                        const msg = getError(error.data, error.status);
-                        toastr.error(msg, $translate.instant('common.error'));
+                        notify(Notification.error(TrackingCodes.COOKIE_CONSENT_LOAD_FAILED).withDetails({error: getError(error.data, error.status)}));
                     });
             };
 
