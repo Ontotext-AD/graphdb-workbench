@@ -64,4 +64,15 @@ export class RepositoryLocationService implements Service {
   editRepositoryLocation(location: RepositoryLocation, signal?: AbortSignal): Promise<void> {
     return this.locationRestService.editRepositoryLocation(mapRepositoryLocationModelToRequest(location), signal);
   }
+
+  /**
+   * Detaches a repository location from the workbench. Its repositories stay on the server.
+   *
+   * @param uri - The URL of the location to detach.
+   * @param signal - (Optional) Aborts the request.
+   * @returns A promise resolving when the location is detached, or rejected with the server error.
+   */
+  detachRepositoryLocation(uri: string, signal?: AbortSignal): Promise<void> {
+    return this.locationRestService.detachRepositoryLocation(uri, signal);
+  }
 }

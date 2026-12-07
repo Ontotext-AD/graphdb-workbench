@@ -439,8 +439,8 @@ repositories.service('$repositories', ['toastr', '$rootScope', '$timeout', '$loc
         };
 
         this.deleteLocation = function(uri) {
-            return LocationsRestService.deleteLocation(encodeURIComponent(uri))
-                .success(function() {
+            return $q.when(repositoryLocationService.detachRepositoryLocation(uri))
+                .then(function() {
                     const activeRepo = that.getActiveRepositoryObject();
                     //Reload locations and repositories
                     if (activeRepo && activeRepo.location === uri) {
@@ -450,10 +450,11 @@ repositories.service('$repositories', ['toastr', '$rootScope', '$timeout', '$loc
                     that.init();
                     // Deleting a location removes its repositories from the list
                     broadcastService.sendMessage(new BroadcastMessage(MessageType.REPOSITORIES_UPDATED));
-                }).error(function(data) {
-                const msg = getError(data);
-                toastr.error(msg, $translate.instant('common.error'));
-            });
+                })
+                .catch(function(error) {
+                    const msg = getError(error.data, error.status);
+                    toastr.error(msg, $translate.instant('common.error'));
+                });
         };
 
         this.deleteRepository = function(repo) {

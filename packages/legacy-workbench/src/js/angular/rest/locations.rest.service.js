@@ -11,15 +11,10 @@ const EXTERNAL_URL_ENDPOINT = 'rest/info/external-url';
 
 function LocationsRestService($http) {
     return {
-        deleteLocation,
         setDefaultRepository,
         getLocationRpcAddress,
         getExternalUrl,
     };
-
-    function deleteLocation(uri) {
-        return $http.delete(`${LOCATIONS_ENDPOINT}?uri=${uri}`);
-    }
 
     function setDefaultRepository(repositoryId) {
         return $http({
