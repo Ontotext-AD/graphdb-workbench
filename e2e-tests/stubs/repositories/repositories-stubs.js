@@ -81,6 +81,10 @@ export class RepositoriesStubs extends Stubs {
         cy.intercept('POST', '/rest/locations').as('createLocation');
     }
 
+    static spyEditLocation() {
+        cy.intercept('PUT', '/rest/locations').as('editLocation');
+    }
+
     static spyDeleteLocation() {
         cy.intercept('DELETE', '/rest/locations?**').as('deleteLocation');
     }

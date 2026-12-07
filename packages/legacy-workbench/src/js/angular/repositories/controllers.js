@@ -136,10 +136,10 @@ angular.module('graphdb.framework.repositories.controllers', modules)
     .controller('EditRepositoryFileCtrl', EditRepositoryFileCtrl)
     .controller('UploadRepositoryConfigCtrl', UploadRepositoryConfigCtrl);
 
-LocationsAndRepositoriesCtrl.$inject = ['$scope', '$rootScope', '$uibModal', 'toastr', '$repositories', 'ModalService', 'LocationsRestService',
+LocationsAndRepositoriesCtrl.$inject = ['$scope', '$rootScope', '$uibModal', 'toastr', '$repositories', 'ModalService',
     'LocalStorageAdapter', '$interval', '$translate', '$q'];
 
-function LocationsAndRepositoriesCtrl($scope, $rootScope, $uibModal, toastr, $repositories, ModalService, LocationsRestService, // NOSONAR
+function LocationsAndRepositoriesCtrl($scope, $rootScope, $uibModal, toastr, $repositories, ModalService, // NOSONAR
     LocalStorageAdapter, $interval, $translate, $q) {
     const guidesService = service(GuidesService);
     const authorizationService = service(AuthorizationService);
@@ -253,28 +253,12 @@ function LocationsAndRepositoriesCtrl($scope, $rootScope, $uibModal, toastr, $re
                     };
                 },
             },
-        }).result.then((dataAddLocation) => {
-                if (remoteLocation) {
-                    $scope.editLocationHttp(dataAddLocation);
-                } else {
-                    saveNewLocation(dataAddLocation);
-                }
+        }).result.then((dataLocation) => {
+                const location = new RepositoryLocation(dataLocation);
+                saveLocation(() => remoteLocation
+                    ? repositoryLocationService.editRepositoryLocation(location)
+                    : repositoryLocationService.addRepositoryLocation(location));
             });
-    };
-
-    //Edit location
-    $scope.editLocationHttp = function(dataEditLocation) {
-        $scope.loader = true;
-        LocationsRestService.editLocation(dataEditLocation)
-            .success(function() {
-                //Reload locations and repositories
-                $repositories.init();
-            })
-            .error(function(data) {
-                const msg = getError(data);
-                toastr.error(msg, $translate.instant('common.error'));
-            })
-            .finally(() => getLocations());
     };
 
     //Change repository
@@ -398,9 +382,14 @@ function LocationsAndRepositoriesCtrl($scope, $rootScope, $uibModal, toastr, $re
         $interval.cancel(timer);
     });
 
-    function saveNewLocation(dataAddLocation) {
+    /**
+     * Sends a location to the server, then reloads the locations and repositories, or shows the error.
+     *
+     * @param {function(): Promise<void>} sendRequest - Sends the add or edit request for the location.
+     */
+    function saveLocation(sendRequest) {
         $scope.loader = true;
-        $q.when(repositoryLocationService.addRepositoryLocation(new RepositoryLocation(dataAddLocation)))
+        $q.when(sendRequest())
             .then(function() {
                 //Reload locations and repositories
                 $repositories.init();

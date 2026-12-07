@@ -38,4 +38,15 @@ export class RepositoryLocationRestService extends HttpService {
   addRepositoryLocation(location: RepositoryLocationRequest, signal?: AbortSignal): Promise<void> {
     return this.post<void>(LOCATIONS_ENDPOINT, {body: location, signal});
   }
+
+  /**
+   * Saves the changes to a repository location.
+   *
+   * @param location - The location to save; its URL says which location it is.
+   * @param signal - (Optional) Aborts the request.
+   * @returns A promise resolving when the location is saved.
+   */
+  editRepositoryLocation(location: RepositoryLocationRequest, signal?: AbortSignal): Promise<void> {
+    return this.put<void>(LOCATIONS_ENDPOINT, {body: location, signal});
+  }
 }
