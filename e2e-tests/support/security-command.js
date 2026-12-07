@@ -89,7 +89,14 @@ Cypress.Commands.add('switchOffFreeAccess', (secured = false) => {
     });
 });
 
-Cypress.Commands.add('switchOnFreeAccess', (secured = false) => {
+/**
+ * Switches free access on.
+ *
+ * @param {boolean} secured Whether to send the admin token, when security is on.
+ * @param {string[]} [authorities] The rights of the free access user, e.g. ['READ_REPO_repo1', 'WRITE_REPO_repo1'].
+ * Left out of the request when not given.
+ */
+Cypress.Commands.add('switchOnFreeAccess', (secured = false, authorities) => {
     let headers = {'Content-Type': 'application/json'};
     if (secured) {
         const authHeader = Cypress.env('adminToken');
@@ -101,7 +108,8 @@ Cypress.Commands.add('switchOnFreeAccess', (secured = false) => {
         method: 'POST',
         url: '/rest/security/free-access',
         body: {
-            'enabled': true
+            'enabled': true,
+            authorities
         },
         headers,
         failOnStatusCode: false,

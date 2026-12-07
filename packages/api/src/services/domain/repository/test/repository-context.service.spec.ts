@@ -91,6 +91,45 @@ describe('RepositoryContextService', () => {
     expect(updateContextPropertySpy).toHaveBeenCalledWith(repositoryContextService.SELECTED_REPOSITORY, undefined);
   });
 
+  describe('updateSelectedRepository with before-change validators', () => {
+    test('Should not validate, but update, when the same repository is selected again.', async () => {
+      // Given a selected repository and a registered before-change validator
+      const repository = createRepositoryInstance('repo-one');
+      repositoryContextService.updateRepositoryList(new RepositoryList([repository]));
+      await repositoryContextService.updateSelectedRepository(repository);
+      const validator = jest.fn().mockResolvedValue(false);
+      const callback = jest.fn();
+      repositoryContextService.onSelectedRepositoryChanged(callback, validator);
+      callback.mockClear();
+
+      // When the same repository is selected again with a changed state, as after a sign in
+      const reloadedRepository = new Repository({id: 'repo-one', location: 'http://example.com:7300', writable: false} as Repository);
+      repositoryContextService.updateRepositoryList(new RepositoryList([reloadedRepository]));
+      await repositoryContextService.updateSelectedRepository(reloadedRepository);
+
+      // Then the validator is not called, and the subscribers get the updated repository
+      expect(validator).not.toHaveBeenCalled();
+      expect(callback).toHaveBeenLastCalledWith(expect.objectContaining({id: 'repo-one', writable: false}));
+    });
+
+    test('Should validate when a repository with the same ID at another location is selected.', async () => {
+      // Given a selected repository and a repository with the same ID at another location
+      const repository = createRepositoryInstance('repo-one');
+      const remoteRepository = createRepositoryInstance('repo-one', 'http://remote.com:7300');
+      repositoryContextService.updateRepositoryList(new RepositoryList([repository, remoteRepository]));
+      await repositoryContextService.updateSelectedRepository(repository);
+      const validator = jest.fn().mockResolvedValue(false);
+      repositoryContextService.onSelectedRepositoryChanged(jest.fn(), validator);
+
+      // When the repository at the other location is selected
+      await repositoryContextService.updateSelectedRepository(remoteRepository);
+
+      // Then the validator is called, and its rejection keeps the selected repository
+      expect(validator).toHaveBeenCalledTimes(1);
+      expect(repositoryContextService.getSelectedRepository()?.location).toBe('http://example.com:7300');
+    });
+  });
+
   describe('repositoryExists', () => {
     test('Should return true when repository exists in the repository list.', () => {
       // Given a repository list with a specific repository
