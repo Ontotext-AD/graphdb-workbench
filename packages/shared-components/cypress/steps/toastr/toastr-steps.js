@@ -21,6 +21,26 @@ export class ToastrSteps extends BaseSteps {
     return this.getVisibleToasts().first().find('[data-test="toast-details"]');
   }
 
+  static getToastGroup(type) {
+    return this.getToastr().find(`[data-test="toast-group-${type}"]`);
+  }
+
+  static getToastGroupBadge(type) {
+    return this.getToastGroup(type).find('[data-test="toast-group-badge"]');
+  }
+
+  static getToastGroupBadgeCount(type) {
+    return this.getToastGroupBadge(type).find('[data-test="toast-group-badge-count"]');
+  }
+
+  static getToastGroupToasts(type) {
+    return this.getToastGroup(type).find(`[data-test="toast-${type}"]`);
+  }
+
+  static expandToastGroup(type) {
+    this.getToastGroupBadge(type).click();
+  }
+
   static clickSuccessToastButton() {
     cy.get('#success-toast-btn').click();
   }

@@ -37,11 +37,7 @@ _Avoid_: Context, metadata
 A place in the Workbench the user can go to act on a notification, such as the autocomplete settings. Selecting the toast or the panel entry opens it.
 
 **Duplicate notification**:
-A notification with the same topic, code, parameters and severity as one already raised. Duplicates collapse into one entry with an occurrence count.
-
-**Toast**:
-A brief, self-dismissing display of a notification.
-_Avoid_: Popup, snackbar
+A notification with the same topic, code, parameters and severity as one already raised. Duplicates collapse into one notification panel entry with an occurrence count; each still shows its own toast.
 
 **Notification panel**:
 The place where retained notifications stay for the user to review later.
@@ -50,3 +46,13 @@ _Avoid_: Notification center, inbox
 **Retained notification**:
 A notification that is kept in the notification panel after its toast is gone. By default errors and warnings are retained and successes and infos are not; a notification code may override this. Retained notifications belong to the user who saw them and survive reloads and logouts; another user never sees them.
 _Avoid_: Persistent notification, sticky notification
+
+### Toasts
+
+**Toast**:
+A brief, self-dismissing message with a severity: error, warning, success or info.
+_Avoid_: Popup, snackbar, notification
+
+**Toast group**:
+The open toasts of one severity, stacked with the newest in front and a badge counting them. Expanding a group shows each of its toasts.
+_Avoid_: Stack, toast stack
