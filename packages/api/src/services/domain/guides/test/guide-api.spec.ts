@@ -4,6 +4,8 @@ import {service} from '../../../../providers';
 import {LoggerProvider} from '../../../logging/logger-provider';
 import {WindowService} from '../../../window';
 import {ScrollLocation} from '../../../../models/interactive-guide/scroll-location';
+import {GuidesCodes, NotificationType} from '../../../../models/notification';
+import {NotificationService} from '../../../notification';
 
 describe('GuideApi', () => {
   let guideApi: GuideApi;
@@ -107,6 +109,56 @@ describe('GuideApi', () => {
 
       expect(result).toBe('missing-key');
       expect(warnSpy).toHaveBeenCalledWith('Translation bundle is not provided for translation key: "missing-key"');
+    });
+  });
+
+  describe('toastr', () => {
+    afterEach(() => jest.restoreAllMocks());
+
+    test.each([
+      ['error', NotificationType.ERROR],
+      ['warning', NotificationType.WARNING],
+      ['success', NotificationType.SUCCESS],
+      ['info', NotificationType.INFO]
+    ] as const)('should raise a guides plugin message with the text, when a plugin calls %s', (method, type) => {
+      const addNotificationSpy = jest.spyOn(service(NotificationService), 'addNotification');
+
+      guideApi.toastr[method]('Click the button');
+
+      expect(addNotificationSpy).toHaveBeenCalledWith(expect.objectContaining({
+        code: GuidesCodes.PLUGIN_MESSAGE,
+        type,
+        parameters: {message: 'Click the button'}
+      }));
+    });
+  });
+
+  describe('notifyStepValidationFailed', () => {
+    test('should raise a guide step validation error with the step message', () => {
+      const addNotificationSpy = jest.spyOn(service(NotificationService), 'addNotification').mockImplementation();
+
+      guideApi.notifyStepValidationFailed('Upload the file data.ttl first');
+
+      expect(addNotificationSpy).toHaveBeenCalledWith(expect.objectContaining({
+        code: GuidesCodes.STEP_VALIDATION_FAILED,
+        type: NotificationType.ERROR,
+        parameters: {message: 'Upload the file data.ttl first'}
+      }));
+    });
+  });
+
+  describe('notifyResourceDownloadFailed', () => {
+    test('should raise a guide resource download error with the file and the server error', () => {
+      const addNotificationSpy = jest.spyOn(service(NotificationService), 'addNotification').mockImplementation();
+
+      guideApi.notifyResourceDownloadFailed('data.ttl', 'Not Found');
+
+      expect(addNotificationSpy).toHaveBeenCalledWith(expect.objectContaining({
+        code: GuidesCodes.RESOURCE_DOWNLOAD_FAILED,
+        type: NotificationType.ERROR,
+        parameters: {resourceFile: 'data.ttl'},
+        details: {error: 'Not Found'}
+      }));
     });
   });
 

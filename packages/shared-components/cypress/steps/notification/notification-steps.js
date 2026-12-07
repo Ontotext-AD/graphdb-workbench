@@ -20,4 +20,16 @@ export class NotificationSteps extends BaseSteps {
   static clickErrorNotificationButton() {
     cy.get('#error-notification').click();
   }
+
+  static clickMarkupNotificationButton() {
+    cy.get('#markup-notification').click();
+  }
+
+  static clickMissingTextNotificationButton() {
+    cy.get('#missing-text-notification').click();
+  }
+
+  static clickLinkNotificationButton() {
+    cy.get('#link-notification').click();
+  }
 }

@@ -30,11 +30,23 @@ export class ToastConfig {
    */
   translationParams?: TranslationParameter[];
 
+  /**
+   * The route to go to when the toast is clicked. The toast closes on click.
+   */
+  link?: string;
+
+  /**
+   * Plain text shown under the message.
+   */
+  details?: string;
+
   constructor(data?: Partial<ToastConfig>) {
     this.timeout = data?.timeout || 5000;
     this.onClick = data?.onClick;
     this.removeOnClick = data?.removeOnClick || false;
     this.title = data?.title;
     this.translationParams = data?.translationParams;
+    this.link = data?.link;
+    this.details = data?.details;
   }
 }

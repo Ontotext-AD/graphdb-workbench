@@ -23,6 +23,9 @@ Keep this checklist in sync when those change. Flag a violation with the rule an
   `SecurityContextService#getAuthenticatedUser`, `SecurityConfig#isEnabled`/`#isFreeAccessEnabled`,
   `ObjectUtils.isNullOrUndefined`.
 - No `console.log`; arrow functions for callbacks; `if` bodies in braces.
+- Toasts via `notify(Notification.<severity>(code))` from `@ontotext/workbench-api` with a code from the registry,
+  never `toastr`/`OntoToastrService`. Texts under `notifications.<topic>.<code>` in `packages/workbench`; server
+  error text via `withDetails`, a route via `withLink`. See `docs/conventions/notifications.md`.
 
 ## Templates
 - Bind to flags the controller computes, not inline condition chains. A template calls no functions except

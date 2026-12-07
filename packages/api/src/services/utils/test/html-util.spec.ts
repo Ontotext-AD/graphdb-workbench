@@ -45,4 +45,16 @@ describe('HtmlUtil', () => {
       expect(result).toBe('<div><b>text</b></div>');
     });
   });
+
+  describe('escape', () => {
+    test('should return an empty string when no text is provided', () => {
+      expect(HtmlUtil.escape('')).toBe('');
+      expect(HtmlUtil.escape(undefined as unknown as string)).toBe('');
+    });
+
+    test('should escape the characters that have a meaning in HTML', () => {
+      expect(HtmlUtil.escape('<a href="x" title=\'y\'>Tom & Jerry</a>'))
+        .toBe('&lt;a href=&quot;x&quot; title=&#039;y&#039;&gt;Tom &amp; Jerry&lt;/a&gt;');
+    });
+  });
 });

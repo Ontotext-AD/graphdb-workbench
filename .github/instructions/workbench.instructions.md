@@ -23,8 +23,11 @@ naming, testing). Keep this checklist in sync when those change. Flag a violatio
   action buttons in `#footer`.
 - Third-party web components are wrapped in a `*-facade` component; nothing outside the facade names the wrapped
   library.
-- Toasts via `NotificationProviderService`, not `OntoToastrService`/`toastr`; no "Error!" prefix; user-triggered
-  REST calls handle failure; untranslated error codes get a fallback message.
+- Toasts via `NotificationProviderService.notify(Notification.<severity>(code))` with a code from the registry, not
+  `OntoToastrService`/`toastr`; no "Error!" prefix; user-triggered REST calls handle failure; untranslated error
+  codes get a fallback message.
+- A code's text is `notifications.<topic>.<code>` in `en` and `fr`; parameters via `withParameters`, server error
+  text via `withDetails({error})` (shown under the message), a route via `withLink`. See `docs/conventions/notifications.md`.
 
 ## Styles
 - `--gw-*` tokens only (never `--p-*` or guessed names); component-level token before a semantic one.

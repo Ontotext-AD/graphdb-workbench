@@ -9,7 +9,7 @@ export class ToastMessage extends IdModel<ToastMessage>{
   /** The type of toast message (e.g., 'success', 'error', 'warning', 'info') */
   type: ToastType;
 
-  /** The content text to be displayed in the toast notification */
+  /** The text of the toast, as sanitised HTML. */
   message: string;
 
   /** Additional configuration for the toast message */
