@@ -4,6 +4,9 @@ import {AuthenticationType} from '../../../../models/security';
 import {RepositoryLocationMockProvider} from './repository-location-mock-provider';
 import {TestUtil} from '../../../utils/test/test-util';
 import {ResponseMock} from '../../../http/test/response-mock';
+import {HttpErrorResponse} from '../../../../models/http';
+
+const STATISTICS_URL = 'rest/graphdb-settings/statistics';
 
 describe('RepositoryLocationService', () => {
   let repositoryLocationService: RepositoryLocationService;
@@ -319,5 +322,61 @@ describe('RepositoryLocationService', () => {
 
     // Then the request can be aborted with that signal
     expect(TestUtil.getRequest(url)?.signal).toBe(abortController.signal);
+  });
+
+  test('fetchStatisticsEnabled should tell whether anonymous statistics are sent', async () => {
+    TestUtil.mockResponse(new ResponseMock(STATISTICS_URL).setResponse('true'));
+
+    // When the statistics setting is fetched
+    const enabled = await repositoryLocationService.fetchStatisticsEnabled();
+
+    // Then it is the server value as a boolean
+    expect(enabled).toBe(true);
+  });
+
+  test('fetchStatisticsEnabled should reject when the server cannot return the setting', async () => {
+    // Given the server answers with 404
+    TestUtil.mockResponse(new ResponseMock(STATISTICS_URL).setStatus(404));
+
+    // When the statistics setting is fetched
+    const result = repositoryLocationService.fetchStatisticsEnabled();
+
+    // Then the request fails with the HTTP error, so the settings dialog can show it
+    await expect(result).rejects.toBeInstanceOf(HttpErrorResponse);
+  });
+
+  test('setStatisticsEnabled should send the setting to the server as a form', async () => {
+    TestUtil.mockResponse(new ResponseMock(STATISTICS_URL).setResponse(''));
+
+    // When sending anonymous statistics is turned on
+    await repositoryLocationService.setStatisticsEnabled(true);
+
+    // Then the server gets the setting as a form in a POST request
+    const request = TestUtil.getRequest(STATISTICS_URL);
+    expect(request?.method).toBe('POST');
+    expect((request?.headers as Record<string, string>)['Content-Type']).toBe('application/x-www-form-urlencoded');
+    expect(String(request?.body)).toBe('enabled=true');
+  });
+
+  test('fetchStatisticsEnabled should send the request with the given abort signal', async () => {
+    TestUtil.mockResponse(new ResponseMock(STATISTICS_URL).setResponse('false'));
+    const abortController = new AbortController();
+
+    // When the statistics setting is fetched with an abort signal
+    await repositoryLocationService.fetchStatisticsEnabled(abortController.signal);
+
+    // Then the request can be aborted with that signal
+    expect(TestUtil.getRequest(STATISTICS_URL)?.signal).toBe(abortController.signal);
+  });
+
+  test('setStatisticsEnabled should send the request with the given abort signal', async () => {
+    TestUtil.mockResponse(new ResponseMock(STATISTICS_URL).setResponse(''));
+    const abortController = new AbortController();
+
+    // When the statistics setting is saved with an abort signal
+    await repositoryLocationService.setStatisticsEnabled(false, abortController.signal);
+
+    // Then the request can be aborted with that signal
+    expect(TestUtil.getRequest(STATISTICS_URL)?.signal).toBe(abortController.signal);
   });
 });

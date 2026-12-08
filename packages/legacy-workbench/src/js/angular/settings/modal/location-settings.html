@@ -5,7 +5,7 @@
 
 <div class="modal-body">
     <form id="settingsForm" class="form-horizontal" novalidate name="settingsForm">
-        <div ng-hide="supportsStatistics" class="alert alert-info">
+        <div ng-hide="supportsStatistics" class="alert alert-info" data-test="location-settings-not-supported">
             {{'repository.anon_stats.active.location.version.not.support.settings.warning' | translate}}
         </div>
         <div ng-show="supportsStatistics" class="container" ng-init="moreInfo = false">
@@ -14,7 +14,8 @@
                 <label
                     gdb-tooltip="{{'repository.anon_stats.toggle_stats' | translate : {action: settings.statistics ? 'repository.anon_stats.disable' : 'repository.anon_stats.enable'} }}"
                     tooltip-placement="top" class="form-check-label label-base-regular">
-                    <input type="checkbox" ng-model="settings.statistics" class="form-check-input">
+                    <input type="checkbox" ng-model="settings.statistics" class="form-check-input"
+                           data-test="location-settings-statistics-checkbox">
                     {{'repository.anon_stats.send.anonymous.statistics' | translate}}
                 </label>
             </div>
@@ -66,7 +67,7 @@
     <button type="button" ng-click="cancel();" class="btn btn-secondary" data-dismiss="modal">
         {{'common.cancel.btn' | translate}}
     </button>
-    <button ng-click="submitForm();" form="settingsForm" class="btn btn-primary">
+    <button ng-click="submitForm();" form="settingsForm" class="btn btn-primary" data-test="location-settings-save-btn">
         {{'repository.anon_stats.save.settings.btn' | translate}}
     </button>
 </div>

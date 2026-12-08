@@ -96,4 +96,26 @@ export class RepositoryLocationService implements Service {
   removeDefaultRepository(signal?: AbortSignal): Promise<void> {
     return this.locationRestService.setDefaultRepository({}, signal);
   }
+
+  /**
+   * Fetches whether the active location sends anonymous statistics.
+   *
+   * @param signal - (Optional) Aborts the request.
+   * @returns A promise resolving to `true` when statistics are sent, or rejected with the server error; 404 means the
+   * location's GraphDB version doesn't support the setting.
+   */
+  fetchStatisticsEnabled(signal?: AbortSignal): Promise<boolean> {
+    return this.locationRestService.getStatisticsEnabled(signal);
+  }
+
+  /**
+   * Turns sending anonymous statistics from the active location on or off.
+   *
+   * @param enabled - `true` to send statistics.
+   * @param signal - (Optional) Aborts the request.
+   * @returns A promise resolving when the setting is saved, or rejected with the server error.
+   */
+  setStatisticsEnabled(enabled: boolean, signal?: AbortSignal): Promise<void> {
+    return this.locationRestService.setStatisticsEnabled(enabled, signal);
+  }
 }

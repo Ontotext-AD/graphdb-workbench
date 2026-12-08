@@ -67,6 +67,15 @@ Cypress.Commands.add('setDefaultRepository', (repositoryId) => {
     });
 });
 
+Cypress.Commands.add('setStatisticsEnabled', (enabled) => {
+    return cy.request({
+        method: 'POST',
+        url: 'rest/graphdb-settings/statistics',
+        form: true,
+        body: {enabled},
+    });
+});
+
 Cypress.Commands.add('removeDefaultRepository', () => {
     return cy.request({
         method: 'POST',
