@@ -88,7 +88,8 @@ error for the same problem appears next to the error; it neither merges into it 
 
 ### Retained or toast only
 
-Every notification is shown as a toast. Some are also **retained** in the notification panel for later review.
+Every notification is shown as a toast. A toast closes on its own after 10 s for an error, 8 s for a warning and 5 s
+for success and info; hovering it pauses it. Some are also **retained** in the notification panel for later review.
 
 | Severity | Retained by default |
 |---|---|

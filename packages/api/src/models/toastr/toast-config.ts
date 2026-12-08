@@ -4,7 +4,8 @@
  */
 export class ToastConfig {
   /**
-   * The duration in milliseconds for which the toast notification will be displayed.
+   * The duration in milliseconds for which the toast notification will be displayed. Defaults to the timeout of
+   * its severity.
    */
   timeout?: number;
 
@@ -29,7 +30,7 @@ export class ToastConfig {
   details?: string;
 
   constructor(data?: Partial<ToastConfig>) {
-    this.timeout = data?.timeout || 5000;
+    this.timeout = data?.timeout;
     this.onClick = data?.onClick;
     this.removeOnClick = data?.removeOnClick || false;
     this.link = data?.link;

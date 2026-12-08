@@ -1,15 +1,17 @@
 import {ToastrPosition} from './toastr-position';
-import {ToastConfig} from './toast-config';
+import {ToastType} from './toast-type';
 
 /**
  * Configuration class for the entire Toastr container.
  * Provides settings to control the behavior of all toast notifications.
- * Some of these may be overriden by individual toast messages, e.g. timeout.
- *
- * @extends ToastConfig
  */
-export class ToastrConfig extends ToastConfig{
+export class ToastrConfig {
   private static instance: ToastrConfig;
+
+  /**
+   * The time in milliseconds a toast is shown, by severity. See {@link ToastConfig.timeout}.
+   */
+  timeouts: Record<ToastType, number>;
 
   /**
    * The position of the toast container on the screen.
@@ -17,8 +19,7 @@ export class ToastrConfig extends ToastConfig{
   position: ToastrPosition;
 
   private constructor(config: ToastrConfig) {
-    super();
-    this.timeout = config.timeout;
+    this.timeouts = config.timeouts;
     this.position = config.position;
   }
 
@@ -29,7 +30,12 @@ export class ToastrConfig extends ToastConfig{
   static getDefaultConfig(): ToastrConfig {
     if(!this.instance) {
       this.instance = new ToastrConfig({
-        timeout: 5000,
+        timeouts: {
+          [ToastType.ERROR]: 10000,
+          [ToastType.WARNING]: 8000,
+          [ToastType.SUCCESS]: 5000,
+          [ToastType.INFO]: 5000,
+        },
         position: ToastrPosition.BOTTOM_RIGHT,
       });
     }

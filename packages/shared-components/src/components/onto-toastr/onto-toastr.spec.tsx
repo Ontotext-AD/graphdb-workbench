@@ -19,7 +19,8 @@ beforeAll(async () => {
   ({TranslateLabel} = await import('../translate-label/translate-label'));
 });
 
-const TIMEOUT = 5000;
+// The default timeouts of the real toastr config, which the mocked API returns.
+const TIMEOUTS = {error: 10000, warning: 8000, success: 5000, info: 5000};
 
 let nextId = 0;
 
@@ -211,14 +212,34 @@ describe('onto-toastr', () => {
     expect(badgeName('info')).toBe('Show all 100 info notifications');
   });
 
+  it.each(Object.entries(TIMEOUTS))('closes a %s toast after %i ms', async (type, timeout) => {
+    await raise(type);
+
+    await advance(timeout - 1);
+    expect(group(type)).not.toBeNull();
+
+    await advance(1);
+    expect(group(type)).toBeNull();
+  });
+
+  it('closes a toast after its own timeout instead of the default of its severity', async () => {
+    await raise('error', 'first', {timeout: 3000});
+
+    await advance(2999);
+    expect(group('error')).not.toBeNull();
+
+    await advance(1);
+    expect(group('error')).toBeNull();
+  });
+
   it('closes each toast after its own timeout and removes the group with the last one', async () => {
     await raise('error', 'first');
     await advance(1000);
-    await raise('error', 'second', {timeout: 10000});
+    await raise('error', 'second', {timeout: 20000});
     await raise('error', 'third');
     expect(badgeCount('error')).toBe('3');
 
-    await advance(TIMEOUT - 1000);
+    await advance(TIMEOUTS.error - 1000);
     expect(badgeCount('error')).toBe('2');
 
     await advance(1000);
@@ -243,7 +264,7 @@ describe('onto-toastr', () => {
 
   it('stops showing a toast joining when the toast behind it closes', async () => {
     await raise('error', 'first');
-    await advance(TIMEOUT - 1000);
+    await advance(TIMEOUTS.error - 1000);
     await join('error', 'second');
     await advance(1000);
 
@@ -259,14 +280,14 @@ describe('onto-toastr', () => {
 
     group('error').dispatchEvent(new Event('mouseenter'));
     await raise('error', 'third');
-    await advance(TIMEOUT * 2);
+    await advance(TIMEOUTS.error * 2);
 
     expect(front('error')).toEqual(['third']);
     expect(badgeCount('error')).toBe('3');
     expect(group('info')).toBeNull();
 
     group('error').dispatchEvent(new Event('mouseleave'));
-    await advance(TIMEOUT);
+    await advance(TIMEOUTS.error);
     expect(group('error')).toBeNull();
   });
 
@@ -317,7 +338,7 @@ describe('onto-toastr', () => {
     const count = badge('error').querySelector('[data-test="toast-group-badge-count"]');
     const classes = count.className;
 
-    await advance(TIMEOUT - 1000);
+    await advance(TIMEOUTS.error - 1000);
 
     expect(badgeCount('error')).toBe('2');
     expect(badge('error').querySelector('[data-test="toast-group-badge-count"]')).toBe(count);
@@ -371,11 +392,11 @@ describe('onto-toastr', () => {
     badge('error').dispatchEvent(new Event('click'));
     await page.waitForChanges();
 
-    await advance(TIMEOUT * 2);
+    await advance(TIMEOUTS.error * 2);
     expect(list('error')).toEqual(['second', 'first']);
 
     group('error').dispatchEvent(new Event('mouseleave'));
-    await advance(TIMEOUT);
+    await advance(TIMEOUTS.error);
     expect(group('error')).toBeNull();
   });
 
@@ -387,7 +408,7 @@ describe('onto-toastr', () => {
 
     group('error').dispatchEvent(new Event('mouseenter'));
     toastElement('first').dispatchEvent(new Event('mouseenter'));
-    await advance(TIMEOUT);
+    await advance(TIMEOUTS.error);
 
     expect(list('error')).toEqual(['first']);
   });
@@ -401,7 +422,7 @@ describe('onto-toastr', () => {
     toastElement('first').dispatchEvent(new Event('mouseenter'));
 
     group('error').dispatchEvent(new Event('mouseleave'));
-    await advance(TIMEOUT);
+    await advance(TIMEOUTS.error);
 
     expect(group('error')).toBeNull();
   });
@@ -428,7 +449,7 @@ function mockWorkbenchApi() {
   return {
     HtmlUtil: {sanitize: (html: string) => html},
     ToastType: {ERROR: 'error', INFO: 'info', SUCCESS: 'success', WARNING: 'warning'},
-    ToastrConfig: {getDefaultConfig: () => ({timeout: 5000, position: 'bottom-right'})},
+    ToastrConfig: {getDefaultConfig: () => ({timeouts: TIMEOUTS, position: 'bottom-right'})},
     WindowService: {getWindow: () => globalThis, getDocument: () => document},
     LanguageContextService: class {},
     Loggers: {getLoggerInstance: () => ({error: jest.fn(), warn: jest.fn()})},
