@@ -16,3 +16,4 @@ graphdb.license
 # Vulnerability scan (vulnerability-scan.Jenkinsfile)
 /vulnerability-scan/
 /branches/
+/scan-cache/

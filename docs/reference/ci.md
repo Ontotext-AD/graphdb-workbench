@@ -131,10 +131,15 @@ checks out the other branches itself.
 1. **Select branches** (`scripts/vulnerability-scan/select-branches.js`): `master`, and each release branch (`X.Y`)
    that has a commit since the previous night, a `Release ...` commit included, and builds the VEX
    (`scripts/build-vex.js`).
-2. **Scan <branch>**: builds the branch (`npm run install:ci`, `npm run build`) and runs
-   `scripts/vulnerability-scan/scan.sh`. Grype and Trivy scan `dist/sbom.cdx.json` with `--vex dist/vex.openvex.json`;
-   retire.js scans the bundles in `dist/` with `--ignorefile dist/.retireignore.json` (see
-   [VEX](bundling.md#vex)). A branch that fails to build or scan does not stop the others.
+2. **Scan branches**: three stages per branch.
+   - **Install <branch>**: `npm run install:ci`.
+   - **Build <branch>**: `npm run build`.
+   - **Scan <branch>**: `scripts/vulnerability-scan/scan.sh`. Grype and Trivy scan `dist/sbom.cdx.json` with
+     `--vex dist/vex.openvex.json`; retire.js scans the bundles in `dist/` with `--ignorefile dist/.retireignore.json`
+     (see [VEX](bundling.md#vex)). Grype and Trivy keep their databases (about 5.5 GB) in `scan-cache/`, so a build
+     downloads them once; the build removes them when it ends.
+
+   A failed stage skips the rest of its branch; the other branches are still scanned.
 3. **Report** (`scripts/vulnerability-scan/report.js`): writes `vulnerability-scan/report.md` with every finding of
    each branch, and fails the job on a High, Critical or Unknown (not yet scored) finding that the VEX does not cover, or on a branch with a
    missing scanner report. Medium and Low findings are in the report only.
