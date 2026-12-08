@@ -117,6 +117,8 @@ describe('GraphNavigatorPageComponent', () => {
   });
 
   afterEach(async () => {
+    // a signed in user would otherwise stay for the next test
+    ServiceProvider.get(SecurityContextService).updateAuthenticatedUser(undefined as unknown as AuthenticatedUser);
     await repositoryContextService.updateSelectedRepository(undefined);
     repositoryContextService.updateRepositoryList(undefined as unknown as RepositoryList);
     jest.restoreAllMocks();
@@ -138,6 +140,13 @@ describe('GraphNavigatorPageComponent', () => {
   const settle = async () => {
     await fixture.whenStable();
     fixture.detectChanges();
+  };
+
+  /** Opens the page in the first repository. */
+  const openInRepository = async () => {
+    fixture.detectChanges();
+    await selectRepository(REPOSITORY_A);
+    await settle();
   };
 
   const getFacade = () => fixture.debugElement.query(By.directive(GraphwiseReactodiaFacadeComponent));
@@ -950,62 +959,212 @@ describe('GraphNavigatorPageComponent', () => {
     });
   });
 
+  describe('read access', () => {
+    let canReadRepoSpy: jest.SpyInstance;
+
+    beforeEach(() => {
+      canReadRepoSpy = jest.spyOn(ServiceProvider.get(AuthorizationService), 'canReadRepo').mockReturnValue(false);
+    });
+
+    /**
+     * Changes the signed in user while the page is open, as a sign in or a sign out does.
+     *
+     * @param username The new user.
+     */
+    const changeUser = async (username: string) => {
+      ServiceProvider.get(SecurityContextService).updateAuthenticatedUser(new AuthenticatedUser({username}));
+      await settle();
+    };
+
+    it('should not request the settings of a repository the user cannot read', async () => {
+      // GIVEN: the user cannot read the repository.
+
+      // WHEN: the repository is selected.
+      await openInRepository();
+
+      // THEN: nothing is requested from the repository, and the diagram is not rendered.
+      expect(getSettingsSpy).not.toHaveBeenCalled();
+      expect(getFacade()).toBeNull();
+    });
+
+    it('should not build the graph of the query of a repository the user cannot read', async () => {
+      // GIVEN: the page is opened with a query, and the user cannot read the repository.
+      activatedRouteStub.snapshot.queryParams = {query: QUERY};
+
+      // WHEN: the repository is selected.
+      await openInRepository();
+
+      // THEN: the graph of the query is not requested.
+      expect(loadGraphForQuerySpy).not.toHaveBeenCalled();
+    });
+
+    it('should build the graph of the query once when the user can read the repository', async () => {
+      // GIVEN: the page is opened with a query, and the user can read the repository.
+      activatedRouteStub.snapshot.queryParams = {query: QUERY};
+      canReadRepoSpy.mockReturnValue(true);
+
+      // WHEN: the repository is selected.
+      await openInRepository();
+
+      // THEN: the graph of the query is requested once, and the diagram is rendered.
+      expect(loadGraphForQuerySpy).toHaveBeenCalledTimes(1);
+      expect(getFacade()).not.toBeNull();
+    });
+
+    it('should not seed the next repository with the seed of a repository the user cannot read', async () => {
+      // GIVEN: the page is opened with a seed in a repository the user cannot read.
+      activatedRouteStub.snapshot.queryParams = {uri: 'urn:a', query: QUERY, repositoryId: REPOSITORY_A.id};
+      canReadRepoSpy.mockImplementation((repository: Repository) => repository.id === REPOSITORY_B.id);
+      await openInRepository();
+
+      // WHEN: a repository the user can read is selected.
+      await selectRepository(REPOSITORY_B);
+      await settle();
+
+      // THEN: the seed query params are removed from the URL without a question, and the repository opens without the seed.
+      expect(confirmSpy).not.toHaveBeenCalled();
+      expect(navigateSpy).toHaveBeenCalledWith([], {
+        relativeTo: activatedRouteStub,
+        queryParams: {repositoryId: REPOSITORY_A.id},
+        replaceUrl: true
+      });
+      expect(component.seedIris()).toEqual([]);
+      expect(component.currentRepository()).toBe(REPOSITORY_B.id);
+    });
+
+    it('should ignore the graph of the query that arrives after the user changed', async () => {
+      // GIVEN: the page is opened with a query in a repository the user can read, and its graph is still loading.
+      activatedRouteStub.snapshot.queryParams = {query: QUERY};
+      canReadRepoSpy.mockReturnValue(true);
+      const firstGraph = deferred<GraphExploreLink[]>();
+      const secondGraph = deferred<GraphExploreLink[]>();
+      loadGraphForQuerySpy.mockReturnValueOnce(firstGraph.promise).mockReturnValueOnce(secondGraph.promise);
+      await openInRepository();
+
+      // WHEN: another user signs in, and the graph requested for the first user arrives first.
+      await changeUser('admin');
+      firstGraph.resolve([new GraphExploreLink({source: 'urn:old', target: 'urn:b', predicates: ['urn:p'], rawPredicates: ['p']})]);
+      await settle();
+
+      // THEN: the diagram still waits for the graph of the new user.
+      expect(component.seedGraph()).toEqual([]);
+      expect(getFacade()).toBeNull();
+
+      // AND WHEN: the graph of the new user arrives.
+      const links = [new GraphExploreLink({source: 'urn:new', target: 'urn:b', predicates: ['urn:p'], rawPredicates: ['p']})];
+      secondGraph.resolve(links);
+      await settle();
+
+      // THEN: the diagram is seeded with it.
+      expect(component.seedGraph()).toEqual(links);
+      expect(getFacade()).not.toBeNull();
+    });
+
+    it('should load the settings when a user who can read the selected repository signs in', async () => {
+      // GIVEN: the selected repository is shown to a user who cannot read it.
+      await openInRepository();
+
+      // WHEN: a user who can read it signs in, and the same repository stays selected.
+      canReadRepoSpy.mockReturnValue(true);
+      await changeUser('admin');
+
+      // THEN: the settings of the repository are loaded once, and the diagram is rendered.
+      expect(getSettingsSpy).toHaveBeenCalledTimes(1);
+      expect(getSettingsSpy).toHaveBeenCalledWith(REPOSITORY_A.id);
+      expect(getFacade()).not.toBeNull();
+    });
+
+    it('should resolve the diagram again for another user who can read the selected repository', async () => {
+      // GIVEN: the free access user drew the diagram of the selected repository.
+      canReadRepoSpy.mockReturnValue(true);
+      storeDiagram(REPOSITORY_A.id, '');
+      await openInRepository();
+
+      // WHEN: another user who can read it signs in, and the same repository stays selected.
+      await changeUser('admin');
+
+      // THEN: the diagram of the free access user is removed, and the diagram is shown for the new user.
+      expect(getStoredDiagram()).toBeNull();
+      expect(getStoredDiagramUsername()).toBe('admin');
+      expect(getFacade()).not.toBeNull();
+    });
+
+    it('should remove the diagram when a user who cannot read the selected repository signs in', async () => {
+      // GIVEN: the diagram of the selected repository is shown.
+      canReadRepoSpy.mockReturnValue(true);
+      await openInRepository();
+      expect(getFacade()).not.toBeNull();
+
+      // WHEN: a user who cannot read it signs in, and the same repository stays selected.
+      canReadRepoSpy.mockReturnValue(false);
+      await changeUser('user1');
+
+      // THEN: the diagram is removed, and nothing more is requested from the repository.
+      expect(getFacade()).toBeNull();
+      expect(getSettingsSpy).toHaveBeenCalledTimes(1);
+    });
+  });
+
   it('should create', () => {
     fixture.detectChanges();
     expect(component).toBeTruthy();
   });
 
   describe('seeding the graph from query params', () => {
-    it('should not load a graph when no query param is present', () => {
+    beforeEach(() => {
+      jest.spyOn(ServiceProvider.get(AuthorizationService), 'canReadRepo').mockReturnValue(true);
+    });
+
+    it('should not load a graph when no query param is present', async () => {
       // GIVEN: no query param.
       activatedRouteStub.snapshot.queryParams = {};
 
-      // WHEN: the page initializes.
-      fixture.detectChanges();
+      // WHEN: the page is opened in a repository the user can read.
+      await openInRepository();
 
       // THEN: no graph is requested.
       expect(loadGraphForQuerySpy).not.toHaveBeenCalled();
     });
 
-    it('should pass undefined for a missing flag so the service applies its defaults', () => {
+    it('should pass undefined for a missing flag so the service applies its defaults', async () => {
       // GIVEN: a query without inference/sameAs params.
       activatedRouteStub.snapshot.queryParams = {query: QUERY};
 
-      // WHEN: the page initializes.
-      fixture.detectChanges();
+      // WHEN: the page is opened in a repository the user can read.
+      await openInRepository();
 
       // THEN: the flags are undefined, letting the service fall back to its defaults.
       expect(loadGraphForQuerySpy).toHaveBeenCalledWith(QUERY, undefined, undefined);
     });
 
-    it('should treat an empty flag as undefined rather than forcing it off', () => {
+    it('should treat an empty flag as undefined rather than forcing it off', async () => {
       // GIVEN: bare inference/sameAs params (present in the URL but without a value).
       activatedRouteStub.snapshot.queryParams = {query: QUERY, inference: '', sameAs: ''};
 
-      // WHEN: the page initializes.
-      fixture.detectChanges();
+      // WHEN: the page is opened in a repository the user can read.
+      await openInRepository();
 
       // THEN: the empty flags resolve to undefined, not false.
       expect(loadGraphForQuerySpy).toHaveBeenCalledWith(QUERY, undefined, undefined);
     });
 
-    it('should pass false when a flag is explicitly "false"', () => {
+    it('should pass false when a flag is explicitly "false"', async () => {
       // GIVEN: inference/sameAs explicitly set to false.
       activatedRouteStub.snapshot.queryParams = {query: QUERY, inference: 'false', sameAs: 'false'};
 
-      // WHEN: the page initializes.
-      fixture.detectChanges();
+      // WHEN: the page is opened in a repository the user can read.
+      await openInRepository();
 
       // THEN: the explicit false is forwarded.
       expect(loadGraphForQuerySpy).toHaveBeenCalledWith(QUERY, false, false);
     });
 
-    it('should pass true when a flag is explicitly "true"', () => {
+    it('should pass true when a flag is explicitly "true"', async () => {
       // GIVEN: inference/sameAs explicitly set to true.
       activatedRouteStub.snapshot.queryParams = {query: QUERY, inference: 'true', sameAs: 'true'};
 
-      // WHEN: the page initializes.
-      fixture.detectChanges();
+      // WHEN: the page is opened in a repository the user can read.
+      await openInRepository();
 
       // THEN: the explicit true is forwarded.
       expect(loadGraphForQuerySpy).toHaveBeenCalledWith(QUERY, true, true);
@@ -1017,9 +1176,8 @@ describe('GraphNavigatorPageComponent', () => {
       loadGraphForQuerySpy.mockResolvedValue(links);
       activatedRouteStub.snapshot.queryParams = {query: QUERY};
 
-      // WHEN: the page initializes and the request settles.
-      fixture.detectChanges();
-      await fixture.whenStable();
+      // WHEN: the page is opened in a repository the user can read, and the request settles.
+      await openInRepository();
 
       // THEN: the resolved links seed the diagram and loading is cleared.
       expect(component.seedGraph()).toEqual(links);

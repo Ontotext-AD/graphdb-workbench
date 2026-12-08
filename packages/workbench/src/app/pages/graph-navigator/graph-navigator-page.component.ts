@@ -18,6 +18,7 @@ import {
   LanguageContextService,
   NavigationStartPayload,
   OntoToastrService,
+  Repository,
   RepositoryContextService,
   RepositoryReference,
   RuntimeConfigurationContextService,
@@ -106,12 +107,12 @@ export class GraphNavigatorPageComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     this.initSubscriptions();
     this.initSeedFromQueryParams();
-    this.initSeedGraphFromQueryParams();
   }
 
   private initSubscriptions() {
     this.subscriptions.addAll([
       this.subscribeToRepositoryChanged(),
+      this.subscribeToAuthenticatedUserChanged(),
       this.subscribeToLanguageChanged(),
       this.subscribeToThemeChanged(),
       this.subscribeToLogout(),
@@ -149,28 +150,62 @@ export class GraphNavigatorPageComponent implements OnInit, OnDestroy {
   }
 
   private subscribeToRepositoryChanged() {
-    return this.repositoryContextService.onSelectedRepositoryChanged((repository) => {
-      const repositoryId = repository?.id;
-      const repositoryReference = repository?.toRepositoryReference();
-      if (this.isDiagramContextUnchanged(repositoryReference)) {
-        return;
-      }
-      if (this.currentRepository()) {
-        this.clearDiagram();
-      }
-      // Clear the settings together with the repository change, so the facade is removed and mounted again
-      // once, with the new repository and its settings together.
-      this.settings.set(undefined);
-      this.graphNavigatorContextService.updateSettings(undefined);
-      this.graphNavigatorContextService.updateAutocompleteWarned(false);
-      this.uploadErrors.set([]);
-      this.isDiagramReady.set(false);
-      this.currentRepositoryReference.set(repositoryReference);
-      if (repositoryId) {
-        this.loadSettings(repositoryId);
-        this.resolveStoredDiagram(repositoryId);
-      }
-    }, () => this.repositoryBeforeChangeHandler());
+    return this.repositoryContextService.onSelectedRepositoryChanged(
+      (repository) => this.updateDiagramContext(repository),
+      () => this.repositoryBeforeChangeHandler()
+    );
+  }
+
+  /**
+   * Updates the diagram context for the new user, whose rights decide whether the selected repository is shown.
+   *
+   * @returns A function to unsubscribe.
+   */
+  private subscribeToAuthenticatedUserChanged(): () => void {
+    return this.securityContextService.onAuthenticatedUserChanged(
+      () => this.updateDiagramContext(this.repositoryContextService.getSelectedRepository())
+    );
+  }
+
+  /**
+   * Shows the selected repository in the diagram when the user can read it, and loads the graph of the `query` param
+   * and the repository's settings and persisted diagram.
+   *
+   * @param repository The selected repository. None when no repository is selected, then the diagram is cleared.
+   */
+  private updateDiagramContext(repository?: Repository): void {
+    // nothing is shown, and nothing is requested, for a repository the user cannot read, e.g. with only GraphQL rights
+    if (!repository || !this.authorizationService.canReadRepo(repository)) {
+      this.setDiagramContext();
+      return;
+    }
+    const repositoryReference = repository.toRepositoryReference();
+    if (this.isDiagramContextUnchanged(repositoryReference)) {
+      return;
+    }
+    this.setDiagramContext(repositoryReference);
+    this.loadSeedGraphFromQueryParams();
+    this.loadSettings(repository.id);
+    this.resolveStoredDiagram(repository.id);
+  }
+
+  /**
+   * Sets the repository the diagram is shown for, and clears the diagram and the settings of the previous one.
+   *
+   * @param repositoryReference The repository the diagram is shown for. None when no diagram is shown.
+   */
+  private setDiagramContext(repositoryReference?: RepositoryReference): void {
+    if (this.currentRepository()) {
+      this.clearDiagram();
+    }
+    // Clear the settings together with the context, so the facade is removed and mounted again
+    // once, with the new repository and its settings together.
+    this.settings.set(undefined);
+    this.graphNavigatorContextService.updateSettings(undefined);
+    this.graphNavigatorContextService.updateAutocompleteWarned(false);
+    this.uploadErrors.set([]);
+    this.isDiagramReady.set(false);
+    this.currentRepositoryReference.set(repositoryReference);
   }
 
   /**
@@ -180,8 +215,8 @@ export class GraphNavigatorPageComponent implements OnInit, OnDestroy {
    * @param repositoryReference The selected repository.
    * @returns `true` when the repository (the same ID and location) and the user of the diagram stay the same.
    */
-  private isDiagramContextUnchanged(repositoryReference?: RepositoryReference): boolean {
-    return !!repositoryReference && isSameRepository(repositoryReference, this.currentRepositoryReference()) && !this.isDiagramOfAnotherUser();
+  private isDiagramContextUnchanged(repositoryReference: RepositoryReference): boolean {
+    return isSameRepository(repositoryReference, this.currentRepositoryReference()) && !this.isDiagramOfAnotherUser();
   }
 
   /**
@@ -191,6 +226,10 @@ export class GraphNavigatorPageComponent implements OnInit, OnDestroy {
    * @returns A Promise that resolves to `true` if the user confirmed, or `false` to cancel the switch.
    */
   private repositoryBeforeChangeHandler(): Promise<boolean> {
+    // no diagram is shown, e.g. for a repository the user cannot read: the seed was for that repository, so it is removed
+    if (!this.currentRepository() && this.repositoryContextService.getSelectedRepository()) {
+      return this.clearSeed().then(() => true);
+    }
     // the repository selected again after a sign out with free access: the diagram is of the signed out user, so it is cleared
     if (!this.currentRepository() || this.isDiagramOfAnotherUser()) {
       return Promise.resolve(true);
@@ -270,6 +309,17 @@ export class GraphNavigatorPageComponent implements OnInit, OnDestroy {
     const queryParams: Params = {...this.activatedRoute.snapshot.queryParams};
     SEED_PARAMS.forEach((param) => delete queryParams[param]);
     return this.router.navigate([], {relativeTo: this.activatedRoute, queryParams, replaceUrl: true});
+  }
+
+  /**
+   * Removes the seed, from the URL too, so it is not applied to the next repository.
+   *
+   * @returns The Promise of the navigation that removes the seed query params.
+   */
+  private clearSeed(): Promise<boolean> {
+    this.seedIris.set([]);
+    this.seedGraph.set([]);
+    return this.clearSeedQueryParams();
   }
 
   /**
@@ -475,8 +525,9 @@ export class GraphNavigatorPageComponent implements OnInit, OnDestroy {
    * Reads the `query` param (a SPARQL query, e.g. a CONSTRUCT sent from the SPARQL editor) together
    * with the `sameAs`/`inference` flags, computes its graph and forwards the resulting edges as the
    * `seedGraph` for the diagram. When no `query` is provided, the diagram is not seeded this way.
+   * A graph that arrives after the diagram context changed is ignored, since a new one is loaded for that context.
    */
-  private initSeedGraphFromQueryParams(): void {
+  private loadSeedGraphFromQueryParams(): void {
     this.loading.set(true);
     const queryParams = this.activatedRoute.snapshot.queryParams;
     const query = queryParams[GraphNavigatorQueryParams.QUERY];
@@ -486,13 +537,26 @@ export class GraphNavigatorPageComponent implements OnInit, OnDestroy {
     }
     const inference = this.toOptionalBoolean(queryParams[GraphNavigatorQueryParams.INFERENCE]);
     const sameAs = this.toOptionalBoolean(queryParams[GraphNavigatorQueryParams.SAME_AS]);
+    // every change of the diagram context sets a new reference, so the same one means the context is unchanged
+    const diagramContext = this.currentRepositoryReference();
+    const isContextUnchanged = () => this.currentRepositoryReference() === diagramContext;
     this.graphExploreService.loadGraphForQuery(query, inference, sameAs)
-      .then((links) => this.seedGraph.set(links))
-      .catch((error) => {
-        this.logger.error('Failed to load graph for query', error);
-        this.toastrService.error(translate('graph_navigator.errors.graph_load_failed'));
+      .then((links) => {
+        if (isContextUnchanged()) {
+          this.seedGraph.set(links);
+        }
       })
-      .finally(() => this.loading.set(false));
+      .catch((error) => {
+        if (isContextUnchanged()) {
+          this.logger.error('Failed to load graph for query', error);
+          this.toastrService.error(translate('graph_navigator.errors.graph_load_failed'));
+        }
+      })
+      .finally(() => {
+        if (isContextUnchanged()) {
+          this.loading.set(false);
+        }
+      });
   }
 
   /**
