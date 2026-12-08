@@ -6,6 +6,7 @@ import {ProductInfoResponse} from './response/product-info-response';
  */
 export class ProductInfoRestService extends HttpService {
   private readonly VERSION_URL = 'rest/info/version';
+  private readonly EXTERNAL_URL_ENDPOINT = 'rest/info/external-url';
 
   /**
    * Retrieves the local version information of the product.
@@ -18,5 +19,15 @@ export class ProductInfoRestService extends HttpService {
    */
   getProductInfoLocal(): Promise<ProductInfoResponse> {
     return this.get<ProductInfoResponse>(`${this.VERSION_URL}?local=1`);
+  }
+
+  /**
+   * Fetches the external URL of the server: its `graphdb.external-url` setting, or its own address when not set.
+   *
+   * @param signal - (Optional) Aborts the request.
+   * @returns A promise resolving to the external URL, such as `http://graphdb.example.com:7200`.
+   */
+  getExternalUrl(signal?: AbortSignal): Promise<string> {
+    return this.get<string>(this.EXTERNAL_URL_ENDPOINT, {signal});
   }
 }

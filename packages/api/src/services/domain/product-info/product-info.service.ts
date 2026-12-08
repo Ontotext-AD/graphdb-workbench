@@ -23,4 +23,15 @@ export class ProductInfoService implements Service {
     const response = await this.productInfoRestService.getProductInfoLocal();
     return mapProductInfoResponseToModel(response);
   }
+
+  /**
+   * Fetches the external URL of the server: its `graphdb.external-url` setting, or its own address when not set.
+   *
+   * @param signal - (Optional) Aborts the request.
+   * @returns A promise resolving to the external URL, such as `http://graphdb.example.com:7200`, or rejected with the
+   * server error.
+   */
+  fetchExternalUrl(signal?: AbortSignal): Promise<string> {
+    return this.productInfoRestService.getExternalUrl(signal);
+  }
 }
