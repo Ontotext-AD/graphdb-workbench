@@ -245,15 +245,13 @@ export class OntoToastr {
 
   /**
    * Sets a timeout for automatic removal of a toast message.
-   * The value of the timeout is determined by the toast's configuration, or the default timeout, if
-   * the toast hasn't provided a value
    *
    * @param toast - The toast message to set timeout for
    */
   private setTimeoutForToast(toast: ToastMessage): void {
     this.clearToastTimeout(toast);
     const timeout = WindowService.getWindow().setTimeout(() => this.removeToast(toast),
-      toast.config?.timeout || this.config.timeout);
+      toast.config?.timeout || this.config.timeouts[toast.type]);
     this.toastToTimeout.set(toast, timeout);
   }
 
