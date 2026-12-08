@@ -11,6 +11,7 @@ The Jenkins pipeline that installs, builds, tests, validates, and analyzes the w
 - [Post Actions](#post-actions): cleanup and failure notifications.
 - [Notes](#notes): UID/GID and KSM.
 - [Code Coverage Analysis](#code-coverage-analysis): the separate, manually triggered coverage job.
+- [Vulnerability Scan](#vulnerability-scan): the nightly scan of the build with Grype, Trivy and retire.js.
 
 The `graphdb-workbench` project uses a Jenkins pipeline to automate installation, testing, building, validation, and SonarQube analysis.
 
@@ -119,6 +120,31 @@ Find the **graphdb-workbench-coverage** job in Jenkins.
 Start it using the Build with Parameters option, specifying the Git branch you want to analyze.
 
 After the job completes, the final HTML report with the results is available as a build artifact in Jenkins.
+
+---
+
+## Vulnerability Scan
+
+`vulnerability-scan.Jenkinsfile` runs every night from `master`. Configure its Jenkins job to build `master` only: the job
+checks out the other branches itself.
+
+1. **Select branches** (`scripts/vulnerability-scan/select-branches.js`): `master`, and each release branch (`X.Y`)
+   that has a commit since the previous night, a `Release ...` commit included, and builds the VEX
+   (`scripts/build-vex.js`).
+2. **Scan <branch>**: builds the branch (`npm run install:ci`, `npm run build`) and runs
+   `scripts/vulnerability-scan/scan.sh`. Grype and Trivy scan `dist/sbom.cdx.json` with `--vex dist/vex.openvex.json`;
+   retire.js scans the bundles in `dist/` with `--ignorefile dist/.retireignore.json` (see
+   [VEX](bundling.md#vex)). A branch that fails to build or scan does not stop the others.
+3. **Report** (`scripts/vulnerability-scan/report.js`): writes `vulnerability-scan/report.md` with every finding of
+   each branch, and fails the job on a High, Critical or Unknown (not yet scored) finding that the VEX does not cover, or on a branch with a
+   missing scanner report. Medium and Low findings are in the report only.
+
+The reports (`vulnerability-scan/**`) are archived as build artifacts. A failure is posted to `#frontend-notifications`
+with a line per branch (whether it failed, and its findings counted by severity) and a link to the build. Whoever is available opens a task for each
+finding: a fix, or a statement in `sbom/workbench.openvex.json`.
+
+To scan a local build: `scripts/vulnerability-scan/scan.sh dist vulnerability-scan/master`, then
+`node scripts/vulnerability-scan/report.js vulnerability-scan local master`. It needs Docker and npx.
 
 ---
 

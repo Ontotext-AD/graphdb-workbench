@@ -15,7 +15,7 @@ Deep-dive reference documentation for GraphDB Workbench internals. Each topic be
 
 ## Build & delivery
 - [Bundling](reference/bundling.md) — package builds and the root webpack build
-- [CI](reference/ci.md) — Jenkins pipeline and code coverage
+- [CI](reference/ci.md) — Jenkins pipeline, code coverage and the nightly vulnerability scan
 - [Release](reference/release.md) — release pipeline
 
 ## Testing & troubleshooting

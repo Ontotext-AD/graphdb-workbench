@@ -27,5 +27,13 @@ test_package "shared-components"
 test_package "root-config"
 
 echo ''
+echo '########################   Testing -- scripts --   ###########################'
+echo ''
+
+node --test 'scripts/**/*.test.js'
+
+handle_error "Testing scripts"
+
+echo ''
 echo '########################   All packages tested successfully!   ###########################'
 echo ''
