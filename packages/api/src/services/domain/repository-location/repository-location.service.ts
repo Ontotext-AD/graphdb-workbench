@@ -118,4 +118,16 @@ export class RepositoryLocationService implements Service {
   setStatisticsEnabled(enabled: boolean, signal?: AbortSignal): Promise<void> {
     return this.locationRestService.setStatisticsEnabled(enabled, signal);
   }
+
+  /**
+   * Fetches the RPC address of a repository location, the address its GraphDB uses in a cluster.
+   *
+   * @param uri - The URL of the location; empty for the local one.
+   * @param signal - (Optional) Aborts the request.
+   * @returns A promise resolving to the RPC address, such as `graphdb-b:7300`, or rejected with the server error (for
+   * example when the location isn't attached).
+   */
+  fetchRpcAddress(uri: string, signal?: AbortSignal): Promise<string> {
+    return this.locationRestService.getRpcAddress(uri, signal);
+  }
 }

@@ -39,11 +39,20 @@ export class RemoteLocationStubs extends Stubs {
     static stubRemoteLocationCheckByAddress(addresses) {
         addresses.forEach((address) => {
             cy.intercept(
-                'GET',
-                `/rest/info/rpc-address?location=http:%2F%2F${address.uri}`,
+                {method: 'GET', pathname: '/rest/info/rpc-address', query: {location: `http://${address.uri}`}},
                 `${address.rpc}`
             ).as(`check-remote-location-address-${address.uri}`);
         });
+    }
+
+    /**
+     * Waits for the RPC address request of a location stubbed with {@link stubRemoteLocationCheckByAddress}.
+     *
+     * @param {string} uri The location address without the protocol, as given to the stub, e.g. `pc-desktop:7203`.
+     * @return {Cypress.Chainable} The intercepted request.
+     */
+    static waitForRpcAddress(uri) {
+        return cy.wait(`@check-remote-location-address-${uri}`);
     }
 
     static stubRemoteLocationFilter() {

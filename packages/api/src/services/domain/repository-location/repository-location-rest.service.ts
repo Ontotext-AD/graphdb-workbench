@@ -5,6 +5,7 @@ import {DefaultRepositoryRequest} from './request/default-repository-request';
 
 const LOCATIONS_ENDPOINT = 'rest/locations';
 const STATISTICS_ENDPOINT = 'rest/graphdb-settings/statistics';
+const RPC_ADDRESS_ENDPOINT = 'rest/info/rpc-address';
 
 /**
  * Calls the backend endpoints for repository locations.
@@ -97,5 +98,16 @@ export class RepositoryLocationRestService extends HttpService {
       headers: {'Content-Type': 'application/x-www-form-urlencoded'},
       signal
     });
+  }
+
+  /**
+   * Fetches the RPC address of a repository location, the address its GraphDB uses in a cluster.
+   *
+   * @param uri - The URL of the location; empty for the local one.
+   * @param signal - (Optional) Aborts the request.
+   * @returns A promise resolving to the RPC address, such as `graphdb-b:7300`.
+   */
+  getRpcAddress(uri: string, signal?: AbortSignal): Promise<string> {
+    return this.get<string>(RPC_ADDRESS_ENDPOINT, {params: {location: uri}, signal});
   }
 }

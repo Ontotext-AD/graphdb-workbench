@@ -146,6 +146,8 @@ describe('Cluster management', () => {
         // Given I have opened the cluster management page
         ClusterPageSteps.visit();
         ClusterPageSteps.getClusterPage().should('be.visible');
+        // And the RPC address of the attached location is loaded
+        RemoteLocationStubs.waitForRpcAddress('pc-desktop:7203');
         ClusterPageSteps.getCreateClusterButton().should('not.have.class', 'no-cluster');
 
         // When I click on update cluster
