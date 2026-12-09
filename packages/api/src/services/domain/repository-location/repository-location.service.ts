@@ -6,6 +6,7 @@ import {
   mapActiveRepositoryLocationResponseToModel,
   mapRepositoryLocationListResponseToModel
 } from './mappers/repository-location.mapper';
+import {mapRepositoryLocationModelToRequest} from './mappers/repository-location-request.mapper';
 
 /**
  * The RepositoryLocationService class is responsible for fetching repository-location-related data from the backend
@@ -40,5 +41,16 @@ export class RepositoryLocationService implements Service {
     return this.locationRestService
       .getRepositoryLocations(signal)
       .then(mapRepositoryLocationListResponseToModel);
+  }
+
+  /**
+   * Attaches a repository location to the workbench.
+   *
+   * @param location - The location to attach.
+   * @param signal - (Optional) Aborts the request.
+   * @returns A promise resolving when the location is attached, or rejected with the server error.
+   */
+  attachRepositoryLocation(location: RepositoryLocation, signal?: AbortSignal): Promise<void> {
+    return this.locationRestService.attachRepositoryLocation(mapRepositoryLocationModelToRequest(location), signal);
   }
 }

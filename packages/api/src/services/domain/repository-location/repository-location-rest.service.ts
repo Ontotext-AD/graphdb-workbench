@@ -1,5 +1,6 @@
 import {HttpService} from '../../http/http.service';
 import {RepositoryLocationResponse} from './response/repository-location-response';
+import {RepositoryLocationRequest} from './request/repository-location-request';
 
 const LOCATIONS_ENDPOINT = 'rest/locations';
 
@@ -25,5 +26,16 @@ export class RepositoryLocationRestService extends HttpService {
    */
   getActiveRepositoryLocation(signal?: AbortSignal): Promise<RepositoryLocationResponse | ''> {
     return this.get<RepositoryLocationResponse | ''>(`${LOCATIONS_ENDPOINT}/active`, {signal});
+  }
+
+  /**
+   * Attaches a repository location to the workbench.
+   *
+   * @param location - The location to attach.
+   * @param signal - (Optional) Aborts the request.
+   * @returns A promise resolving when the location is attached.
+   */
+  attachRepositoryLocation(location: RepositoryLocationRequest, signal?: AbortSignal): Promise<void> {
+    return this.post<void>(LOCATIONS_ENDPOINT, {body: location, signal});
   }
 }
