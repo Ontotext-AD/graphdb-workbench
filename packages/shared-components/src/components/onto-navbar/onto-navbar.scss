@@ -55,7 +55,10 @@ main menu height */
   width: 100%;
   border: 0;
   background: transparent;
-  font: inherit;
+
+  // Not the font shorthand: it would reset the line-height of the links' rule, so the item would be shorter.
+  font-family: inherit;
+  font-weight: inherit;
   color: inherit;
   text-align: left;
 }
