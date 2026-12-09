@@ -14,6 +14,7 @@ import {
     RepositoryStorageService,
     RepositoryContextService,
     RepositoryLocationContextService,
+    RepositoryLocationService,
     mapRepositoryListResponseToModel,
     Repository,
     AuthorizationService,
@@ -52,6 +53,7 @@ repositories.service('$repositories', ['toastr', '$rootScope', '$timeout', '$loc
         const securityContextService = service(SecurityContextService);
         const authenticationService = service(AuthenticationService);
         const broadcastService = service(BroadcastService);
+        const repositoryLocationService = service(RepositoryLocationService);
 
         const that = this;
 
@@ -178,10 +180,9 @@ repositories.service('$repositories', ['toastr', '$rootScope', '$timeout', '$loc
             if (!quick) {
                 this.locationsShouldReload = true;
             }
-            return LocationsRestService.getActiveLocation()
-                .then(function(res) {
-                    if (res.data) {
-                        const location = res.data;
+            return $q.when(repositoryLocationService.fetchActiveRepositoryLocation())
+                .then(function(location) {
+                    if (location) {
                         if (location.active) {
                             return RepositoriesRestService.getRepositories()
                                 .then(function(result) {
@@ -233,14 +234,16 @@ repositories.service('$repositories', ['toastr', '$rootScope', '$timeout', '$loc
 
         let locationsRequestPromise;
 
-        this.getLocations = function(abortRequestPromise) {
+        // The request is shared by every caller that asks while it runs, so it is not aborted: one view leaving must
+        // not cancel it for the others.
+        this.getLocations = function() {
             if (this.locationsShouldReload || locationsRequestPromise) {
                 if (!locationsRequestPromise) {
                     this.locationsShouldReload = false;
-                    this.locations = [this.location];
-                    locationsRequestPromise = LocationsRestService.getLocations(abortRequestPromise)
-                        .then((data) => {
-                            that.locations = data.data.map((location) => new RemoteLocationModel(location));
+                    this.locations = this.location ? [new RemoteLocationModel(this.location)] : [];
+                    locationsRequestPromise = $q.when(repositoryLocationService.fetchRepositoryLocations())
+                        .then((locations) => {
+                            that.locations = locations.getItems().map((location) => new RemoteLocationModel(location));
                             return this.locations;
                         })
                         .catch(function() {
@@ -248,6 +251,7 @@ repositories.service('$repositories', ['toastr', '$rootScope', '$timeout', '$loc
                             $timeout(function() {
                                 that.locationsShouldReload = true;
                             }, 2000);
+                            return that.locations;
                         })
                         .finally(() => {
                             // when request finishes, clear the variable
