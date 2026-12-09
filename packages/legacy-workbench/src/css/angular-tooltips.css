@@ -29,6 +29,11 @@
     overflow-wrap: anywhere;
 }
 
+/* Tooltips whose text contains line breaks (e.g. "\n" in a translation) opt in via title-class="angular-tooltip-multiline". */
+.angular-tooltip.angular-tooltip-multiline {
+    white-space: pre-line;
+}
+
 .angular-tooltip.angular-tooltip-fade-in {
   opacity: 1;
 }

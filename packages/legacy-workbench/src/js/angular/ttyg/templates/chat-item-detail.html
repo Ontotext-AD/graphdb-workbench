@@ -12,6 +12,7 @@
     <div class="answers" ng-repeat="answer in chatItemDetail.answers">
         <div class="assistant">
             <div ng-if="!answer.isTerminalState" class="assistant-icon alert-help"
+                 title-class="angular-tooltip-multiline"
                  gdb-tooltip="{{'ttyg.chat_panel.labels.agent_name' | translate : { agentName: agentNameByIdMap[chatItemDetail.agentId], date: getHumanReadableQuestionTimestamp(chatItemDetail.question.timestamp), time: (chatItemDetail.question.timestamp | date:'HH:mm') } }}">
                 <i class="ri-lg ri-robot-2-line"></i>
             </div>
