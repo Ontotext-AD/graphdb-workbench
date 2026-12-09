@@ -4,6 +4,26 @@ export class MainMenuSteps {
         return cy.get('onto-navbar');
     }
 
+    static getMenuItems() {
+        return MainMenuSteps.getMainMenu().getByTestId('menu-item-root');
+    }
+
+    static verifyMenuItemsHaveSameHeight() {
+        MainMenuSteps.getMenuItems().should(($items) => {
+            const heights = [...$items].map((item) => Math.round(item.getBoundingClientRect().height));
+            expect(new Set(heights).size, `menu item heights ${heights.join(', ')}`).to.equal(1);
+        });
+    }
+
+    static toggleMenu() {
+        MainMenuSteps.getMainMenu().getByTestId('navbar-toggle').click();
+    }
+
+    // The navbar has no other mark of its collapsed state: the toggle's title is translated text.
+    static getCollapsedMenu() {
+        return MainMenuSteps.getMainMenu().find('.navbar-component.collapsed');
+    }
+
     static getMenuButton(menuName) {
         return MainMenuSteps.getMainMenu().find('.menu-element').contains(menuName);
     }
