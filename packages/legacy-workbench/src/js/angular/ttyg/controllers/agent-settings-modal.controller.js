@@ -739,7 +739,7 @@ function AgentSettingsModalController(
         return TTYGService.createAgent(newAgentPayload)
             .then((agentModel) => {
                 $uibModalInstance.close(agentModel);
-                toastr.success($translate.instant('ttyg.agent.messages.agent_save_successfully', {agentName: agentModel.name}));
+                toastr.success(decodeHTML($translate.instant('ttyg.agent.messages.agent_save_successfully', {agentName: agentModel.name})));
             })
             .catch((error) => {
                 toastr.error(getError(error, 0, TTYG_ERROR_MSG_LENGTH));
@@ -759,7 +759,7 @@ function AgentSettingsModalController(
         return TTYGService.editAgent(agentPayload)
             .then((updatedAgent) => {
                 $uibModalInstance.close(updatedAgent);
-                toastr.success($translate.instant('ttyg.agent.messages.agent_save_successfully', {agentName: updatedAgent.name}));
+                toastr.success(decodeHTML($translate.instant('ttyg.agent.messages.agent_save_successfully', {agentName: updatedAgent.name})));
             })
             .catch((error) => {
                 toastr.error(getError(error, 0, TTYG_ERROR_MSG_LENGTH));
@@ -779,7 +779,7 @@ function AgentSettingsModalController(
         return TTYGService.createAgent(agentPayload)
             .then((updatedAgent) => {
                 $uibModalInstance.close(updatedAgent);
-                toastr.success($translate.instant("ttyg.agent.messages.agent_save_successfully", {agentName: updatedAgent.name}));
+                toastr.success(decodeHTML($translate.instant("ttyg.agent.messages.agent_save_successfully", {agentName: updatedAgent.name})));
             })
             .catch((error) => {
                 toastr.error(getError(error, 0, TTYG_ERROR_MSG_LENGTH));

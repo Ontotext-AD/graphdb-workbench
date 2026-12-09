@@ -297,6 +297,7 @@ const moduleDefinition = function(translations) {
     workbench.filter('trustAsHtml', ['$translate', '$sce', ($translate, $sce) => (message) => $sce.trustAsHtml(decodeHTML(message))]);
     workbench.filter('formatNumberToLocaleString', ['$translate', ($translate) => (number) => NumberUtils.formatNumberToLocaleString(number, $translate.use())]);
     workbench.filter('htmlAsText', () => (html) => HtmlUtil.getText(html));
+    workbench.filter('decodeHtml', () => (html) => decodeHTML(html));
 };
 
 const wbInit = () => {

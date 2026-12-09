@@ -7,7 +7,7 @@
 
 <div class="modal-body">
   <h6 class="modal-title">
-    {{ 'ttyg.agent.external_integration_config_modal.label' | translate:{agentName: agentName} }}
+    {{ 'ttyg.agent.external_integration_config_modal.label' | translate:{agentName: agentName} | decodeHtml }}
   </h6>
 
   <form class="form-horizontal">
