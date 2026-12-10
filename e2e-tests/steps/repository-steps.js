@@ -40,6 +40,15 @@ export class RepositorySteps extends BaseSteps {
         return cy.get('#wb-repositories');
     }
 
+    /**
+     * Opens the settings dialog of the active location.
+     *
+     * @return {Cypress.Chainable} The settings button.
+     */
+    static openLocationSettings() {
+        return RepositorySteps.getRepositoriesPage().getByTestId('location-settings-btn').click();
+    }
+
     static getCreateRepositoryButton() {
         return cy.get('#wb-repositories-addRepositoryLink');
     }

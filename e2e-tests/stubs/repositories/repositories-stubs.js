@@ -96,6 +96,20 @@ export class RepositoriesStubs extends Stubs {
         cy.intercept('POST', '/rest/locations/active/default-repository').as('setDefaultRepository');
     }
 
+    /**
+     * Spies on the request that saves the statistics setting, as `setStatisticsEnabled`.
+     */
+    static spySetStatisticsEnabled() {
+        cy.intercept('POST', '/rest/graphdb-settings/statistics').as('setStatisticsEnabled');
+    }
+
+    /**
+     * Answers the statistics setting request with 404, as a location whose version doesn't support it.
+     */
+    static stubGetStatisticsEnabledNotFound() {
+        cy.intercept('GET', '/rest/graphdb-settings/statistics', {statusCode: 404}).as('getStatisticsEnabled');
+    }
+
     static stubEditOntopResponse(repositoryId) {
         this.interceptRepository(repositoryId, 200);
     }

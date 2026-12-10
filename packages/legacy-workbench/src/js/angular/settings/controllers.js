@@ -8,6 +8,7 @@ import {
     RoutingUtil,
     NavigationContextService,
     navigate,
+    RepositoryLocationService,
 } from '@ontotext/workbench-api';
 
 angular
@@ -23,48 +24,67 @@ angular
     .controller('RegisterLicenseCtrl', RegisterLicenseCtrl)
     .controller('LoaderSamplesCtrl', LoaderSamplesCtrl);
 
-ActiveLocationSettingsCtrl.$inject = ['$scope', 'toastr', '$uibModalInstance', 'LicenseRestService', '$translate'];
+ActiveLocationSettingsCtrl.$inject = ['$scope', 'toastr', '$uibModalInstance', '$translate', '$q'];
 
-function ActiveLocationSettingsCtrl($scope, toastr, $uibModalInstance, LicenseRestService, $translate) {
+function ActiveLocationSettingsCtrl($scope, toastr, $uibModalInstance, $translate, $q) {
+    // =========================
+    // Private variables
+    // =========================
+    const repositoryLocationService = service(RepositoryLocationService);
+
+    // =========================
+    // Public variables
+    // =========================
     $scope.supportsStatistics = true;
     $scope.settings = {statistics: false};
-    $scope.getSettings = getSettings;
 
-    function getSettings() {
-        $scope.loader = true;
-        LicenseRestService.getStatistics().then(function(response) {
-            $scope.settings.statistics = response.data === 'true';
-            $scope.supportsStatistics = true;
-        }, function(response) {
-            if (response.status === 404) {
-                $scope.supportsStatistics = false;
-            } else {
-                const msg = getError(response.data);
-                toastr.error(msg, $translate.instant('error.getting.settings'));
-            }
-        });
-    }
-
-    $scope.getSettings();
-
-    $scope.setSettings = function() {
-        $scope.loader = true;
-        LicenseRestService.toggleStatistics($scope.settings.statistics).then(function() {
-            $uibModalInstance.close();
-            toastr.success($translate.instant('saving.settings.success'));
-        }, function(response) {
-            const msg = getError(response.data);
-            toastr.error(msg, $translate.instant('saving.settings.error'));
-        });
-    };
-
+    // =========================
+    // Public functions
+    // =========================
     $scope.submitForm = function() {
-        $scope.setSettings();
+        setSettings();
     };
 
     $scope.cancel = function() {
         $uibModalInstance.dismiss('cancel');
     };
+
+    // =========================
+    // Private functions
+    // =========================
+    function getSettings() {
+        $q.when(repositoryLocationService.fetchStatisticsEnabled())
+            .then(function(enabled) {
+                $scope.settings.statistics = enabled;
+                $scope.supportsStatistics = true;
+            })
+            .catch(function(error) {
+                if (error.status === 404) {
+                    $scope.supportsStatistics = false;
+                } else {
+                    const msg = getError(error.data, error.status);
+                    toastr.error(msg, $translate.instant('error.getting.settings'));
+                }
+            });
+    }
+
+    function setSettings() {
+        $q.when(repositoryLocationService.setStatisticsEnabled($scope.settings.statistics))
+            .then(function() {
+                $uibModalInstance.close();
+                toastr.success($translate.instant('saving.settings.success'));
+            })
+            .catch(function(error) {
+                const msg = getError(error.data, error.status);
+                toastr.error(msg, $translate.instant('saving.settings.error'));
+            });
+    }
+
+    function init() {
+        getSettings();
+    }
+
+    init();
 }
 
 LicenseCtrl.$inject = ['$scope', 'toastr', '$rootScope', 'ModalService', '$translate', 'TrackingService'];

@@ -4,6 +4,7 @@ import {RepositoryLocationRequest} from './request/repository-location-request';
 import {DefaultRepositoryRequest} from './request/default-repository-request';
 
 const LOCATIONS_ENDPOINT = 'rest/locations';
+const STATISTICS_ENDPOINT = 'rest/graphdb-settings/statistics';
 
 /**
  * Calls the backend endpoints for repository locations.
@@ -71,5 +72,30 @@ export class RepositoryLocationRestService extends HttpService {
    */
   setDefaultRepository(request: DefaultRepositoryRequest, signal?: AbortSignal): Promise<void> {
     return this.post<void>(`${LOCATIONS_ENDPOINT}/active/default-repository`, {body: request, signal});
+  }
+
+  /**
+   * Fetches whether the active location sends anonymous statistics.
+   *
+   * @param signal - (Optional) Aborts the request.
+   * @returns A promise resolving to `true` when statistics are sent.
+   */
+  getStatisticsEnabled(signal?: AbortSignal): Promise<boolean> {
+    return this.get<boolean>(STATISTICS_ENDPOINT, {signal});
+  }
+
+  /**
+   * Turns sending anonymous statistics from the active location on or off.
+   *
+   * @param enabled - `true` to send statistics.
+   * @param signal - (Optional) Aborts the request.
+   * @returns A promise resolving when the setting is saved.
+   */
+  setStatisticsEnabled(enabled: boolean, signal?: AbortSignal): Promise<void> {
+    return this.post<void>(STATISTICS_ENDPOINT, {
+      body: new URLSearchParams({enabled: String(enabled)}),
+      headers: {'Content-Type': 'application/x-www-form-urlencoded'},
+      signal
+    });
   }
 }
