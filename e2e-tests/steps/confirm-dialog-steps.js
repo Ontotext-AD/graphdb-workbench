@@ -1,15 +1,33 @@
-import {BaseSteps} from './base-steps.js';
-
 /**
- * Steps for the confirmation dialog of the new Workbench (PrimeNG `p-confirmdialog`), which asks to confirm an action or
- * only informs the user.
+ * Steps for the confirmation dialog of the new (Angular) views. The dialog is declared once in the application root
+ * and PrimeNG renders it at the end of the body, outside any page. It is located by its ARIA role together with the
+ * confirm-dialog class, because PrimeNG also puts the role on the always present, empty p-dialog wrapper. Its parts
+ * are located by data-test.
  */
-export class ConfirmDialogSteps extends BaseSteps {
+export class ConfirmDialogSteps {
     static getDialog() {
-        return cy.get('.p-confirmdialog');
+        return cy.get('[role="alertdialog"].confirm-dialog');
+    }
+
+    static getContent() {
+        return this.getDialog().getByTestId('confirm-dialog-content');
+    }
+
+    static getConfirmButton() {
+        return this.getDialog().getByTestId('confirm-dialog-confirm-btn');
+    }
+
+    static getCancelButton() {
+        return this.getDialog().getByTestId('confirm-dialog-cancel-btn');
     }
 
     static confirm() {
-        ConfirmDialogSteps.getDialog().find('.confirm-btn').click();
+        this.getConfirmButton().click();
+        this.getDialog().should('not.exist');
+    }
+
+    static cancel() {
+        this.getCancelButton().click();
+        this.getDialog().should('not.exist');
     }
 }

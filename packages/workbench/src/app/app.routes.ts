@@ -4,12 +4,13 @@ import {RepositoryPermissionType, ViewRestrictionCondition} from '@ontotext/work
 
 export const routes: WorkbenchRoute[] = [
   {
-    path: 'sparql-new',
+    path: 'sparql',
     data: {
       title: 'sparql_editor.title',
       helpInfo: 'sparql_editor.helpInfo',
       documentationUrl: 'sparql-queries.html',
       viewRestrictions: [ViewRestrictionCondition.IS_REPOSITORY_NOT_SELECTED],
+      requiredRepositoryPermission: RepositoryPermissionType.READ,
     },
     resolve: {documentationLink: documentationLinkResolve},
     loadComponent: () => import('./pages/sparql-editor/sparql-editor-page.component').then(m => m.SparqlEditorPageComponent)
