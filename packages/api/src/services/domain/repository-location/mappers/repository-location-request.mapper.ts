@@ -3,7 +3,7 @@ import {MapperFn} from '../../../../providers/mapper/mapper-fn';
 import {RepositoryLocationRequest} from '../request/repository-location-request';
 
 /**
- * Maps a {@link RepositoryLocation} to the data the server takes when a location is added.
+ * Maps a {@link RepositoryLocation} to the data the server takes when a location is added or edited.
  *
  * @param location - The location model.
  * @returns The location as the server takes it.

@@ -53,4 +53,15 @@ export class RepositoryLocationService implements Service {
   attachRepositoryLocation(location: RepositoryLocation, signal?: AbortSignal): Promise<void> {
     return this.locationRestService.attachRepositoryLocation(mapRepositoryLocationModelToRequest(location), signal);
   }
+
+  /**
+   * Saves the changes to a repository location.
+   *
+   * @param location - The location to save; its URL says which location it is.
+   * @param signal - (Optional) Aborts the request.
+   * @returns A promise resolving when the location is saved, or rejected with the server error.
+   */
+  editRepositoryLocation(location: RepositoryLocation, signal?: AbortSignal): Promise<void> {
+    return this.locationRestService.editRepositoryLocation(mapRepositoryLocationModelToRequest(location), signal);
+  }
 }

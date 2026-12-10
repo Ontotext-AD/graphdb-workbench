@@ -2,7 +2,7 @@ import {AuthenticationType} from '../../../../models/security';
 import {RepositoryLocationType} from '../../../../models/repository-location';
 
 /**
- * The repository location data the server takes when a location is added.
+ * The repository location data the server takes when a location is added or edited.
  */
 export interface RepositoryLocationRequest {
   /** The location URL. */

@@ -143,11 +143,11 @@ export class HttpService {
   put<T>(url: string, options?: HttpOptionsHttpResponse): Promise<HttpResponse<T>>
 
   put<T>(url: string, options?: HttpOptionsTypedResponse): Promise<HttpResponseResult<T>> {
-    const {params, body, headers, responseType = 'body'} = options ?? {};
+    const {params, body, headers, signal, responseType = 'body'} = options ?? {};
     if (responseType === 'response') {
-      return this.request<T>(url, 'PUT', {params, body, headers}, 'response');
+      return this.request<T>(url, 'PUT', {params, body, headers, signal}, 'response');
     }
-    return this.request<T>(url, 'PUT', {params, body, headers}, 'body');
+    return this.request<T>(url, 'PUT', {params, body, headers, signal}, 'body');
   }
 
   /**

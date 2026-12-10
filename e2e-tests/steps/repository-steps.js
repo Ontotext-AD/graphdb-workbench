@@ -12,7 +12,7 @@ export class RepositorySteps extends BaseSteps {
      * `false` to act on the page while the locations still load.
      */
     static visit({waitForLocations = true} = {}) {
-        cy.intercept('/rest/locations').as('getLocations');
+        cy.intercept('GET', '/rest/locations').as('getLocations');
         cy.intercept(REPOSITORIES_URL + '/all').as('getRepositories');
         cy.visit('/repository');
         if (!waitForLocations) {
@@ -438,14 +438,12 @@ export class RepositorySteps extends BaseSteps {
         RepositorySteps.getEditOntopicInstanceBtn(url).click();
     }
 
-    static getEditSparqlInstanceBtn(row) {
-        return cy.get('#wb-repositories-ontopic-sparql-repositoryInGetRepositories tbody tr')
-            .eq(row)
-            .find('.edit-sparql-location');
+    static getEditSparqlLocationBtn(url) {
+        return RepositorySteps.getRepositoriesPage().getByTestId(`repository-edit-sparql-location-${url}`);
     }
 
-    static editSparqlInstance(row) {
-        RepositorySteps.getEditSparqlInstanceBtn(row).click();
+    static editSparqlLocation(url) {
+        RepositorySteps.getEditSparqlLocationBtn(url).click();
     }
 
     static getRestartRemoteRepoButton(row) {
