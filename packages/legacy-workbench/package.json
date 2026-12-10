@@ -43,8 +43,7 @@
         "eslint-config-google": "^0.13.0",
         "is-obj": "^2.0.0",
         "less": "^3.10.3",
-        "minimist": "^1.2.5",
-        "sonarqube-scanner": "^5.1.0"
+        "minimist": "^1.2.5"
     },
     "dependencies": {
         "angucomplete-alt": "2.4.1",

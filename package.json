@@ -129,5 +129,8 @@
     },
     "scarfSettings": {
         "enabled": false
+    },
+    "overrides": {
+        "node-gyp": "^13.2.0"
     }
 }
