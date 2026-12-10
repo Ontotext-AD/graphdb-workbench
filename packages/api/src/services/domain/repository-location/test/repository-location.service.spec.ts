@@ -7,6 +7,7 @@ import {ResponseMock} from '../../../http/test/response-mock';
 import {HttpErrorResponse} from '../../../../models/http';
 
 const STATISTICS_URL = 'rest/graphdb-settings/statistics';
+const RPC_ADDRESS_URL = 'rest/info/rpc-address?location=http%3A%2F%2Fgraphdb-b%3A7200';
 
 describe('RepositoryLocationService', () => {
   let repositoryLocationService: RepositoryLocationService;
@@ -378,5 +379,37 @@ describe('RepositoryLocationService', () => {
 
     // Then the request can be aborted with that signal
     expect(TestUtil.getRequest(STATISTICS_URL)?.signal).toBe(abortController.signal);
+  });
+
+  test('fetchRpcAddress should return the RPC address of the location', async () => {
+    TestUtil.mockResponse(new ResponseMock(RPC_ADDRESS_URL).setResponse('graphdb-b:7300'));
+
+    // When the RPC address of a location is fetched
+    const rpcAddress = await repositoryLocationService.fetchRpcAddress('http://graphdb-b:7200');
+
+    // Then it is the address the server returns
+    expect(rpcAddress).toBe('graphdb-b:7300');
+  });
+
+  test('fetchRpcAddress should reject with the server error when the location is not attached', async () => {
+    const serverError = {message: 'Location http://graphdb-b:7200 is not attached.'};
+    TestUtil.mockResponse(new ResponseMock(RPC_ADDRESS_URL).setStatus(500).setResponse(serverError));
+
+    // When the RPC address of a location that isn't attached is fetched
+    const rpcAddress = repositoryLocationService.fetchRpcAddress('http://graphdb-b:7200');
+
+    // Then the promise is rejected with the server's status and message
+    await expect(rpcAddress).rejects.toMatchObject({status: 500, data: serverError});
+  });
+
+  test('fetchRpcAddress should send the request with the given abort signal', async () => {
+    TestUtil.mockResponse(new ResponseMock(RPC_ADDRESS_URL).setResponse('graphdb-b:7300'));
+    const abortController = new AbortController();
+
+    // When the RPC address is fetched with an abort signal
+    await repositoryLocationService.fetchRpcAddress('http://graphdb-b:7200', abortController.signal);
+
+    // Then the request can be aborted with that signal
+    expect(TestUtil.getRequest(RPC_ADDRESS_URL)?.signal).toBe(abortController.signal);
   });
 });

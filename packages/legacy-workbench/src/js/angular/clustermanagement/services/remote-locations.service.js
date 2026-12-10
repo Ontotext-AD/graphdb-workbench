@@ -1,13 +1,12 @@
-import 'angular/rest/locations.rest.service';
 import {RepositoryLocationService, service} from '@ontotext/workbench-api';
 
 angular
     .module('graphdb.framework.clustermanagement.services.remote-locations', [])
     .factory('RemoteLocationsService', RemoteLocationsService);
 
-RemoteLocationsService.$inject = ['$http', 'toastr', '$uibModal', 'LocationsRestService', '$translate', '$q'];
+RemoteLocationsService.$inject = ['$http', 'toastr', '$uibModal', '$translate', '$q'];
 
-function RemoteLocationsService($http, toastr, $uibModal, LocationsRestService, $translate, $q) {
+function RemoteLocationsService($http, toastr, $uibModal, $translate, $q) {
     const repositoryLocationService = service(RepositoryLocationService);
 
     return {
@@ -32,8 +31,8 @@ function RemoteLocationsService($http, toastr, $uibModal, LocationsRestService, 
     function getRemoteLocationsRpcAddresses(locationsArray) {
         const rpcAddressFetchers = locationsArray.filter((location) => !location.isLocal && !location.error).map((location) => {
             return getLocationRpcAddress(location)
-                .then((response) => {
-                    location.rpcAddress = response.data;
+                .then((rpcAddress) => {
+                    location.rpcAddress = rpcAddress;
                     location.isAvailable = true;
                     return location;
                 })
@@ -74,7 +73,7 @@ function RemoteLocationsService($http, toastr, $uibModal, LocationsRestService, 
      * @return {Promise<String>} the rpc address of the location
      */
     function getLocationRpcAddress(location) {
-        return LocationsRestService.getLocationRpcAddress(location.endpoint);
+        return $q.when(repositoryLocationService.fetchRpcAddress(location.endpoint));
     }
 
     function isInCluster(clusterNodes, location) {
