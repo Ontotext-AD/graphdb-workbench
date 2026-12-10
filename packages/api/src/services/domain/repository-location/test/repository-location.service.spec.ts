@@ -270,4 +270,54 @@ describe('RepositoryLocationService', () => {
     // Then the request can be aborted with that signal
     expect(TestUtil.getRequest(url)?.signal).toBe(abortController.signal);
   });
+
+  test('setDefaultRepository should make the repository the default one of the active location', async () => {
+    const url = 'rest/locations/active/default-repository';
+    TestUtil.mockResponse(new ResponseMock(url).setResponse(''));
+
+    // When a repository is made the default one
+    await repositoryLocationService.setDefaultRepository('books');
+
+    // Then the server gets the repository in a POST request
+    const request = TestUtil.getRequest(url);
+    expect(request?.method).toBe('POST');
+    expect(JSON.parse(request?.body as string)).toEqual({defaultRepository: 'books'});
+  });
+
+  test('removeDefaultRepository should leave the active location without a default repository', async () => {
+    const url = 'rest/locations/active/default-repository';
+    TestUtil.mockResponse(new ResponseMock(url).setResponse(''));
+
+    // When the default repository is removed
+    await repositoryLocationService.removeDefaultRepository();
+
+    // Then the server gets a POST request without a repository
+    const request = TestUtil.getRequest(url);
+    expect(request?.method).toBe('POST');
+    expect(JSON.parse(request?.body as string)).toEqual({});
+  });
+
+  test('setDefaultRepository should send the request with the given abort signal', async () => {
+    const url = 'rest/locations/active/default-repository';
+    TestUtil.mockResponse(new ResponseMock(url).setResponse(''));
+    const abortController = new AbortController();
+
+    // When a repository is made the default one with an abort signal
+    await repositoryLocationService.setDefaultRepository('books', abortController.signal);
+
+    // Then the request can be aborted with that signal
+    expect(TestUtil.getRequest(url)?.signal).toBe(abortController.signal);
+  });
+
+  test('removeDefaultRepository should send the request with the given abort signal', async () => {
+    const url = 'rest/locations/active/default-repository';
+    TestUtil.mockResponse(new ResponseMock(url).setResponse(''));
+    const abortController = new AbortController();
+
+    // When the default repository is removed with an abort signal
+    await repositoryLocationService.removeDefaultRepository(abortController.signal);
+
+    // Then the request can be aborted with that signal
+    expect(TestUtil.getRequest(url)?.signal).toBe(abortController.signal);
+  });
 });

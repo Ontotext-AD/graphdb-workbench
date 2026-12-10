@@ -89,6 +89,13 @@ export class RepositoriesStubs extends Stubs {
         cy.intercept('DELETE', '/rest/locations?**').as('deleteLocation');
     }
 
+    /**
+     * Spies on the request that sets or removes the default repository, as `setDefaultRepository`.
+     */
+    static spySetDefaultRepository() {
+        cy.intercept('POST', '/rest/locations/active/default-repository').as('setDefaultRepository');
+    }
+
     static stubEditOntopResponse(repositoryId) {
         this.interceptRepository(repositoryId, 200);
     }

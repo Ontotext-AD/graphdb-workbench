@@ -58,6 +58,24 @@ Cypress.Commands.add('presetRepository', (id, location = '') => {
     cy.log('Pre-set repository:', id);
 });
 
+Cypress.Commands.add('setDefaultRepository', (repositoryId) => {
+    return cy.request({
+        method: 'POST',
+        url: 'rest/locations/active/default-repository',
+        body: {defaultRepository: repositoryId},
+        headers: {'Content-Type': 'application/json'},
+    });
+});
+
+Cypress.Commands.add('removeDefaultRepository', () => {
+    return cy.request({
+        method: 'POST',
+        url: 'rest/locations/active/default-repository',
+        body: {},
+        headers: {'Content-Type': 'application/json'},
+    });
+});
+
 Cypress.Commands.add('unsetRepository', () => {
     cy.removeLocalStorage(PRESET_REPO);
     cy.waitUntil(() =>
