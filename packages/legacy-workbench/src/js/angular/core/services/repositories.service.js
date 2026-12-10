@@ -1,7 +1,6 @@
 /* eslint-disable no-invalid-this */
 import 'angular/core/services';
 import 'angular/rest/repositories.rest.service';
-import 'angular/rest/locations.rest.service';
 import 'angular/rest/license.rest.service';
 import 'ng-file-upload/dist/ng-file-upload.min';
 import 'ng-file-upload/dist/ng-file-upload-shim.min';
@@ -29,7 +28,6 @@ import {
 const modules = [
     'ngCookies',
     'graphdb.framework.rest.repositories.service',
-    'graphdb.framework.rest.locations.service',
     'graphdb.framework.rest.license.service',
     'toastr',
     'graphdb.framework.utils.event-emitter-service',

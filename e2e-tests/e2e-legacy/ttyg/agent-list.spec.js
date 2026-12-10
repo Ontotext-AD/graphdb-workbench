@@ -2,6 +2,7 @@ import {TTYGViewSteps} from "../../steps/ttyg/ttyg-view-steps";
 import {TTYGStubs} from "../../stubs/ttyg/ttyg-stubs";
 import {RepositoriesStubs} from "../../stubs/repositories/repositories-stubs";
 import {TtygAgentSettingsModalSteps} from "../../steps/ttyg/ttyg-agent-settings-modal.steps";
+import {ToasterSteps} from "../../steps/toaster-steps";
 
 describe('TTYG agent list', () => {
     beforeEach(() => {
@@ -123,5 +124,43 @@ describe('TTYG agent list', () => {
             .then((val) => {
                 expect(val).to.equal('http://user-pc:7200/rest/llm/ttyg/asst_G8EtHyT8kAGeDmCa3Nh6y74v/dify');
             });
+    });
+
+    it('should show an error when the external URL cannot be loaded', () => {
+        // Given there are agents
+        TTYGStubs.stubAgentListGet('/ttyg/agent/get-agent-list-autocomplete-query.json');
+        // And the server cannot resolve the external URL
+        TTYGStubs.stubGetExternalUrlError();
+        // And I have opened the ttyg page
+        TTYGViewSteps.visit();
+        cy.wait('@get-agent-list');
+        // When I open the External integration configuration of an agent
+        TTYGViewSteps.expandAgentsSidebar();
+        TTYGViewSteps.toggleAgentActionMenu(0);
+        TTYGViewSteps.openExternalIntegrationConfigButton(0);
+        cy.wait('@external-url');
+        // Then I see the server error
+        ToasterSteps.verifyError('Cannot resolve the external URL');
+        // And the dialog doesn't open
+        TtygAgentSettingsModalSteps.getExternalIntegrationModal().should('not.exist');
+    });
+
+    it('should show a generic error when the server cannot be reached', () => {
+        // Given there are agents
+        TTYGStubs.stubAgentListGet('/ttyg/agent/get-agent-list-autocomplete-query.json');
+        // And the server cannot be reached
+        TTYGStubs.stubGetExternalUrlNetworkError();
+        // And I have opened the ttyg page
+        TTYGViewSteps.visit();
+        cy.wait('@get-agent-list');
+        // When I open the External integration configuration of an agent
+        TTYGViewSteps.expandAgentsSidebar();
+        TTYGViewSteps.toggleAgentActionMenu(0);
+        TTYGViewSteps.openExternalIntegrationConfigButton(0);
+        cy.wait('@external-url');
+        // Then I see a generic error
+        ToasterSteps.verifyError('Generic error');
+        // And the dialog doesn't open
+        TtygAgentSettingsModalSteps.getExternalIntegrationModal().should('not.exist');
     });
 });

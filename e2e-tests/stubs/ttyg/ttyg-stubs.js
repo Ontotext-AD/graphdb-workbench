@@ -212,6 +212,23 @@ export class TTYGStubs extends Stubs {
         }).as('external-url');
     }
 
+    /**
+     * Answers the external URL request with a server error, as `external-url`.
+     */
+    static stubGetExternalUrlError() {
+        cy.intercept('GET', 'rest/info/external-url', {
+            statusCode: 500,
+            body: {message: 'Cannot resolve the external URL'},
+        }).as('external-url');
+    }
+
+    /**
+     * Fails the external URL request as if the server can't be reached, as `external-url`.
+     */
+    static stubGetExternalUrlNetworkError() {
+        cy.intercept('GET', 'rest/info/external-url', {forceNetworkError: true}).as('external-url');
+    }
+
     static stubForApiType(type = 'default') {
         const fixtures = {
             default: '/ttyg/agent/get-agent-defaults.json',
