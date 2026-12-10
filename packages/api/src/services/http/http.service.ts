@@ -213,11 +213,11 @@ export class HttpService {
   delete<T>(url: string, options?: HttpOptionsHttpResponse): Promise<HttpResponse<T>>
 
   delete<T>(url: string, options?: HttpOptionsTypedResponse): Promise<HttpResponseResult<T>> {
-    const {params, headers, responseType = 'body'} = options ?? {};
+    const {params, headers, signal, responseType = 'body'} = options ?? {};
     if (responseType === 'response') {
-      return this.request<T>(url, 'DELETE', {params, headers}, 'response');
+      return this.request<T>(url, 'DELETE', {params, headers, signal}, 'response');
     }
-    return this.request<T>(url, 'DELETE', {params, headers}, 'body');
+    return this.request<T>(url, 'DELETE', {params, headers, signal}, 'body');
   }
 
   /**

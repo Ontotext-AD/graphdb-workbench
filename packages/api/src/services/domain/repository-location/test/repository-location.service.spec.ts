@@ -247,4 +247,27 @@ describe('RepositoryLocationService', () => {
     // Then the request can be aborted with that signal
     expect(TestUtil.getRequest('rest/locations')?.signal).toBe(abortController.signal);
   });
+
+  test('detachRepositoryLocation should ask the server to remove the location', async () => {
+    const url = 'rest/locations?uri=http%3A%2F%2Fendpoint%2Frepo';
+    TestUtil.mockResponse(new ResponseMock(url).setResponse(''));
+
+    // When a location is removed
+    await repositoryLocationService.detachRepositoryLocation('http://endpoint/repo');
+
+    // Then the server gets a DELETE request with the location URL
+    expect(TestUtil.getRequest(url)?.method).toBe('DELETE');
+  });
+
+  test('detachRepositoryLocation should send the request with the given abort signal', async () => {
+    const url = 'rest/locations?uri=http%3A%2F%2Fendpoint%2Frepo';
+    TestUtil.mockResponse(new ResponseMock(url).setResponse(''));
+    const abortController = new AbortController();
+
+    // When a location is removed with an abort signal
+    await repositoryLocationService.detachRepositoryLocation('http://endpoint/repo', abortController.signal);
+
+    // Then the request can be aborted with that signal
+    expect(TestUtil.getRequest(url)?.signal).toBe(abortController.signal);
+  });
 });
