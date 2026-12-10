@@ -59,6 +59,9 @@
     "piscina": "^5.3.2",
     "sockjs": {
       "uuid": "^11.1.1"
-    }
+    },
+    "http-proxy-middleware@3": "^3.0.10",
+    "terser": "^5.51.4",
+    "websocket-driver": "^0.8.3"
   }
 }
