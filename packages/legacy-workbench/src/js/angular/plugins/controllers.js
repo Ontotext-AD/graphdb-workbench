@@ -38,6 +38,7 @@ function PluginsCtrl($scope, $interval, toastr, $repositories, $timeout, Plugins
         $scope.pluginsFilter = {query: ''};
         $scope.plugins = [];
         $scope.displayedPlugins = [];
+        $scope.noPluginsMatch = false;
     };
 
     const getPlugins = function() {
@@ -60,10 +61,16 @@ function PluginsCtrl($scope, $interval, toastr, $repositories, $timeout, Plugins
     };
 
     $scope.buildPluginsArray = function(plugins) {
-        return plugins.map((plugin) => ({
-            name: plugin.s.value,
-            enabled: plugin.o.value === 'true',
-        })).filter(function(plugin) {
+        return plugins.map((plugin) => {
+            const enabled = plugin.o.value === 'true';
+            return {
+                name: plugin.s.value,
+                enabled: enabled,
+                statusLabel: enabled ? 'common.on.btn' : 'common.off.btn',
+                statusClass: enabled ? 'tag-primary' : 'tag-default',
+                toggleAction: enabled ? 'deactivate' : 'activate',
+            };
+        }).filter(function(plugin) {
             return plugin.name !== 'plugincontrol' && plugin.name !== 'literals-index';
         }).sort(function(a, b) {
             const textA = a.name.toLowerCase();
@@ -74,8 +81,9 @@ function PluginsCtrl($scope, $interval, toastr, $repositories, $timeout, Plugins
 
     $scope.filterResults = function() {
         const matchedPlugins = $scope.plugins.filter((plugin) => plugin.name.includes($scope.pluginsFilter.query));
+        $scope.noPluginsMatch = matchedPlugins.length === 0;
         if (displayedPluginsChanged(matchedPlugins)) {
-            $scope.updateDisplayedPlugins(matchedPlugins);
+            $scope.displayedPlugins = matchedPlugins;
         }
     };
 
@@ -98,13 +106,6 @@ function PluginsCtrl($scope, $interval, toastr, $repositories, $timeout, Plugins
         return false;
     };
 
-    $scope.updateDisplayedPlugins = function(plugins) {
-        $scope.displayedPlugins = plugins;
-        setTimeout(function() {
-            $scope.applyRowStyles();
-        }, 0);
-    };
-
     $scope.setLoader = function(loader, message) {
         $timeout.cancel($scope.loaderTimeout);
         if (loader) {
@@ -125,11 +126,6 @@ function PluginsCtrl($scope, $interval, toastr, $repositories, $timeout, Plugins
 
     $scope.$on('$destroy', function() {
         cancelTimer();
-        $(window).off('resize.plugin');
-    });
-
-    $(window).on('resize.plugin', function() {
-        $scope.applyRowStyles();
     });
 
     function cancelTimer() {
@@ -137,42 +133,6 @@ function PluginsCtrl($scope, $interval, toastr, $repositories, $timeout, Plugins
             $interval.cancel(timer);
         }
     }
-
-    $scope.applyRowStyles = function() {
-        const tableWidth = $('#wb-plugins-pluginInPlugins').width();
-        const rowWidth = $('.wb-plugins-row').width();
-        const columnPerRow = Math.floor(tableWidth / rowWidth);
-        $('.wb-plugins-row').toArray().forEach((value, index) => {
-            if ($scope.isGreyBackground(columnPerRow, index)) {
-                $(value).addClass('grey-row');
-            } else {
-                $(value).removeClass('grey-row');
-            }
-        });
-    };
-
-    $scope.isGreyBackground = function(columnPerRow, index) {
-        const row = Math.floor(index / columnPerRow) + 1;
-        const oddRow = row % 2 !== 1;
-        const evenElement = index % 2 !== 0;
-        const evenColumns = columnPerRow % 2 !== 0;
-
-        if (evenColumns) {
-            if (oddRow && !evenElement || !oddRow && !evenElement) {
-                return true;
-            }
-            if (oddRow && evenElement || !oddRow && evenElement) {
-                return false;
-            }
-        } else {
-            if (oddRow && !evenElement || !oddRow && evenElement) {
-                return false;
-            }
-            if (oddRow && evenElement || !oddRow && !evenElement) {
-                return true;
-            }
-        }
-    };
 
     $scope.togglePlugin = function(pluginName, enabled) {
         const repoId = $scope.getActiveRepository();

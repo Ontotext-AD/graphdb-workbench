@@ -5,6 +5,14 @@ export class PluginsSteps extends BaseSteps {
         cy.visit('/plugins');
     }
 
+    static visitWithTheme(themeMode) {
+        cy.visit('/plugins', {
+            onBeforeLoad(win) {
+                win.localStorage.setItem('ontotext.gdb.application.settings', JSON.stringify({themeMode}));
+            }
+        });
+    }
+
     static getPluginsView() {
         return cy.get('#plugins');
     }
@@ -15,6 +23,10 @@ export class PluginsSteps extends BaseSteps {
 
     static getPluginsList() {
         return this.getPluginsView().getByTestId('plugins-list');
+    }
+
+    static getPluginRows() {
+        return this.getPluginsList().find('.plugin-item');
     }
 
     static waitUntilPluginsPageIsLoaded() {

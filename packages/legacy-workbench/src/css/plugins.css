@@ -1,18 +1,3 @@
-.grey-row {
-    background-color: rgba(0, 0, 0, .05);
-}
-
-.wb-plugins-td {
-    width: 50%;
-    float: left;
-    padding: 0;
-}
-
-.wb-plugins-row {
-    height: 80%;
-}
-
-
 .plugins-header {
     float: left;
     width: 250px;
@@ -22,10 +7,6 @@
     #toggleIndex {
         display: inline-block;
         width: 600px;
-    }
-
-    #toggleAndTag {
-        float: right;
     }
 }
 
@@ -39,33 +20,63 @@
     align-items: center;
 }
 
-table {
+/* <output> is inline by default; the alert needs to be a block like the div it replaces. */
+.no-plugins-match-alert {
+    display: block;
+}
+
+.plugins-list {
+    display: flex;
+    flex-wrap: wrap;
+    list-style: none;
+    margin: 0;
+    padding: 0;
     width: 100%;
 }
 
-/* The header row is read by screen readers only, so it must not take any space. The rows are inline-flex (see tr
-   below), which would give it the height of a line, so it is a block-level flex row. */
-#plugins .sr-only-table-header tr {
+.plugins-list .plugin-item {
+    background-color: var(--gw-datatable-row-striped-background);
+    align-items: center;
+    border-bottom: 1px solid var(--gw-datatable-body-cell-border-color);
     display: flex;
+    padding: 0.8rem;
 }
 
-#plugins .sr-only-table-header th {
-    padding: 0;
-    border: 0;
+.plugins-list .plugin-item .lead-container {
+    padding: 0.18rem 1.1rem 0.18rem 0;
+    width: 100%;
+}
+.plugins-list .plugin-item .lead {
+    align-items: center;
+    display: flex;
+    flex: 1 1 auto;
+    justify-content: space-between;
+    margin: 0;
+    width: 100%;
 }
 
-tr {
+.plugins-list .plugin-item-controls {
+    align-items: center;
     display: inline-flex;
+    gap: 0.5rem;
 }
 
-@media all and (max-width: 800px) {
+.plugins-list li {
+    width: 100%;
+}
 
-    tr {
-        display: table-row;
+@media only screen and (min-width: 860px) {
+    .plugins-list li{
+        width: 625px;
     }
+}
+/* The light theme has no row background, so the list shows the page background. The hover rule below still applies. */
+:root:not(.dark) .plugins-list .plugin-item:not(:hover) {
+    background-color: transparent;
+}
 
-    tr {
-        /*float: none;*/
-        min-width: 100%;
-    }
+/* Hover highlight. It comes last so it also overrides the stripe colour on striped rows. */
+.plugins-list .plugin-item:hover {
+    background-color: var(--gw-datatable-row-hover-background);
+    color: var(--gw-datatable-row-hover-color);
 }
