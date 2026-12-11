@@ -21,45 +21,36 @@
              data-test="search-plugins-bar">
                 <span class="pull-left" id="searchbox-plugins">
                     <input type="text" class="form-control plugins-filter" placeholder="{{'search.plugins.placeholder' | translate}}"
+                           aria-label="{{'search.plugins.placeholder' | translate}}"
                            ng-model="pluginsFilter.query" gdb-tooltip="{{'common.search.btn' | translate}}"
                            ng-change="onSearchTermChanged()">
                 </span>
-            <span class="showing-info-plugins pull-right">{{'showing.label' | translate}} {{displayedPlugins.length}} {{'results.label' | translate}}</span>
+            <span class="showing-info-plugins pull-right" aria-live="polite">{{'showing.label' | translate}} {{displayedPlugins.length}} {{'results.label' | translate}}</span>
         </div>
-
-        <table id="wb-plugins-pluginInPlugins"
-               data-test="plugins-list"
-               class="table table-hover" aria-label="{{'plugins.table.label' | translate}}">
-            <thead class="sr-only-table-header">
-                <tr>
-                    <th scope="col"><span class="screen-reader-only">{{'plugins.table.column.plugin' | translate}}</span></th>
-                </tr>
-            </thead>
-            <tbody>
-            <tr ng-repeat="(key, plugin) in displayedPlugins" class="wb-plugins-row plugin" loader-post-repeat-directive>
-                <td id="wb-plugins-td" ng-show="!loader">
-                    <div class="lead" id="toggleIndex">
+        <ul class="plugins-list" aria-label="{{'plugins.list.label' | translate}}"
+            data-test="plugins-list">
+            <li ng-repeat="(key, plugin) in displayedPlugins" class="plugin-item plugin" loader-post-repeat-directive>
+                <div class="lead-container" ng-show="!loader">
+                    <div class="lead">
                         <span class="plugins-header">{{plugin.name}}</span>
-                        <span id="toggleAndTag">
-                        <span class="tag {{plugin.enabled ? 'tag-primary' : 'tag-default'}}">{{plugin.enabled ? 'common.on.btn' :
-                            'common.off.btn' | translate}}</span>
-                        <span gdb-tooltip="{{'click.to' | translate}} {{plugin.enabled ? 'deactivate' : 'activate' | translate}} {{plugin.name}}"
+                        <span class="plugin-item-controls">
+                        <span class="tag {{plugin.statusClass}}">{{plugin.statusLabel | translate}}</span>
+                        <span gdb-tooltip="{{'click.to' | translate}} {{plugin.toggleAction | translate}} {{plugin.name}}"
                               tooltip-placement="top"
-                              ng-click="togglePlugin(plugin.name, plugin.enabled)"
                               class="switch enable-plugins-switch plugins-switch">
-                        <input type="checkbox" class="switch"
+                        <input type="checkbox" class="switch" id="plugin-switch-{{$index}}" aria-label="{{plugin.name}}"
+                               ng-click="togglePlugin(plugin.name, plugin.enabled)"
                                ng-checked="plugin.enabled"/>
-                        <label for="toggleIndex"></label>
+                        <label for="plugin-switch-{{$index}}" aria-label="{{plugin.name}}"><span class="screen-reader-only">{{plugin.name}}</span></label>
                         </span>
                         </span>
                     </div>
-                </td>
-            </tr>
-            </tbody>
-        </table>
-        <div class="alert alert-info no-plugins-match-alert" ng-show="displayedPlugins.length === 0">
-            <p>{{'no.plugins.match.filter.warning' | translate}}</p>
-        </div>
+                </div>
+            </li>
+        </ul>
+        <output class="alert alert-info no-plugins-match-alert" ng-show="noPluginsMatch">
+            <span>{{'no.plugins.match.filter.warning' | translate}}</span>
+        </output>
     </div>
 
 </div>
