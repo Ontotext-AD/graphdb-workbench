@@ -1,5 +1,5 @@
 import {Component, inject, OnDestroy, OnInit} from '@angular/core';
-import {NavigationEnd, Router, RouterOutlet} from '@angular/router';
+import {ActivatedRouteSnapshot, NavigationEnd, Router, RouterOutlet} from '@angular/router';
 import {filter, Subscription} from 'rxjs';
 import {ConfirmDialogModule} from 'primeng/confirmdialog';
 import {RepositoryUrlSyncService} from './services/repository-url-sync.service';
@@ -20,6 +20,14 @@ import {
 import {NotificationProviderService} from './services/notification/notification-provider.service';
 import {YasguiComponentUtil} from './components/yasgui-component-facade/yasgui-component-util';
 import {WorkbenchRouteData} from './models/route/workbench-route';
+// PROTOTYPE (GDB-15995): separate restrictions view
+import {
+  FROM_QUERY_PARAM,
+  getRouteDataForUrl,
+  hasRestrictions,
+  RESTRICTION_VIEW_PATH,
+  restrictionViewUrl
+} from './pages/restriction-view-prototype/restriction-view-prototype';
 
 @Component({
   selector: 'app-root',
@@ -49,6 +57,7 @@ export class AppComponent implements OnInit, OnDestroy {
     this.subscribeToApplicationDataState();
     this.subscribeToApplicationsStateBeforeChange();
     this.subscribeToNavigationEndEvent();
+    this.navigateToRestrictionViewWhenRestricted();
   }
 
   /**
@@ -166,13 +175,38 @@ export class AppComponent implements OnInit, OnDestroy {
   }
 
   /**
-   * Returns the route data of the deepest currently activated route.
+   * PROTOTYPE (GDB-15995): when the open page becomes restricted (repository, user, license...), sends the user to the
+   * restrictions view. The user is not returned when the restriction ends.
+   */
+  private navigateToRestrictionViewWhenRestricted(): void {
+    this.subscriptions.add(
+      this.restrictionContextService.onIsViewRestrictedChanged((isViewRestricted) => {
+        const route = this.getActiveRoute();
+        if (!isViewRestricted || route.routeConfig?.path === RESTRICTION_VIEW_PATH || !hasRestrictions(route.data)) {
+          return;
+        }
+        void this.router.navigateByUrl(restrictionViewUrl(this.router, this.router.url));
+      })
+    );
+  }
+
+  /**
+   * Returns the route data of the deepest currently activated route. PROTOTYPE (GDB-15995): for the restrictions view,
+   * the data of the restricted page it is for, so the restrictions of that page are shown.
    */
   private getActiveRouteData(): WorkbenchRouteData | undefined {
+    const route = this.getActiveRoute();
+    if (route.routeConfig?.path === RESTRICTION_VIEW_PATH) {
+      return getRouteDataForUrl(this.router, route.queryParamMap.get(FROM_QUERY_PARAM));
+    }
+    return route.data as WorkbenchRouteData;
+  }
+
+  private getActiveRoute(): ActivatedRouteSnapshot {
     let route = this.router.routerState.snapshot.root;
     while (route.firstChild) {
       route = route.firstChild;
     }
-    return route.data as WorkbenchRouteData;
+    return route;
   }
 }

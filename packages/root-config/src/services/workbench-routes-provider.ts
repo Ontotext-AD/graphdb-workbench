@@ -19,6 +19,11 @@ export function getWorkbenchRoutes(): Route[] {
       default: false,
     },
     {
+      // PROTOTYPE (GDB-15995): separate restrictions view
+      path: 'page-restricted',
+      default: false,
+    },
+    {
       default: true,
     },
   ];

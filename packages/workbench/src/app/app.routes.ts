@@ -1,6 +1,8 @@
 import {WorkbenchRoute} from './models/route/workbench-route';
 import {documentationLinkResolve} from './services/route-data-resolver';
 import {RepositoryPermissionType, ViewRestrictionCondition} from '@ontotext/workbench-api';
+// PROTOTYPE (GDB-15995): separate restrictions view
+import {RESTRICTION_VIEW_PATH, restrictedPageGuard} from './pages/restriction-view-prototype/restriction-view-prototype';
 
 export const routes: WorkbenchRoute[] = [
   {
@@ -12,6 +14,7 @@ export const routes: WorkbenchRoute[] = [
       viewRestrictions: [ViewRestrictionCondition.IS_REPOSITORY_NOT_SELECTED],
     },
     resolve: {documentationLink: documentationLinkResolve},
+    canActivate: [restrictedPageGuard],
     loadComponent: () => import('./pages/sparql-editor/sparql-editor-page.component').then(m => m.SparqlEditorPageComponent)
   },
   {
@@ -33,7 +36,13 @@ export const routes: WorkbenchRoute[] = [
       ],
       requiredRepositoryPermission: RepositoryPermissionType.READ,
     },
+    canActivate: [restrictedPageGuard],
     loadComponent: () => import('./pages/graph-navigator/graph-navigator-page.component').then(m => m.GraphNavigatorPageComponent)
+  },
+  {
+    // PROTOTYPE (GDB-15995)
+    path: RESTRICTION_VIEW_PATH,
+    loadComponent: () => import('./pages/restriction-view-prototype/restriction-view-prototype-page.component').then(m => m.RestrictionViewPrototypePageComponent)
   },
   {
     path: '**',
