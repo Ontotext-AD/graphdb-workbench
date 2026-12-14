@@ -7,6 +7,13 @@ export class RepositorySelectorSteps {
     static getRepositorySelectorsButton() {
         return RepositorySelectorSteps.getRepositorySelectorDropdown().find('.onto-dropdown-button .repository-selection');
     }
+    static hoverSelectedRepository() {
+        // The button loads its tooltip on the first mouseover and shows it on the next one, as when a user moves the
+        // pointer across the button. So hover the repository name and then the arrow of the button.
+        RepositorySelectorSteps.getRepositorySelectorsButton().realHover();
+        RepositorySelectorSteps.getRepositorySelectorDropdown().getByTestId('onto-dropdown-button-arrow').realHover();
+    }
+
     static openRepositorySelectors() {
         RepositorySelectorSteps.getRepositorySelectorsButton().click();
     }
