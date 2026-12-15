@@ -223,7 +223,7 @@ describe('onto-repository-info', () => {
     expect(getText(root, 'deprecation'))
       .toBe('FedX repositories are deprecated: Will be removed in GraphDB 13. Migrate to SPARQL 1.1 federation. Learn more');
     expect(getElement(root, 'fedx-migration-link').getAttribute('href'))
-      .toBe('https://graphdb.ontotext.com/documentation/12.0/sparql-federation.html');
+      .toBe('https://graphdb.graphwise.ai/documentation/12.0/sparql-federation.html');
   });
 
   it('shows no deprecation notice for a repository that is not FedX', async () => {
@@ -262,7 +262,7 @@ function mockWorkbenchApi() {
     LanguageService: class {},
     ProductInfoContextService: class {},
     UriUtil: {
-      resolveDocumentationUrl: (version: string, page: string) => `https://graphdb.ontotext.com/documentation/${version}/${page}`,
+      resolveDocumentationUrl: (version: string, page: string) => `https://graphdb.graphwise.ai/documentation/${version}/${page}`,
     },
     Loggers: {getLoggerInstance: () => ({error: jest.fn(), warn: jest.fn()})},
     RepositoryState: {

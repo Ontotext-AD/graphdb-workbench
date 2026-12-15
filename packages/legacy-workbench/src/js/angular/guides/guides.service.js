@@ -274,7 +274,7 @@ function GuidesService(
      *
      * @example
      * const docUrl = UriUtil.resolveDocumentationUrl('10.0.0', 'sparql-endpoint');
-     * // Returns: 'https://graphdb.ontotext.com/documentation/10.0.0/sparql-endpoint'
+     * // Returns: 'https://graphdb.graphwise.ai/documentation/10.0.0/sparql-endpoint'
      */
     this.resolveDocumentationUrl = (endpoint) => {
         const productInfo = service(ProductInfoContextService).getProductInfo();

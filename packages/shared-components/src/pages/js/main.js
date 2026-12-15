@@ -687,7 +687,7 @@ menuItems = [
         icon: 'ri-external-link-line',
         guideSelector: 'sub-menu-documentation',
         shouldShow: true,
-        href: 'https://graphdb.ontotext.com/documentation/master/index.html',
+        href: 'https://graphdb.graphwise.ai/documentation/master/index.html',
       },
       {
         label: 'Tutorials',
@@ -697,7 +697,7 @@ menuItems = [
         icon: 'ri-external-link-line',
         guideSelector: 'sub-menu-developer-hub',
         shouldShow: true,
-        href: 'https://graphdb.ontotext.com/documentation/master/tutorials.html',
+        href: 'https://graphdb.graphwise.ai/documentation/master/tutorials.html',
       },
       {
         label: 'Support',
@@ -707,7 +707,7 @@ menuItems = [
         icon: 'ri-external-link-line',
         guideSelector: 'sub-menu-support',
         shouldShow: true,
-        href: 'https://graphdb.ontotext.com/documentation/master/support.html',
+        href: 'https://graphdb.graphwise.ai/documentation/master/support.html',
       }
     ]
   }

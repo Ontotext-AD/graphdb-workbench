@@ -44,20 +44,20 @@ describe('documentationLinkResolve', () => {
 
   it('uses the short version for a release build', () => {
     expect(resolve('sparql-queries.html'))
-      .toBe('https://graphdb.ontotext.com/documentation/10.8/sparql-queries.html');
+      .toBe('https://graphdb.graphwise.ai/documentation/10.8/sparql-queries.html');
   });
 
   it('uses master in dev mode even with a release version', () => {
     isDevMode.mockReturnValue(true);
 
     expect(resolve('sparql-queries.html'))
-      .toBe('https://graphdb.ontotext.com/documentation/master/sparql-queries.html');
+      .toBe('https://graphdb.graphwise.ai/documentation/master/sparql-queries.html');
   });
 
   it('uses master for an unofficial version outside dev mode', () => {
     getProductInfo.mockReturnValue(productInfo('11.0.0-M1'));
 
     expect(resolve('sparql-queries.html'))
-      .toBe('https://graphdb.ontotext.com/documentation/master/sparql-queries.html');
+      .toBe('https://graphdb.graphwise.ai/documentation/master/sparql-queries.html');
   });
 });
