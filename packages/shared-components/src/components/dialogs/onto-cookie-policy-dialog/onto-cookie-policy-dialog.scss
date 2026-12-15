@@ -5,3 +5,8 @@ section {
     margin-top: 12px;
   }
 }
+
+.cookie-policy-modal .dialog-header .close-btn {
+  // Buttons do not inherit the text colour; without this the close icon is black and vanishes on a dark theme.
+  color: var(--gw-close-button-color)
+}
