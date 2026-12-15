@@ -37,10 +37,19 @@
     }
 
     & .close-btn {
+      width: 40px;
+      height: 40px;
       padding: 0;
       cursor: pointer;
-      background: 0 0;
+      background: transparent;
       border: 0;
+      color: var(--gw-button-text-secondary-color);
+
+      &:hover {
+        background: var(--gw-button-secondary-hover-background);
+        color: var(--gw-button-text-secondary-color);
+        border-radius: 50%;
+      }
     }
   }
 

@@ -4,17 +4,6 @@
 
     & .dialog-header {
       border-bottom: 1px solid var(--gw-dialog-border-color);
-
-      & .close-btn {
-        color: var(--gw-message-close-button-color);
-
-        &:hover, &:focus {
-          color: var(--gw-button-secondary-hover-color);
-          text-decoration: none;
-          cursor: pointer;
-          transform: scale(1.2);
-        }
-      }
     }
 
     & .dialog-body {
