@@ -257,6 +257,11 @@ export class OntoDropdown {
     TooltipUtil.updateTooltipContent(active.target, tooltipContent);
   }
 
+  componentDidRender() {
+    // A tooltip created before this render still shows the old attribute value.
+    TooltipUtil.updateTooltipContent(this.dropdownButtonElement, this.buttonTooltipContent);
+  }
+
   render() {
     const dropdownAlignmentClass = this.dropdownAlignment === DropdownItemAlignment.RIGHT
       ? 'onto-dropdown-right-item-alignment' : 'onto-dropdown-left-item-alignment';
@@ -283,7 +288,8 @@ export class OntoDropdown {
           <span class='button-name'>
             {this.dropdownButtonName ?? this.translate(this.dropdownButtonNameLabelKey)}
           </span>
-          <i class={`ri-arrow-down-s-line ${this.open ? 'rotate-180' : ''}`} aria-hidden="true"></i>
+          <i class={`ri-arrow-down-s-line ${this.open ? 'rotate-180' : ''}`} aria-hidden="true"
+            data-test="onto-dropdown-button-arrow"></i>
         </button>
 
         <div id={this.menuId}

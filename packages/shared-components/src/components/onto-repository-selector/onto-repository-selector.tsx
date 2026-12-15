@@ -124,7 +124,7 @@ export class OntoRepositorySelector {
           data-test={'onto-repository-selector'}
           onValueChanged={this.onValueChanged()}
           dropdownButtonName={repositorySelection}
-          dropdownButtonTooltip={this.createTooltipFunctionForRepository(this.currentRepository)}
+          dropdownButtonTooltip={this.createTooltipFunctionForRepository(this.currentRepository, true)}
           {...(this.currentRepository ? {'dropdownButtonGuideSelector': `repository-id-${this.currentRepository.id}`} : {})}
           dropdownAlignment={DropdownItemAlignment.RIGHT}
           tooltipPlacement={this.tooltipAlignment}
@@ -158,29 +158,38 @@ export class OntoRepositorySelector {
 
   /**
    * Returns an async function that generates HTML tooltip content for the given repository.
+   *
+   * A size request starts a repository that is not running. The selected repository is started anyway when it is
+   * selected, while the repository list may still say that it is not running, so the button loads its size.
+   *
+   * @param repository - The repository to describe; none gives an empty tooltip.
+   * @param shouldLoadSize - Whether to load the size, and show the repository as running, even when the repository
+   * list says that it is not running.
+   * @returns The function that builds the tooltip HTML.
    */
-  private createTooltipFunctionForRepository(repository: Repository): () => Promise<string> {
+  private createTooltipFunctionForRepository(repository: Repository, shouldLoadSize = false): () => Promise<string> {
     return () => {
       if (!repository) {
         return Promise.resolve('');
       }
 
-      if (repository.state !== RepositoryState.RUNNING) {
+      if (repository.state !== RepositoryState.RUNNING && !shouldLoadSize) {
         return this.buildRepositoryTooltipHtml(repository);
       }
 
+      const runningRepository = new Repository({...repository, state: RepositoryState.RUNNING});
       const repositoryKey = getRepositoryIdWithLocation(repository);
       const repositorySizeInfo = this.repositorySizeInfoCache.get(repositoryKey);
 
       if (repositorySizeInfo) {
-        return this.buildRepositoryTooltipHtml(repository, repositorySizeInfo);
+        return this.buildRepositoryTooltipHtml(runningRepository, repositorySizeInfo);
       }
 
       if (!this.repositorySizeInfoRequests.has(repositoryKey)) {
         this.fetchRepositorySizeInfo(repository);
       }
 
-      return this.buildRepositoryTooltipHtml(repository, undefined, true);
+      return this.buildRepositoryTooltipHtml(runningRepository, undefined, true);
     };
   }
 
