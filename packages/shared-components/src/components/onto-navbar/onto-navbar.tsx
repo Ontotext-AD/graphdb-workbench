@@ -429,7 +429,8 @@ export class OntoNavbar {
       <Host>
         <ul id="navbar" class="navbar-component">
           <li class="navbar-toggle">
-            <button type="button" class="toggle-menu" title={toggleLabel} onClick={this.toggleNavbarHandler()}>
+            <button type="button" class="toggle-menu" title={toggleLabel} onClick={this.toggleNavbarHandler()}
+              data-test="navbar-toggle">
               <i class={`chevron ${this.isCollapsed ? 'ri-arrow-right-s-line' : 'ri-arrow-left-s-line'}`}
                 aria-hidden="true"></i>
             </button>
@@ -440,7 +441,7 @@ export class OntoNavbar {
               {item.children.length > 0 &&
                 <Fragment>
                   <button type="button" class={{'menu-element-root': true, 'active': item.selected}}
-                    aria-expanded={this.toAriaBoolean(!!item.open)} aria-controls={this.getSubmenuId(index)}
+                    data-test="menu-item-root" aria-expanded={this.toAriaBoolean(!!item.open)} aria-controls={this.getSubmenuId(index)}
                     onClick={this.handleSelectMenuItem(item)}>
                     <span class={`menu-item-icon ${item.icon}`} aria-hidden="true"></span>&nbsp;
                     <translate-label class="menu-item" labelKey={item.labelKey}></translate-label>
@@ -479,7 +480,7 @@ export class OntoNavbar {
                 </Fragment>
               }
               {item.children.length === 0 &&
-                <a class={{'menu-element-root': true, 'active': item.selected}}
+                <a class={{'menu-element-root': true, 'active': item.selected}} data-test="menu-item-root"
                   href={item.href} onClick={this.handleSelectMenuItem(item)} aria-current={item.selected ? this.ARIA_CURRENT_PAGE : undefined}>
                   <span class={`menu-item-icon ${item.icon}`} aria-hidden="true"></span>&nbsp;
                   <translate-label class="menu-item" labelKey={item.labelKey}></translate-label>
