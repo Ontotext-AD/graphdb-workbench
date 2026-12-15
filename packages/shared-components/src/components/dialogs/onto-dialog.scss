@@ -39,8 +39,9 @@
     & .close-btn {
       padding: 0;
       cursor: pointer;
-      background: 0 0;
+      background: transparent;
       border: 0;
+      color: var(--gw-button-text-secondary-color);
     }
   }
 
