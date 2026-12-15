@@ -232,4 +232,51 @@ describe('TTYG edit an agent', () => {
         // Then I should see the Context size field
         TtygAgentSettingsModalSteps.getContextSizeField().should('not.exist');
     });
+
+    it('should show the agent name as typed in the agent saved toast', () => {
+        const agentName = 'R&D <b>Sales</b>';
+        TTYGStubs.stubChatsListGet();
+        TTYGStubs.stubAgentListGet();
+        TTYGStubs.stubChatGet();
+        // GIVEN: I have opened the TTYG page
+        TTYGViewSteps.visit();
+        cy.wait('@get-chat-list');
+        cy.wait('@get-agent-list');
+        cy.wait('@get-chat');
+        // WHEN: I rename an agent to a name with HTML-special characters and save it
+        TTYGViewSteps.openAgentSettingsModalForAgent(0);
+        TtygAgentSettingsModalSteps.clearAgentName();
+        TtygAgentSettingsModalSteps.typeAgentName(agentName);
+        TTYGStubs.stubAgentEdit();
+        TtygAgentSettingsModalSteps.saveAgent();
+        // THEN: The name is sent as typed
+        cy.wait('@edit-agent').then((interception) => {
+            expect(interception.request.body.name).to.equal(agentName);
+        });
+        // AND: The toast shows the name exactly as typed, without HTML entities or rendered markup
+        ToasterSteps.verifySuccess(`The agent '${agentName}' was saved successfully.`);
+        ToasterSteps.getToasterMessage().find('b').should('not.exist');
+    });
+
+    it('should show the agent name as typed in the external integration modal label', () => {
+        const agentName = 'R&D <b>Sales</b>';
+        TTYGStubs.stubAgentListGet('/ttyg/agent/get-agent-list-autocomplete-query.json');
+        TTYGStubs.getExternalUrl();
+        // GIVEN: I have opened the TTYG page
+        TTYGViewSteps.visit();
+        cy.wait('@get-agent-list');
+        // WHEN: I type an agent name with HTML-special characters and open the external integration configuration
+        TTYGViewSteps.openAgentSettingsModalForAgent(0);
+        TtygAgentSettingsModalSteps.clearAgentName();
+        TtygAgentSettingsModalSteps.typeAgentName(agentName);
+        TtygAgentSettingsModalSteps.openExtIntegrationConfig();
+        cy.wait('@external-url');
+        // THEN: The label shows the agent name exactly as typed, without HTML entities or rendered markup
+        TtygAgentSettingsModalSteps.getExternalIntegrationModal()
+            .find('h6.modal-title')
+            .should('contain.text', `Access ${agentName} query methods via OpenAPI endpoints`);
+        TtygAgentSettingsModalSteps.getExternalIntegrationModal()
+            .find('h6.modal-title b')
+            .should('not.exist');
+    });
 });
