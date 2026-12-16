@@ -1,4 +1,4 @@
-import {Component, computed, CUSTOM_ELEMENTS_SCHEMA, inject, input} from '@angular/core';
+import {Component, computed, CUSTOM_ELEMENTS_SCHEMA, inject, input, OnDestroy} from '@angular/core';
 import type {EventDetail, ReactodiaConfig, SparqlQueryFunction, SparqlQueryParams} from 'graphwise-reactodia';
 import {defineCustomElements} from 'graphwise-reactodia/loader';
 import {
@@ -9,7 +9,9 @@ import {
   SparqlDataProviderSettings,
   UriUtil
 } from '@ontotext/workbench-api';
+import {translate} from '@jsverse/transloco';
 import {LoggerProvider} from '../../services/logger/logger-provider';
+import {ConfirmationProviderService} from '../../services/dialog/confirmation-provider.service';
 import {GRAPHWISE_REACTODIA_EVENT_HANDLERS} from './models/graphwise-reactodia-event-handlers';
 import {ErrorEventHandler} from './service/error-event-handler.service';
 import {TextSearchEventHandler} from './service/text-search-event-handler.service';
@@ -35,11 +37,14 @@ defineCustomElements();
     {provide: GRAPHWISE_REACTODIA_EVENT_HANDLERS, useClass: TextSearchEventHandler, multi: true}
   ]
 })
-export class GraphwiseReactodiaFacadeComponent {
+export class GraphwiseReactodiaFacadeComponent implements OnDestroy {
   private readonly rdf4jRepositoryService = service(Rdf4jRepositoryService);
   private readonly graphNavigatorStorageService = service(GraphNavigatorStorageService);
   private readonly eventHandlers = inject(GRAPHWISE_REACTODIA_EVENT_HANDLERS);
+  private readonly confirmationProviderService = inject(ConfirmationProviderService);
   private readonly logger = LoggerProvider.logger;
+  /** Resolves the replacement decision of the dialog that is shown, if one is. */
+  private pendingReplaceDecision?: (confirmed: boolean) => void;
 
   /** The active repository id; re-points (and resets) the diagram when it changes at runtime. */
   readonly currentRepository = input.required<string>();
@@ -73,7 +78,8 @@ export class GraphwiseReactodiaFacadeComponent {
     seedIris: this.seedIris(),
     seedGraph: this.seedGraph(),
     ui: GRAPHWISE_REACTODIA_UI_CONFIG,
-    storageKey: this.graphNavigatorStorageService.getDiagramStorageKey()
+    storageKey: this.graphNavigatorStorageService.getDiagramStorageKey(),
+    confirmGraphReplace: (request) => this.askToReplaceDiagram(request)
   }));
 
   /**
@@ -86,6 +92,48 @@ export class GraphwiseReactodiaFacadeComponent {
     // TODO: Should we allow multiple handlers for the same event type?
     const handler = this.eventHandlers.find((eventHandler) => eventHandler.canHandle(eventDetail.type));
     handler?.handle(eventDetail);
+  }
+
+  /**
+   * Asks the user to confirm replacing the non-empty diagram, e.g. when a diagram file is imported. Dismissing the
+   * dialog (Esc or the close button) cancels the replacement, so the diagram is not lost by accident. A dialog that
+   * is dropped without a decision, e.g. replaced by another dialog, counts as a cancel too.
+   *
+   * @param request - The replacement details graphwise-reactodia supplied.
+   * @returns A Promise that resolves to `true` if the user confirmed the replacement, or `false` to cancel it.
+   */
+  private askToReplaceDiagram({elementCount}: {elementCount: number}): Promise<boolean> {
+    // the confirmation service shows one dialog at a time, so an earlier pending decision is dropped by this one
+    this.settleReplaceDecision(false);
+    const translationKey = 'graph_navigator.confirmation.on_graph_replace';
+    return new Promise((resolve) => {
+      this.pendingReplaceDecision = resolve;
+      this.confirmationProviderService.confirm({
+        header: translate(`${translationKey}.title`),
+        message: translate(`${translationKey}.message`, {elementCount}),
+        acceptButton: {label: translate(`${translationKey}.accept`), type: 'danger'},
+        acceptHandler: () => this.settleReplaceDecision(true),
+        rejectHandler: () => this.settleReplaceDecision(false)
+      });
+    });
+  }
+
+  /**
+   * A pending replacement that is never decided by the user is declined when the facade is destroyed.
+   */
+  ngOnDestroy(): void {
+    this.settleReplaceDecision(false);
+  }
+
+  /**
+   * Resolves the pending replacement decision, if any, and forgets it.
+   *
+   * @param confirmed - `true` to proceed with the replacement, `false` to cancel it.
+   */
+  private settleReplaceDecision(confirmed: boolean): void {
+    const resolve = this.pendingReplaceDecision;
+    this.pendingReplaceDecision = undefined;
+    resolve?.(confirmed);
   }
 
   /**

@@ -149,6 +149,11 @@
         "title": "Confirm sign out",
         "message": "<div class=\"alert alert-warning\">The diagram will be cleared. To keep a copy, cancel and export it first with \"Export to JSON\" in the diagram menu.</div><div>Are you sure that you want to sign out?</div>"
       },
+      "on_graph_replace": {
+        "title": "Replace the diagram",
+        "message": "<div class=\"alert alert-warning\">The current diagram with {{elementCount}} elements will be replaced. To keep a copy, cancel and export it first with \"Export to JSON\" in the diagram menu.</div><div>Do you want to replace the diagram?</div>",
+        "accept": "Replace"
+      },
       "diagram_of_another_repository": {
         "title": "Diagram of another repository",
         "message": "<div class=\"alert alert-warning\">The saved diagram was drawn in repository <b>{{repositoryId}}</b>. If you keep it, it is shown with the data of the selected repository.</div><div>Do you want to discard the diagram?</div>",
