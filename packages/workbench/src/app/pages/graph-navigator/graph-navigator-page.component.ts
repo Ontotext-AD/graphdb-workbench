@@ -13,6 +13,7 @@ import {
   GraphNavigatorSettingsError,
   GraphNavigatorSettingsUploadError,
   GraphNavigatorStorageService,
+  getRepositoryIdWithLocation,
   isSamePage,
   isSameRepository,
   LanguageContextService,
@@ -185,8 +186,8 @@ export class GraphNavigatorPageComponent implements OnInit, OnDestroy {
     }
     this.setDiagramContext(repositoryReference);
     this.loadSeedGraphFromQueryParams();
-    this.loadSettings(repository.id);
-    this.resolveStoredDiagram(repository.id);
+    this.loadSettings(repositoryReference);
+    this.resolveStoredDiagram(repositoryReference);
   }
 
   /**
@@ -399,31 +400,34 @@ export class GraphNavigatorPageComponent implements OnInit, OnDestroy {
 
   /**
    * Asks the user whether to discard a persisted diagram of another repository, or keep it and show it with the data
-   * of the selected repository. A seed replaces the diagram, so the diagram is removed then, without a question: it
-   * must not be restored when the seed turns out empty, or before the seed is saved. A diagram of another user is
-   * removed without a question too, so one user never sees the diagram of another.
+   * of the selected repository. A repository at another location with the same ID is another repository. A seed
+   * replaces the diagram, so the diagram is removed then, without a question: it must not be restored when the seed
+   * turns out empty, or before the seed is saved. A diagram of another user is removed without a question too, so one
+   * user never sees the diagram of another.
    *
-   * @param repositoryId The selected repository.
+   * @param repositoryReference The selected repository.
    */
-  private resolveStoredDiagram(repositoryId: string): void {
+  private resolveStoredDiagram(repositoryReference: RepositoryReference): void {
     if (this.hasSeedParams() || this.isDiagramOfAnotherUser()) {
       this.graphNavigatorStorageService.removeDiagram();
-      this.renderDiagram(repositoryId);
+      this.renderDiagram(repositoryReference);
       return;
     }
-    const storedRepositoryId = this.graphNavigatorStorageService.getDiagramRepositoryId();
-    if (!this.graphNavigatorStorageService.hasDiagram() || !storedRepositoryId || storedRepositoryId === repositoryId) {
-      this.renderDiagram(repositoryId);
+    const storedRepository = this.graphNavigatorStorageService.getDiagramRepository();
+    if (!this.graphNavigatorStorageService.hasDiagram() || !storedRepository?.id || isSameRepository(storedRepository, repositoryReference)) {
+      this.renderDiagram(repositoryReference);
       return;
     }
     // dismissing the dialog (Esc or the close button) rejects it, which keeps the diagram, so it is not lost by accident
     this.confirmationProviderService.confirm({
       header: translate('graph_navigator.confirmation.diagram_of_another_repository.title'),
-      message: translate('graph_navigator.confirmation.diagram_of_another_repository.message', {repositoryId: storedRepositoryId}),
+      message: translate('graph_navigator.confirmation.diagram_of_another_repository.message', {
+        repositoryId: getRepositoryIdWithLocation(storedRepository)
+      }),
       acceptButton: {label: translate('graph_navigator.confirmation.diagram_of_another_repository.discard'), type: 'danger'},
       rejectButton: {label: translate('graph_navigator.confirmation.diagram_of_another_repository.keep')},
-      acceptHandler: () => this.discardStoredDiagram(repositoryId),
-      rejectHandler: () => this.keepStoredDiagram(repositoryId)
+      acceptHandler: () => this.discardStoredDiagram(repositoryReference),
+      rejectHandler: () => this.keepStoredDiagram(repositoryReference)
     });
   }
 
@@ -431,12 +435,12 @@ export class GraphNavigatorPageComponent implements OnInit, OnDestroy {
    * Removes the persisted diagram and renders an empty diagram, unless the repository has changed since the question
    * was asked.
    *
-   * @param repositoryId The repository the question was asked for.
+   * @param repositoryReference The repository the question was asked for.
    */
-  private discardStoredDiagram(repositoryId: string): void {
-    if (repositoryId === this.currentRepository()) {
+  private discardStoredDiagram(repositoryReference: RepositoryReference): void {
+    if (this.isCurrentRepository(repositoryReference)) {
       this.graphNavigatorStorageService.removeDiagram();
-      this.renderDiagram(repositoryId);
+      this.renderDiagram(repositoryReference);
     }
   }
 
@@ -444,22 +448,32 @@ export class GraphNavigatorPageComponent implements OnInit, OnDestroy {
    * Renders the persisted diagram for the selected repository, unless the repository has changed since the question
    * was asked.
    *
-   * @param repositoryId The repository the question was asked for.
+   * @param repositoryReference The repository the question was asked for.
    */
-  private keepStoredDiagram(repositoryId: string): void {
-    if (repositoryId === this.currentRepository()) {
-      this.renderDiagram(repositoryId);
+  private keepStoredDiagram(repositoryReference: RepositoryReference): void {
+    if (this.isCurrentRepository(repositoryReference)) {
+      this.renderDiagram(repositoryReference);
     }
+  }
+
+  /**
+   * Whether the repository is the selected one for the diagram, with the same ID and location.
+   *
+   * @param repositoryReference The repository to check.
+   * @returns `true` when the repository is the one the diagram is shown for.
+   */
+  private isCurrentRepository(repositoryReference: RepositoryReference): boolean {
+    return isSameRepository(repositoryReference, this.currentRepositoryReference());
   }
 
   /**
    * Renders the diagram for the repository. From then on the web component saves the diagram of this repository and
    * user, so both are recorded with it.
    *
-   * @param repositoryId The selected repository.
+   * @param repositoryReference The selected repository.
    */
-  private renderDiagram(repositoryId: string): void {
-    this.graphNavigatorStorageService.setDiagramRepositoryId(repositoryId);
+  private renderDiagram(repositoryReference: RepositoryReference): void {
+    this.graphNavigatorStorageService.setDiagramRepository(repositoryReference);
     this.graphNavigatorStorageService.setDiagramUsername(this.getUsername());
     this.isDiagramReady.set(true);
   }
@@ -495,16 +509,16 @@ export class GraphNavigatorPageComponent implements OnInit, OnDestroy {
     return SEED_PARAMS.some((param) => !!queryParams[param]);
   }
 
-  private loadSettings(repositoryId: string): void {
-    this.graphNavigatorService.getSettings(repositoryId)
+  private loadSettings(repositoryReference: RepositoryReference): void {
+    this.graphNavigatorService.getSettings(repositoryReference.id)
       .then((settings) => {
         // Drop a late response for a repository that is no longer selected.
-        if (repositoryId === this.currentRepository()) {
+        if (this.isCurrentRepository(repositoryReference)) {
           this.settings.set(settings);
         }
       })
       .catch((error) => {
-        if (repositoryId !== this.currentRepository()) {
+        if (!this.isCurrentRepository(repositoryReference)) {
           return;
         }
         this.logger.error('Failed to load the graph-navigator settings', error);
