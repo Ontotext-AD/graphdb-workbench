@@ -15,6 +15,7 @@ import {
 import {LoggerProvider} from '../../services/logger/logger-provider';
 import EN_labels from '../../../assets/i18n/en.json';
 import {NotificationProviderService} from '../../services/notification/notification-provider.service';
+import {ConfirmationProviderService} from '../../services/dialog/confirmation-provider.service';
 
 jest.mock('graphwise-reactodia/loader', () => ({
   defineCustomElements: jest.fn()
@@ -26,16 +27,19 @@ describe('GraphwiseReactodiaFacadeComponent', () => {
   let fixture: ComponentFixture<GraphwiseReactodiaFacadeComponent>;
   let toastrErrorSpy: jest.SpyInstance;
   let loggerErrorSpy: jest.SpyInstance;
+  let confirmSpy: jest.Mock;
 
   beforeEach(async () => {
     toastrErrorSpy = jest.spyOn(NotificationProviderService.prototype, 'error').mockImplementation();
     loggerErrorSpy = jest.spyOn(LoggerProvider.logger, 'error').mockImplementation();
+    confirmSpy = jest.fn();
 
     await TestBed.configureTestingModule({
       imports: [
         GraphwiseReactodiaFacadeComponent,
         provideTranslocoForTesting()
       ],
+      providers: [{provide: ConfirmationProviderService, useValue: {confirm: confirmSpy}}],
       schemas: [NO_ERRORS_SCHEMA]
     })
       .compileComponents();
@@ -59,6 +63,57 @@ describe('GraphwiseReactodiaFacadeComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  describe('graph replace confirmation', () => {
+    const confirmGraphReplace = (request: {elementCount: number}): Promise<boolean> =>
+      (getReactodiaElement() as unknown as {config: {confirmGraphReplace: (request: {elementCount: number}) => Promise<boolean>}})
+        .config.confirmGraphReplace(request);
+
+    it('should ask the user with the number of elements to be replaced', () => {
+      confirmSpy.mockImplementation(() => undefined);
+
+      void confirmGraphReplace({elementCount: 3});
+
+      expect(confirmSpy).toHaveBeenCalledTimes(1);
+      expect(confirmSpy.mock.calls[0][0].message).toContain('3');
+    });
+
+    it('should resolve to true when the user confirms the replacement', async () => {
+      confirmSpy.mockImplementation(({acceptHandler}) => acceptHandler());
+
+      await expect(confirmGraphReplace({elementCount: 2})).resolves.toBe(true);
+    });
+
+    it('should resolve to false when the user cancels or dismisses the replacement', async () => {
+      confirmSpy.mockImplementation(({rejectHandler}) => rejectHandler());
+
+      await expect(confirmGraphReplace({elementCount: 2})).resolves.toBe(false);
+    });
+
+    it('should decline an earlier replacement that another dialog drops', async () => {
+      // Given a replacement dialog that is still waiting for the user
+      const earlier = confirmGraphReplace({elementCount: 2});
+
+      // When another replacement dialog is shown, which replaces the earlier one on screen
+      const later = confirmGraphReplace({elementCount: 3});
+
+      // Then the earlier replacement is declined, and the later one waits for its own decision
+      await expect(earlier).resolves.toBe(false);
+      confirmSpy.mock.calls[1][0].acceptHandler();
+      await expect(later).resolves.toBe(true);
+    });
+
+    it('should decline a pending replacement when the page is destroyed', async () => {
+      // Given a replacement dialog that is still waiting for the user
+      const pending = confirmGraphReplace({elementCount: 2});
+
+      // When the page is destroyed before the user decides
+      fixture.destroy();
+
+      // Then the replacement is declined
+      await expect(pending).resolves.toBe(false);
+    });
   });
 
   it('should pass the Workbench UI configuration', () => {
