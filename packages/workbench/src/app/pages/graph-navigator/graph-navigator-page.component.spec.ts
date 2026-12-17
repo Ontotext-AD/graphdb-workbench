@@ -385,6 +385,7 @@ describe('GraphNavigatorPageComponent', () => {
 
   const DIAGRAM_KEY = 'ontotext.gdb.graphNavigator.diagram';
   const DIAGRAM_REPOSITORY_ID_KEY = 'ontotext.gdb.graphNavigator.diagramRepositoryId';
+  const DIAGRAM_REPOSITORY_LOCATION_KEY = 'ontotext.gdb.graphNavigator.diagramRepositoryLocation';
   const DIAGRAM_USERNAME_KEY = 'ontotext.gdb.graphNavigator.diagramUsername';
 
   /**
@@ -393,10 +394,12 @@ describe('GraphNavigatorPageComponent', () => {
    *
    * @param repositoryId The repository the diagram was drawn in.
    * @param username The user who drew the diagram. Empty when nobody is signed in.
+   * @param location The location of the repository the diagram was drawn in. Empty for a local repository.
    */
-  const storeDiagram = (repositoryId: string, username = '') => {
+  const storeDiagram = (repositoryId: string, username = '', location = '') => {
     localStorage.setItem(DIAGRAM_KEY, '{}');
     localStorage.setItem(DIAGRAM_REPOSITORY_ID_KEY, repositoryId);
+    localStorage.setItem(DIAGRAM_REPOSITORY_LOCATION_KEY, location);
     localStorage.setItem(DIAGRAM_USERNAME_KEY, username);
   };
 
@@ -510,6 +513,58 @@ describe('GraphNavigatorPageComponent', () => {
       // WHEN: the page opens.
       fixture.detectChanges();
       await selectRepository(REPOSITORY_A);
+      await settle();
+
+      // THEN: the user is not asked and the diagram is rendered.
+      expect(confirmSpy).not.toHaveBeenCalled();
+      expect(getFacade()).not.toBeNull();
+    });
+
+    it('should ask when the diagram was drawn in a repository with the same ID at another location', async () => {
+      // GIVEN: the persisted diagram was drawn in the local repository, and a remote one has the same ID.
+      const remoteRepositoryA = new Repository({...REPOSITORY_A, location: 'http://remote:7200'});
+      repositoryContextService.updateRepositoryList(new RepositoryList([REPOSITORY_A, remoteRepositoryA, REPOSITORY_B]));
+      storeDiagram(REPOSITORY_A.id);
+      confirmSpy.mockImplementation(() => undefined);
+
+      // WHEN: the remote repository is selected, as after a reload.
+      fixture.detectChanges();
+      await selectRepository(remoteRepositoryA);
+      await settle();
+
+      // THEN: the user is asked, and the diagram of the local repository is not rendered silently.
+      expect(confirmSpy).toHaveBeenCalledTimes(1);
+      expect(getFacade()).toBeNull();
+
+      // Confirm again, so the repository reset after the test is not left waiting for an answer.
+      confirmSpy.mockImplementation((config: ConfirmationConfig) => config.acceptHandler?.());
+    });
+
+    it('should not ask when the diagram was drawn in the local repository and it is selected again', async () => {
+      // GIVEN: the persisted diagram was drawn in the local repository, and the same repository is selected.
+      const remoteRepositoryA = new Repository({...REPOSITORY_A, location: 'http://remote:7200'});
+      repositoryContextService.updateRepositoryList(new RepositoryList([REPOSITORY_A, remoteRepositoryA, REPOSITORY_B]));
+      storeDiagram(REPOSITORY_A.id);
+
+      // WHEN: the page opens with the local repository selected.
+      fixture.detectChanges();
+      await selectRepository(REPOSITORY_A);
+      await settle();
+
+      // THEN: the user is not asked and the diagram is rendered.
+      expect(confirmSpy).not.toHaveBeenCalled();
+      expect(getFacade()).not.toBeNull();
+    });
+
+    it('should not ask when the diagram was drawn in the remote repository and it is selected again', async () => {
+      // GIVEN: the persisted diagram was drawn in a remote repository.
+      const remoteRepositoryA = new Repository({...REPOSITORY_A, location: 'http://remote:7200'});
+      repositoryContextService.updateRepositoryList(new RepositoryList([REPOSITORY_A, remoteRepositoryA, REPOSITORY_B]));
+      storeDiagram(REPOSITORY_A.id, '', 'http://remote:7200');
+
+      // WHEN: the page opens with the same remote repository selected.
+      fixture.detectChanges();
+      await selectRepository(remoteRepositoryA);
       await settle();
 
       // THEN: the user is not asked and the diagram is rendered.

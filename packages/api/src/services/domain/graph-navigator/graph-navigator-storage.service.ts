@@ -1,4 +1,5 @@
 import {LocalStorageService} from '../../storage';
+import {RepositoryReference} from '../../../models/repositories';
 
 /**
  * Service for the Graph Navigator data in local storage: the diagram, which the `graphwise-reactodia` web component
@@ -8,6 +9,7 @@ export class GraphNavigatorStorageService extends LocalStorageService {
   readonly NAMESPACE = 'graphNavigator';
   private readonly DIAGRAM_KEY = 'diagram';
   private readonly DIAGRAM_REPOSITORY_ID_KEY = 'diagramRepositoryId';
+  private readonly DIAGRAM_REPOSITORY_LOCATION_KEY = 'diagramRepositoryLocation';
   private readonly DIAGRAM_USERNAME_KEY = 'diagramUsername';
 
   /**
@@ -46,21 +48,27 @@ export class GraphNavigatorStorageService extends LocalStorageService {
   }
 
   /**
-   * The ID of the repository the stored diagram was drawn in.
+   * The repository the stored diagram was drawn in. Repositories at different locations may share an ID, so the
+   * location is stored with it. A diagram stored without a location belongs to a local repository.
    *
-   * @returns The repository ID, or `null` when none is stored.
+   * @returns The repository reference, or `null` when none is stored.
    */
-  getDiagramRepositoryId(): string | null {
-    return this.get(this.DIAGRAM_REPOSITORY_ID_KEY).getValue();
+  getDiagramRepository(): RepositoryReference | null {
+    const id = this.get(this.DIAGRAM_REPOSITORY_ID_KEY).getValue();
+    if (id === null) {
+      return null;
+    }
+    return {id, location: this.get(this.DIAGRAM_REPOSITORY_LOCATION_KEY).getValue() ?? ''};
   }
 
   /**
-   * Records the ID of the repository the diagram on the canvas belongs to.
+   * Records the repository the diagram on the canvas belongs to, with its ID and location.
    *
-   * @param repositoryId The repository ID.
+   * @param repository The repository reference.
    */
-  setDiagramRepositoryId(repositoryId: string): void {
-    this.set(this.DIAGRAM_REPOSITORY_ID_KEY, repositoryId);
+  setDiagramRepository(repository: RepositoryReference): void {
+    this.set(this.DIAGRAM_REPOSITORY_ID_KEY, repository.id);
+    this.set(this.DIAGRAM_REPOSITORY_LOCATION_KEY, repository.location);
   }
 
   /**
