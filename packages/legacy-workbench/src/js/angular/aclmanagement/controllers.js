@@ -5,7 +5,7 @@ import {mapAclRulesResponse} from '../rest/mappers/aclmanagement-mapper';
 import {isEqual} from 'lodash';
 import {mapNamespacesResponse} from '../rest/mappers/namespaces-mapper';
 import {ACL_SCOPE, DEFAULT_CLEAR_GRAPH_CONTEXT_VALUES, DEFAULT_CONTEXT_VALUES, DEFAULT_URI_VALUES} from './model';
-import {RepositoryContextService, service} from '@ontotext/workbench-api';
+import {EventName, EventService, RepositoryContextService, service} from '@ontotext/workbench-api';
 
 const modules = [
     'graphdb.framework.rest.plugins.service',
@@ -26,12 +26,20 @@ function AclManagementCtrl($scope, $location, toastr, AclManagementRestService, 
     // Private fields
     //
     const repositoryContextService = service(RepositoryContextService);
+    const eventService = service(EventService);
 
     /**
      * Holds a list of event handler subscriptions which to be cleaned up on page leave.
      * @type {*[]}
      */
     const subscriptions = [];
+
+    /**
+     * Set when the user confirms discarding the unsaved changes in order to sign out. The sign out may navigate
+     * away from the page, so the unsaved changes must not be confirmed a second time.
+     * @type {boolean}
+     */
+    let isSignOutConfirmed = false;
 
     //
     // Public fields
@@ -459,9 +467,35 @@ function AclManagementCtrl($scope, $location, toastr, AclManagementRestService, 
      * @param {{returnValue: boolean}} event
      */
     const beforeUnloadHandler = (event) => {
-        if ($scope.modelIsDirty) {
+        if (hasUnsavedChanges()) {
             event.returnValue = true;
         }
+    };
+
+    /**
+     * Checks whether the model has unsaved changes which the user has not already agreed to discard by signing out.
+     * @return {boolean}
+     */
+    const hasUnsavedChanges = () => $scope.modelIsDirty && !isSignOutConfirmed;
+
+    /**
+     * Asks the user to confirm discarding the unsaved changes before signing out. The sign out is canceled
+     * when the user does not confirm.
+     * @return {Promise<boolean>} Resolves to <code>true</code> if the sign out should be canceled.
+     */
+    const shouldCancelLogout = () => {
+        return new Promise((resolve) => {
+            if (!$scope.modelIsDirty) {
+                resolve(false);
+                return;
+            }
+            const title = $translate.instant('common.confirm');
+            const message = $translate.instant('acl_management.rulestable.messages.unsaved_changes_confirmation');
+            openConfirmDialog(title, message, () => {
+                isSignOutConfirmed = true;
+                resolve(false);
+            }, () => resolve(true));
+        });
     };
 
     /**
@@ -478,7 +512,7 @@ function AclManagementCtrl($scope, $location, toastr, AclManagementRestService, 
      * @param {string} newPath
      */
     const locationChangedHandler = (event, newPath) => {
-        if ($scope.modelIsDirty) {
+        if (hasUnsavedChanges()) {
             event.preventDefault();
             const title = $translate.instant('common.confirm');
             const message = $translate.instant('acl_management.rulestable.messages.unsaved_changes_confirmation');
@@ -553,6 +587,8 @@ function AclManagementCtrl($scope, $location, toastr, AclManagementRestService, 
         // Watching for repository changes and reload the rules, because they are stored per repository and reset page state.
         const repositoryChangeSubscription = repositoryContextService.onSelectedRepositoryChanged(repositoryChangedHandler, repositoryWillChangeHandler);
         subscriptions.push(repositoryChangeSubscription);
+        // Watching for sign out, so the user can cancel it and keep the unsaved changes
+        subscriptions.push(eventService.addCancellationHandler(EventName.LOGOUT, () => shouldCancelLogout()));
         // Watching for url changes
         subscriptions.push($scope.$on('$locationChangeStart', locationChangedHandler));
         // Watching for component destroy
